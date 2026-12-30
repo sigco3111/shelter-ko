@@ -7,7 +7,7 @@ export const readyMadeCommands = (game, commands) => {
   /** Whether another colony can be opened now; says why not. */
   const canLeave = () => {
     const isBusy = Boolean(game.raid || game.flight);
-    if (isBusy) ui.say('fail', 'Not in the middle of a fight or a flight');
+    if (isBusy) ui.say('fail', '전투나 비행 중에는 할 수 없습니다');
     return !isBusy;
   };
   /** The ready-made colony as it was left, with whatever was done there. */

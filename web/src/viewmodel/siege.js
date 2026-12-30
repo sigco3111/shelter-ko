@@ -11,14 +11,14 @@ const FEWEST_DEFENDERS = 3,
 /** What is known about whoever is attacking them. */
 export function attackerFacts(state, friend) {
   const foe = rivalById(state, friend.attacker);
-  if (!foe) return { id: null, name: 'Somebody', soldiers: 'Nobody knows how many there are.' };
+  if (!foe) return { id: null, name: '누군가', soldiers: '얼마나 많은지 아무도 모릅니다.' };
   return {
     id: foe.id,
     name: foe.name,
     soldiers:
       foe.strength == null
-        ? 'Scout them to learn how strong they are.'
-        : `They have ${foe.strength} soldiers.`,
+        ? '정찰해서 얼마나 강한지 알아보세요.'
+        : `병력은 ${foe.strength}명입니다.`,
   };
 }
 

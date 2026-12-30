@@ -82,11 +82,11 @@ namespace Shelter.Logic.Colony
         /// </summary>
         public string WhyNotTrade(TradeOffer offer)
         {
-            if (!Resources.Has(offer.Give, offer.GiveAmount)) return "you do not have enough to give";
+            if (!Resources.Has(offer.Give, offer.GiveAmount)) return "줄 만큼 가지고 있지 않습니다";
 
             bool keepsPeopleAlive = offer.Give == ResourceKind.LifeSupport || offer.Give == ResourceKind.Food;
             double left = Resources.AmountOf(offer.Give) - offer.GiveAmount;
-            return keepsPeopleAlive && left < People.Count() * SolsKeptBack ? "your own people need it" : null;
+            return keepsPeopleAlive && left < People.Count() * SolsKeptBack ? "당신 사람들에게 필요합니다" : null;
         }
 
         /// <summary>
@@ -95,7 +95,7 @@ namespace Shelter.Logic.Colony
         /// </summary>
         public string WhyNotTradeWith(Rival rival, TradeOffer offer)
         {
-            if (rival.Stores < TheyKeepBack + TradeTakes) return "they have none to spare right now";
+            if (rival.Stores < TheyKeepBack + TradeTakes) return "지금은 나눠 줄 것이 없습니다";
             return WhyNotTrade(offer);
         }
 
@@ -109,13 +109,13 @@ namespace Shelter.Logic.Colony
         public string Trade(string rivalId, int index)
         {
             Rival rival = RivalById(rivalId);
-            if (rival == null || rival.Beaten) return "they are gone";
-            if (!rival.Trading) return "you have no trade agreement with them yet";
-            if (rival.Relation < -40.0) return rival.Name + " will not deal with you";
+            if (rival == null || rival.Beaten) return "그들은 사라졌습니다";
+            if (!rival.Trading) return "아직 그들과 교역 협정이 없습니다";
+            if (rival.Relation < -40.0) return rival.Name + "은(는) 당신과 거래하지 않습니다";
             if (Sol < rival.NextTradeSol) return "their next convoy leaves in " + (rival.NextTradeSol - Sol) + " sols";
 
             IList<TradeOffer> offers = OffersFrom(rival);
-            if (index < 0 || index >= offers.Count) return "no such offer";
+            if (index < 0 || index >= offers.Count) return "그런 제안은 없습니다";
             TradeOffer offer = offers[index];
             string refusal = WhyNotTradeWith(rival, offer);
             if (refusal != null) return refusal;
@@ -138,11 +138,11 @@ namespace Shelter.Logic.Colony
         public string Gift(string rivalId)
         {
             Rival rival = RivalById(rivalId);
-            if (rival == null || rival.Beaten) return "they are gone";
+            if (rival == null || rival.Beaten) return "그들은 사라졌습니다";
             if (rival.Grudge) return Shuns;
-            if (Sol < rival.NextGiftSol) return "they just had one. Try again in " + (rival.NextGiftSol - Sol) + " sols";
+            if (Sol < rival.NextGiftSol) return "방금 받았습니다. " + (rival.NextGiftSol - Sol) + "솔 뒤에 다시";
             if (!Resources.Has(ResourceKind.Materials, GiftMaterials))
-                return "needs " + GiftMaterials.ToString("F0") + " materials";
+                return "자재가 " + GiftMaterials.ToString("F0") + " 필요합니다";
 
             Resources.Consume(ResourceKind.Materials, GiftMaterials);
             Warm(rival, GiftWorth(rival));
@@ -184,7 +184,7 @@ namespace Shelter.Logic.Colony
             rival.NeedKind = (int)shortage.Key;
             rival.NeedAmount = shortage.Value;
             rival.NeedUntilSol = Sol + NeedSols;
-            report.AddNews("talk", rival.Name + " is short of " + Everyday(shortage.Key) + " and asks for your help");
+            report.AddNews("talk", rival.Name + "이(가) " + Everyday(shortage.Key) + "이(가) 모자라 도움을 청합니다");
         }
 
         /// <summary>Asking for favours and giving none is remembered.</summary>
@@ -193,7 +193,7 @@ namespace Shelter.Logic.Colony
             rival.NeedAmount = 0.0;
             if (rival.Owed == 0) return;
             Warm(rival, -10.0);
-            report.AddNews("fail", rival.Name + " asked for help and got none, after all they did for you");
+            report.AddNews("fail", rival.Name + "이(가) 도움을 청했지만 받지 못했습니다. 당신을 위해 한 일이 있는데도");
         }
 
         private static string Everyday(ResourceKind kind)
@@ -204,9 +204,9 @@ namespace Shelter.Logic.Colony
         public string SendWhatTheyNeed(string rivalId)
         {
             Rival rival = RivalById(rivalId);
-            if (rival == null || !IsAsking(rival)) return "they are not asking for anything";
+            if (rival == null || !IsAsking(rival)) return "그들은 아무것도 요청하지 않았습니다";
             ResourceKind needed = (ResourceKind)rival.NeedKind;
-            if (!Resources.Has(needed, rival.NeedAmount)) return "you do not have enough " + Everyday(needed);
+            if (!Resources.Has(needed, rival.NeedAmount)) return "다음이 부족합니다: " + Everyday(needed);
 
             Resources.Consume(needed, rival.NeedAmount);
             rival.NeedAmount = 0.0;

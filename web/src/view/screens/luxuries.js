@@ -14,7 +14,7 @@ const button = (action) => (action ? primary(esc(action.label), action.go, actio
 const footer = (main, other) => {
   const [first, second] = main ? [main, other] : [other, null];
   const extra = second ? secondary(esc(second.label), second.disabled ? '' : second.go) : '';
-  return button(first) + extra + back('Back', 'showItem|');
+  return button(first) + extra + back('뒤로', 'showItem|');
 };
 const back = (label, go) => `<div class="under"><button data-do="${go}">${label}</button></div>`;
 const answerLine = (answer) =>
@@ -30,15 +30,15 @@ export function collectionView(screen) {
       foot: footer(share || make, engrave),
     };
   return {
-    title: `Luxuries<small>${progress}</small>`,
+    title: `사치품<small>${progress}</small>`,
     body: [
-      '<p>Collect them, share them with your people, sell them, or win over a leader with the right one.</p>',
+      '<p>모으고, 대원들과 나누고, 팔거나, 알맞은 것으로 지도자를 사로잡으세요.</p>',
       when(
         awards,
-        `<div class="line">${tag('medal', awards, { label: awards > 1 ? 'medals' : 'medal' })}</div>`,
+        `<div class="line">${tag('medal', awards, { label: '훈장' })}</div>`,
       ),
-      owned.length ? shelf(owned) : '<p class="hint">You gave everything away.</p>',
-      `<h3>Make something in the workshop</h3>${shelf(makes)}`,
+      owned.length ? shelf(owned) : '<p class="hint">가진 것을 모두 나눠 주었습니다.</p>',
+      `<h3>작업장에서 만들기</h3>${shelf(makes)}`,
     ].join(''),
   };
 }
@@ -60,8 +60,8 @@ export function gunsView(screen) {
   return {
     title: `Guns<small>${progress}</small>`,
     body: [
-      wall.length ? shelf(wall) : '<p class="hint">Nothing on the wall. Outlaws carry the good ones.</p>',
-      when(carried.length, `<h3>Carried by your people</h3>${shelf(carried)}`),
+      wall.length ? shelf(wall) : '<p class="hint">벽에 걸린 것이 없습니다. 좋은 총은 무법자들이 가지고 있습니다.</p>',
+      when(carried.length, `<h3>대원들이 지닌 것</h3>${shelf(carried)}`),
     ].join(''),
   };
 }
@@ -75,19 +75,19 @@ export function luxuriesView(screen, answer) {
       body:
         closeUp(detail) +
         when(taste, `<p class="hint">${taste}.</p>`) +
-        when(swaps.length, `<h3>Or swap one of yours</h3>${shelf(swaps)}`),
+        when(swaps.length, `<h3>또는 가진 것과 교환</h3>${shelf(swaps)}`),
       foot: footer(action, sell),
     };
   return {
     title: '',
     body: [
-      `<h2>Luxuries<small>${esc(name)}</small></h2>`,
+      `<h2>사치품<small>${esc(name)}</small></h2>`,
       answerLine(answer),
-      when(owned.length, `<h3>Yours</h3>${shelf(owned)}`),
+      when(owned.length, `<h3>당신의 것</h3>${shelf(owned)}`),
       when(great.length, choices(great)),
-      when(cellar.length, `<h3>What they have</h3>${shelf(cellar)}`),
+      when(cellar.length, `<h3>그들이 가진 것</h3>${shelf(cellar)}`),
       when(cellar.length && noLuxuries, `<p class="hint">${noLuxuries}.</p>`),
     ].join(''),
-    foot: back('Back', 'work|'),
+    foot: back('뒤로', 'work|'),
   };
 }

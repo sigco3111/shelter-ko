@@ -51,7 +51,7 @@ const flightEvents = (game, commands) => ({
     game.flight.state = { ...game.flight.state, ...state };
     for (const { id: kind, text } of seen)
       game.ui.say(kind, text, { go: colonyId && `open|map|${colonyId}` });
-    if (isMissile && !seen.length) game.ui.say('note', 'It hit nothing');
+    if (isMissile && !seen.length) game.ui.say('note', '아무것도 맞히지 못했습니다');
     return seen.some(({ id: kind }) => kind === 'relief');
   },
   tick(flight) {
@@ -59,13 +59,13 @@ const flightEvents = (game, commands) => ({
     flightHud.drawFlightGauges(flight);
   },
   frame: flightHud.drawFlightNames,
-  low: () => game.ui.say('short', 'Battery low. Flying itself home', { go: '' }),
+  low: () => game.ui.say('short', '배터리 부족. 스스로 귀환합니다', { go: '' }),
   view: () => commands.view(),
   tag: () => commands.tag(),
   home: () => commands.flyHome(),
   landed() {
     const found = endFlight(game);
-    game.ui.say('good', 'The drone is home. It needs a sol to charge');
+    game.ui.say('good', '드론이 돌아왔습니다. 충전에 한 솔이 필요합니다');
     const { answer } = game;
     game.answer = null;
     if (answer) {
@@ -75,8 +75,8 @@ const flightEvents = (game, commands) => ({
   },
   lost(reason) {
     const found = endFlight(game);
-    const consolation = found.length ? 'What it saw is on your map.' : '';
-    game.stop('You lost the drone', [`${reason}. A new one takes 10 sols.`, consolation]);
+    const consolation = found.length ? '드론이 본 것이 지도에 표시됩니다.' : '';
+    game.stop('드론을 잃었습니다', [`${reason}. 새 드론은 10솔이 걸립니다.`, consolation]);
   },
 });
 
@@ -91,7 +91,7 @@ function headFor({ state, flight }, siteId) {
     ? outpostAt(state, siteId)
     : state.outposts.find((o) => o.silent && o.raiders == null);
   if (outpost && flight.aimAt(outpost.site, outpost.name))
-    flightHud.showFlightTarget(`the ${inText(outpost)}`);
+    flightHud.showFlightTarget(`${inText(outpost)}`);
 }
 
 /** What stands out there. Colonies and the city have a name over them. */
@@ -152,15 +152,15 @@ export const flyingCommands = (game, commands) => ({
     const id = sim.tag(flight.x / REACH, -flight.z / REACH, roughness);
     if (!id) {
       const isNear = flight.range < TOO_CLOSE_TO_HOME;
-      ui.say('fail', isNear ? 'Too close to home' : 'Not here. Too close to another place');
+      ui.say('fail', isNear ? '기지에 너무 가깝습니다' : '여기에는 안 됩니다. 다른 장소에 너무 가깝습니다');
       return;
     }
     flight.found.push(id);
     flight.light(flight.x, flight.z);
     const ground =
       roughness > ROUGH_GROUND
-        ? 'Rough ground: easy to defend, slow to build'
-        : 'Flat ground: quick to build';
-    ui.say('good', `Marked. ${ground}`);
+        ? '거친 지면: 방어는 쉽고 건설은 느립니다'
+        : '평평한 지면: 건설이 빠릅니다';
+    ui.say('good', `표시했습니다. ${ground}`);
   },
 });

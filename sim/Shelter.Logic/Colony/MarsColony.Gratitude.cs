@@ -56,7 +56,7 @@ namespace Shelter.Logic.Colony
             double roll = _rng.NextDouble();
             if (roll < OddsOfAPerson) best = SendsSomebody(rival);
             else if (roll < OddsOfKnowledge) best = TeachesYou();
-            return (best ?? SendALuxury(rival, best: true)) + ", with a medal and " + ThanksForLives.ToString("F0") + " materials";
+            return (best ?? SendALuxury(rival, best: true)) + ", 훈장과 자재 " + ThanksForLives.ToString("F0") + "도 함께";
         }
 
         private string SmallReward(Rival rival)
@@ -70,23 +70,23 @@ namespace Shelter.Logic.Colony
             if (secret != null && roll < OddsOfATip)
             {
                 Chart(secret);
-                return "told you where to find " + Plainly(secret.Kind);
+                return Plainly(secret.Kind) + "이(가) 어디 있는지 알려줬습니다";
             }
             Resources.Add(ResourceKind.Materials, Thanks);
-            return "sent " + Thanks.ToString("F0") + " materials to thank you";
+            return "고맙다며 자재 " + Thanks.ToString("F0") + "을(를) 보냈습니다";
         }
 
         private static string ThrowAParty(Rival rival)
         {
             Warm(rival, 4.0);
-            return "threw a party in your name";
+            return "당신 이름으로 파티를 열었습니다";
         }
 
         private string GiveAnAward(Rival rival)
         {
             Awards++;
             Warm(rival, 4.0);
-            return "gave you a medal: " + Medals[(Awards - 1) % Medals.Length];
+            return "훈장을 주었습니다: " + Medals[(Awards - 1) % Medals.Length];
         }
 
         private string SendALuxury(Rival rival, bool best)
@@ -96,12 +96,12 @@ namespace Shelter.Logic.Colony
                 ? theirs.Where(l => l.Rarity == Rarest).OrderBy(_ => _rng.NextDouble()).First()
                 : theirs.OrderByDescending(l => _rng.NextDouble() / l.Rarity).First();
             Keep(gift.Id);
-            return "sent you a present: " + gift.Name;
+            return "선물을 보냈습니다: " + gift.Name;
         }
 
         private static readonly string[] Medals =
         {
-            "Friend of the Colony", "Good Neighbour of Mars", "Order of the Red Star", "Heart of the Valley", "Honorary Citizen",
+            "콜로니의 친구", "화성의 좋은 이웃", "붉은 별 훈장", "계곡의 마음", "명예 시민",
         };
     }
 }

@@ -135,14 +135,14 @@ namespace Shelter.Logic.Colony
                 bool roomForPrisoner = PrisonerOf == null;
                 if (roomForPrisoner) TakePrisoner(sender);
                 report.AddNews(roomForPrisoner ? "prisoner" : "good",
-                    "Your guards caught " + WithArticle(sender.Name) + " saboteur at the " + building
+                    "경비가 " + building + "에서 " + WithArticle(sender.Name) + " 파괴공작원을 잡았습니다"
                     + (roomForPrisoner ? "" : " and drove them off"));
                 return;
             }
             BreakDown(target, report);
             report.AddNews("raid", GuardsOnDuty + HumanoidsOnWatch > 0
                 ? sender.Name + " sabotaged the " + building + " and slipped away"
-                : "That was sabotage. Nobody was on guard");
+                : "파괴 공작입니다. 경비가 없었습니다");
         }
     }
 }

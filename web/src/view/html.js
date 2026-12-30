@@ -65,7 +65,7 @@ export const rushButton = ({ go, cost, disabled }) =>
 /** Trust, soldiers and the like, going up or down. */
 export function changeChips(changes) {
   if (!changes?.length) return '';
-  const isGood = ([what, by]) => by > 0 === (what === 'Trust' || what === 'Anger there');
+  const isGood = ([what, by]) => by > 0 === (what === 'Trust' || what === '그곳의 분노');
   const chip = (change) => {
     const [what, by] = change;
     return `<i class="${isGood(change) ? 'up' : 'dn'}">${what} ${by > 0 ? '+' : '−'}${Math.abs(by)}</i>`;

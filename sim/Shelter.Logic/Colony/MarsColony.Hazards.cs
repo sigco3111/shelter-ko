@@ -100,7 +100,7 @@ namespace Shelter.Logic.Colony
             if (FlareLeft == 0 && Sol < NextFlareSol)
             {
                 if (NextFlareSol - Sol == FlareWarningSols)
-                    report.AddNews("flare", "A solar flare hits in " + FlareWarningSols + " sols");
+                    report.AddNews("flare", "태양 폭발이 " + FlareWarningSols + "솔 뒤 닥칩니다");
                 return;
             }
             if (FlareLeft == 0) BeginFlare(report);
@@ -111,14 +111,14 @@ namespace Shelter.Logic.Colony
                 if (member.Status != before) report.CrewStatusChanges.Add(member.Name + " took too much radiation");
             }
             FlareLeft--;
-            if (FlareLeft == 0) report.AddNews("good", "The solar flare has passed");
+            if (FlareLeft == 0) report.AddNews("good", "태양 폭발이 지나갔습니다");
         }
 
         private void BeginFlare(TickReport report)
         {
             FlareLeft = FlareSols;
             NextFlareSol = Sol + 80 + _rng.NextInt(0, 50);
-            report.AddNews("flare", "The solar flare is here. Radios are dead");
+            report.AddNews("flare", "태양 폭발이 닥쳤습니다. 무전이 죽었습니다");
             foreach (OutpostInstance outpost in _outposts)
             {
                 if (!outpost.Silent) GoQuiet(outpost);
@@ -149,7 +149,7 @@ namespace Shelter.Logic.Colony
         {
             if (Shielded)
             {
-                report.AddNews("good", "A meteor burned up against the shield");
+                report.AddNews("good", "운석이 방어막에 부딪혀 타 버렸습니다");
                 return;
             }
             List<ModuleInstance> standing = _modules
@@ -159,12 +159,12 @@ namespace Shelter.Logic.Colony
             {
                 ModuleInstance hit = standing[_rng.NextInt(0, standing.Count)];
                 BreakDown(hit, report);
-                report.AddNews("meteor", "A meteor hit the " + hit.Definition.DisplayName);
+                report.AddNews("meteor", "운석이 " + hit.Definition.DisplayName + "에 떨어졌습니다");
                 return;
             }
             bool isIce = _rng.NextDouble() < .6;
             UncoverGround(isIce ? MapSiteKind.IceDeposit : MapSiteKind.OreDeposit, "Fresh Crater");
-            report.AddNews("meteor", "A meteor dug a crater close by and uncovered " + (isIce ? "ice" : "ore"));
+            report.AddNews("meteor", "운석이 가까이에 구덩이를 파 " + (isIce ? "얼음" : "광석") + "이 드러났습니다");
         }
 
         /// <summary>Marsquakes are real and mild. This one may open a way underground.</summary>
@@ -173,12 +173,12 @@ namespace Shelter.Logic.Colony
             if (!Map.Sites.Any(s => s.Kind == MapSiteKind.LavaTube && s.IsAvailable && s.IsKnown))
             {
                 UncoverGround(MapSiteKind.LavaTube, "Collapsed Roof");
-                report.AddNews("quake", "A marsquake opened the roof of a cave near you");
+                report.AddNews("quake", "화성 지진으로 근처 동굴 천장이 열렸습니다");
                 return;
             }
             OutpostInstance shaken = _outposts.FirstOrDefault(o => !o.Silent && o.Definition.Role != OutpostRole.Relay);
             if (shaken != null) GoQuiet(shaken);
-            report.AddNews("quake", "A marsquake shook the ground"
+            report.AddNews("quake", "화성 지진이 땅을 흔들었습니다"
                 + (shaken != null ? ". " + Called(shaken) + " has stopped answering" : ". Nothing broke"));
         }
 

@@ -20,7 +20,7 @@ function sendInside({ world }, ids, building) {
     if (!refusal) world.crew.sendTo(id, building.id);
     return !refusal;
   });
-  return sent.length ? { text: `to the ${building.name.toLowerCase()}` } : { refusal };
+  return sent.length ? { text: `${building.name}으로` } : { refusal };
 }
 
 /** Everyone after the first stands a little further out, in a spiral. */
@@ -38,7 +38,7 @@ function sendToGuard({ world }, ids, x, z) {
     if (reason) refusal = reason;
     else if (world.crew.send(id, ...spotInGroup(count, x, z))) count++;
   }
-  return count ? { text: 'guarding that spot' } : { refusal: asLabel(refusal) || 'They cannot get there' };
+  return count ? { text: '그 지점을 지키는 중' } : { refusal: asLabel(refusal) || '그곳에 갈 수 없습니다' };
 }
 
 function sendTo(game, ids, { targetId, x, z }) {
@@ -52,7 +52,7 @@ function sendTo(game, ids, { targetId, x, z }) {
 
 function namesOf(state, ids) {
   const names = ids.map((id) => state.crew.find((c) => c.id === id)?.name).join(' and ');
-  return names.length > LONGEST_NAMES ? 'They' : names;
+  return names.length > LONGEST_NAMES ? '그들' : names;
 }
 
 export const selectionCommands = (game) => {

@@ -28,7 +28,7 @@ function dronesInTheAir(state) {
       return {
         ...ALWAYS_NEAR,
         id: `fly-${target}`,
-        name: outpostAt(state, target)?.name || rivalById(state, target)?.name || 'Looking around',
+        name: outpostAt(state, target)?.name || rivalById(state, target)?.name || '주변 살피는 중',
         kind: 'TeamDrone',
         x: x * progress,
         y: y * progress,

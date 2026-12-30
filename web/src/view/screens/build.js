@@ -27,7 +27,7 @@ function upgradeDetailsView({ id, name, text, changes, bunks, label, disabled })
   const change = ({ kind, from, to }) => tag(kind, `${from} → ${to}`, { kind, label: kind });
   return `<p><b>${esc(name)}.</b> ${text}</p>
     <div class="line">${each(changes, change)}${bunks ? bunksTag(`${bunks.from} → ${bunks.to}`) : ''}</div>
-    <p class="sub">The old one keeps working until it is ready.</p>
+    <p class="sub">새것이 완성될 때까지 옛것은 계속 작동합니다.</p>
     ${primary(label, `upgrade|${id}`, disabled)}`;
 }
 
@@ -37,7 +37,7 @@ function blueprintDetailsView(item) {
   return `<p><b>${what}</b> ${why}</p>
     <p class="sub">${item.owned}</p>
     <div class="line">${amounts(item.makes, '+')}${amounts(item.uses, '−')}${when(item.bunks, bunksTag(item.bunks))}${when(item.slots, staff)}</div>
-    ${when(item.needsQuarry, secondary('Stone comes from a quarry', 'pickBuilding|Quarry1'))}
+    ${when(item.needsQuarry, secondary('석재는 채석장에서 나옵니다', 'pickBuilding|Quarry1'))}
     ${primary(item.label, `build|${item.type}|${item.tier}|${item.kind}`, item.disabled)}`;
 }
 
@@ -47,20 +47,20 @@ function detailsView(details) {
 }
 
 const jobRow = ({ name, solsLeft, share, rush }) =>
-  progressRow(esc(name), solsLeft == null ? 'Waiting' : sols(solsLeft), share, rush ? rushButton(rush) : '');
+  progressRow(esc(name), solsLeft == null ? '대기 중' : sols(solsLeft), share, rush ? rushButton(rush) : '');
 
 export function buildView(screen, pictureOf) {
   const { jobs, problem, upgradeCount, isUpgradeTab, groups, hasMoreLater, vehicle, upgrades } = screen;
   const drawTile = tileView(pictureOf);
   const tabs = [
-    ['', 'New'],
-    ['up', `Upgrades <em>${upgradeCount}</em>`],
+    ['', '신규'],
+    ['up', `업그레이드 <em>${upgradeCount}</em>`],
   ];
   const group = ({ title, tiles }) => `<h3>${title}</h3><div class="tiles">${each(tiles, drawTile)}</div>`;
   const upgradeList = `<div class="tiles">${vehicle ? drawTile(vehicle) : ''}${each(upgrades, drawTile)}</div>`;
-  const newList = `${each(groups, group)}${when(hasMoreLater, '<p class="hint">More to build as the town grows.</p>')}`;
+  const newList = `${each(groups, group)}${when(hasMoreLater, '<p class="hint">마을이 자라면 더 지을 수 있습니다.</p>')}`;
   return {
-    title: 'Build',
+    title: '건설',
     body: [
       when(jobs.length, `<div class="jobs">${each(jobs, jobRow)}</div>`),
       when(problem, `<p class="warn">${problem}</p>`),

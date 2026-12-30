@@ -71,8 +71,8 @@ function bestHint(state) {
 function goalReminder(state) {
   const goal = state.objectives.find((g) => !g.met);
   return {
-    text: goal ? goal.title : 'Your goals',
-    sub: goal ? 'Next goal' : '',
+    text: goal ? goal.title : '목표',
+    sub: goal ? '다음 목표' : '',
     do: 'open|goals',
     wait: true,
     still: true,

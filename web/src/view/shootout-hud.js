@@ -9,12 +9,12 @@ const isTouchScreen = () => matchMedia('(pointer: coarse)').matches;
 const view = (most) => `<section class="shoot" id="shoot">
     <div class="ring" id="ring"><i></i><i></i><i></i><i></i></div>
     <div class="struck" id="struck"></div>
-    <div class="shotbar"><span class="lives" id="lives">${each(Array.from({ length: most }), () => '<i></i>')}</span><span class="outlaws">Outlaws <b id="outlaws"></b></span></div>
-    <button class="pullback" data-do="pullBack">Leave</button>
-    <p class="flyhint" id="shoothint">${isTouchScreen() ? 'Left thumb moves, right thumb aims' : 'WASD to move, mouse to aim and fire. R reloads, C ducks, Esc frees the mouse'}</p>
+    <div class="shotbar"><span class="lives" id="lives">${each(Array.from({ length: most }), () => '<i></i>')}</span><span class="outlaws">무법자 <b id="outlaws"></b></span></div>
+    <button class="pullback" data-do="pullBack">떠나기</button>
+    <p class="flyhint" id="shoothint">${isTouchScreen() ? '왼쪽 엄지로 이동, 오른쪽으로 조준' : 'WASD 이동, 마우스 조준과 사격. R 재장전, C 숙이기, Esc 마우스 해제'}</p>
     <div class="stick" id="stick"><i></i></div>
-    <button class="duck" id="duck">Duck</button>
-    <button class="reload" id="reload">Reload</button>
+    <button class="duck" id="duck">숙이기</button>
+    <button class="reload" id="reload">재장전</button>
     <button class="shootkey" id="shootkey"><span><b id="ammo"></b><small id="ammoOf"></small></span></button></section>`;
 
 /** How far this finger moved since last time. */

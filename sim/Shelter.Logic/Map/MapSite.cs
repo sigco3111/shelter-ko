@@ -141,7 +141,7 @@ namespace Shelter.Logic.Map
 
         public override string ToString()
         {
-            return Name + " (" + Kind + ", ring " + Ring + (RequiresFlight ? ", FLIGHT ONLY" : "") +
+            return Name + " (" + Kind + ", ring " + Ring + (RequiresFlight ? ", 비행 전용" : "") +
                    ", " + State + ")";
         }
     }

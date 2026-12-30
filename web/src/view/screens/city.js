@@ -3,14 +3,14 @@ import { amounts, choices, each, esc, primary, progressRow, secondary, tabBar, t
 import { itemPicture, turningItem } from '../turntable.js';
 
 const SPOTS = [
-  ['near', 'Next door'],
-  ['halfway', 'Halfway to them'],
+  ['near', '바로 옆'],
+  ['halfway', '중간 지점'],
 ];
 const purse = (credits) =>
-  `<div class="purse">${tag('credits', credits.toLocaleString(), { kind: 'credits', label: 'credits' })}</div>`;
+  `<div class="purse">${tag('credits', credits.toLocaleString(), { kind: 'credits', label: '크레딧' })}</div>`;
 const button = ({ label, go, disabled, isQuiet }) =>
   isQuiet ? secondary(esc(label), go) : primary(esc(label), go, disabled);
-const back = (go) => `<div class="under"><button data-do="${go}">Back</button></div>`;
+const back = (go) => `<div class="under"><button data-do="${go}">뒤로</button></div>`;
 const toCity = back('showPart|');
 
 const itemCard = ({ item, go, title, note }) =>
@@ -18,13 +18,13 @@ const itemCard = ({ item, go, title, note }) =>
 const shelf = (cards) => `<div class="shelf">${each(cards, itemCard)}</div>`;
 
 const foundingView = ({ isPossible, share, shares, spot, spotNote, materials, stone, partners, action }) => ({
-  title: 'Found a city',
-  body: `<p>Build it together with the colonies you trade with. It has a market, a bar and money of its own.</p>${when(
+  title: '도시 건설',
+  body: `<p>교역하는 콜로니들과 함께 짓습니다. 시장과 술집이 있고 자체 화폐가 있습니다.</p>${when(
     isPossible,
-    `<h3>Where?</h3>${tabBar('choose|spot', SPOTS, spot)}<p class="hint">${spotNote}</p>
-    <h3>How much of it is yours?</h3>${tabBar('choose|share', shares, share)}
-    <p class="hint">You pay that part of everything, and get that part of what it earns. ${esc(partners)} pay the rest.</p>
-    <div class="line big">${tag('Materials', materials, { kind: 'Materials', label: 'materials' })}${tag('Stone', stone, { kind: 'Stone', label: 'stone' })}</div>`,
+    `<h3>어디에?</h3>${tabBar('choose|spot', SPOTS, spot)}<p class="hint">${spotNote}</p>
+    <h3>얼마만큼 당신 것입니까?</h3>${tabBar('choose|share', shares, share)}
+    <p class="hint">모든 비용과 수입에서 그 지분만큼을 가집니다. ${esc(partners)}이(가) 나머지를 냅니다.</p>
+    <div class="line big">${tag('Materials', materials, { kind: 'Materials', label: '자재' })}${tag('Stone', stone, { kind: 'Stone', label: '석재' })}</div>`,
   )}`,
   foot: button(action),
 });
@@ -38,18 +38,18 @@ const overviewView = (screen) => {
     title: `${esc(name)}<small>${people}</small>`,
     body: [
       purse(credits),
-      when(isRunDown, '<p class="warn">The lights are out. It needs materials and power from you.</p>'),
+      when(isRunDown, '<p class="warn">불이 꺼졌습니다. 당신에게서 자재와 전력이 필요합니다.</p>'),
       when(
         work,
-        `<div class="jobs">${work ? progressRow(work.name, `${work.left} left`, work.share) : ''}</div>`,
+        `<div class="jobs">${work ? progressRow(work.name, `${work.left} 남음`, work.share) : ''}</div>`,
       ),
       when(doors.length, choices(doors)),
-      when(offers.length, `<h3>Build there</h3><div class="offers">${each(offers, offerRow)}</div>`),
-      '<h3>What you own</h3>',
-      `<p>${yours === 'all of it' ? 'All of it is yours.' : `Yours: ${yours}. ${esc(partners)} own the rest.`}</p>`,
+      when(offers.length, `<h3>그곳에 건설</h3><div class="offers">${each(offers, offerRow)}</div>`),
+      '<h3>당신의 소유</h3>',
+      `<p>${yours === 'all of it' ? '전부 당신 것입니다.' : `당신 몫: ${yours}. 나머지는 ${esc(partners)}의 것입니다.`}</p>`,
       when(
         doors.length,
-        `<div class="line">${tag('credits', `+${income}`, { kind: 'credits', label: 'each sol' })}${amounts(upkeep, '−')}</div>`,
+        `<div class="line">${tag('credits', `+${income}`, { kind: 'credits', label: '매 솔' })}${amounts(upkeep, '−')}</div>`,
       ),
     ].join(''),
   };
@@ -63,14 +63,14 @@ const marketView = ({ credits, detail, wares, newIn, owned, loads }) => {
       foot: button(detail.action) + back('showItem|'),
     };
   return {
-    title: 'Market',
+    title: '시장',
     body: [
       purse(credits),
-      '<h3>For sale</h3>',
-      wares.length ? shelf(wares) : '<p>Sold out.</p>',
-      `<p class="hint">New things in ${newIn}.</p>`,
-      `<h3>Sell from your stores</h3>${choices(loads)}`,
-      when(owned.length, `<h3>Sell what you own</h3>${shelf(owned)}`),
+      '<h3>판매 품목</h3>',
+      wares.length ? shelf(wares) : '<p>다 팔렸습니다.</p>',
+      `<p class="hint">${newIn}에 새 물건이 들어옵니다.</p>`,
+      `<h3>저장고에서 판매</h3>${choices(loads)}`,
+      when(owned.length, `<h3>가진 것 판매</h3>${shelf(owned)}`),
     ].join(''),
     foot: toCity,
   };
@@ -96,13 +96,13 @@ const clunkerView = ({ clunker, title, job, what, past, judged, status, actions 
 });
 
 const barView = ({ credits, heard, rumour, recruit }) => ({
-  title: 'Bar',
+  title: '술집',
   body: [
     purse(credits),
     when(heard, `<p class="answer" role="status"><span>${esc(heard)}.</span></p>`),
     choices(recruit ? [rumour, recruit] : [rumour]),
   ].join(''),
-  foot: primary('Sit down at the card table', 'sitDown') + toCity,
+  foot: primary('카드 테이블에 앉기', 'sitDown') + toCity,
 });
 
 const VIEWS = {

@@ -10,8 +10,8 @@ export function relationChanges(before, after, rivalId, leastTrust = NOTICEABLE_
   if (!was || !is) return [];
   const changes = [];
   const trust = is.relation - was.relation;
-  if (Math.abs(trust) >= leastTrust) changes.push(['Trust', trust]);
+  if (Math.abs(trust) >= leastTrust) changes.push(['신뢰', trust]);
   const knowsBoth = was.strength != null && is.strength != null;
-  if (knowsBoth && is.strength !== was.strength) changes.push(['Soldiers', is.strength - was.strength]);
+  if (knowsBoth && is.strength !== was.strength) changes.push(['병사', is.strength - was.strength]);
   return changes;
 }

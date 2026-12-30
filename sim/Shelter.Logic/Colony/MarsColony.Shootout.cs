@@ -21,7 +21,7 @@ namespace Shelter.Logic.Colony
                 Gang gang = GangById(hunt.RivalId);
                 if (gang == null || !gang.IsAround() || AliveAmong(hunt.CrewIds).Count == 0) continue;
                 hunt.IsAtCamp = true;
-                report.AddNews("camp", NamesOf(AliveAmong(hunt.CrewIds)) + " found " + gang.Called());
+                report.AddNews("camp", NamesOf(AliveAmong(hunt.CrewIds)) + "이(가) " + gang.Called() + "의 소굴을 찾았습니다");
             }
         }
 
@@ -36,7 +36,7 @@ namespace Shelter.Logic.Colony
         {
             Gang gang = GangById(gangId);
             Operation hunt = _missions.FirstOrDefault(m => m.RivalId == gangId && m.IsAtCamp && m.Won == null);
-            if (gang == null || hunt == null || !hunt.CrewIds.Contains(shooterId)) return "nobody is there any more";
+            if (gang == null || hunt == null || !hunt.CrewIds.Contains(shooterId)) return "이제 아무도 없습니다";
             hunt.Won = down >= Facing(hunt, gang) && !isShooterHurt;
             if (hunt.Pursuit != null) hunt.ReturnSol = Sol + 1;
             CrewMember shooter = CrewById(shooterId);
@@ -54,9 +54,9 @@ namespace Shelter.Logic.Colony
         {
             List<CrewMember> team = AliveAmong(hunt.CrewIds);
             bool isManhunt = hunt.Pursuit != null, hasPrisoner = !isManhunt && BringBackAlive(gang, team);
-            string how = isManhunt ? shooter.Name + " killed " + gang.Leader : NamesOf(team) + " broke up " + gang.Called();
+            string how = isManhunt ? shooter.Name + "이(가) " + gang.Leader + "을(를) 처치했습니다" : NamesOf(team) + "이(가) " + gang.Called() + "을(를) 와해시켰습니다";
             BreakUp(gang, team, how, true, report);
-            if (hasPrisoner) report.AddNews("prisoner", "One of " + gang.Title().Replace("The ", "the ") + " is in your cell");
+            if (hasPrisoner) report.AddNews("prisoner", "감방에 " + gang.Title() + " 조직원 한 명이 잡혀 있습니다");
         }
     }
 }

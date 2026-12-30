@@ -28,12 +28,12 @@ namespace Shelter.Logic.Colony
         /// <summary>What is missing before they sign the next thing, or null.</summary>
         public string WhyNotPropose(Rival rival)
         {
-            if (rival == null || rival.Beaten) return "they are gone";
+            if (rival == null || rival.Beaten) return "그들은 사라졌습니다";
             LadderStep step = NextStep(rival);
             if (rival.Grudge) return Shuns;
-            if (rival.AtWar) return "end the war first";
-            if (YouOweThem(rival)) return "make up for what you did first";
-            if (rival.Relation < PeaceAt) return "they do not like you enough";
+            if (rival.AtWar) return "먼저 전쟁을 끝내세요";
+            if (YouOweThem(rival)) return "먼저 당신이 한 일을 만회하세요";
+            if (rival.Relation < PeaceAt) return "그들이 당신을 충분히 좋아하지 않습니다";
             switch (step)
             {
                 case LadderStep.Trade: return Missing(DealsNeeded(rival) - rival.Deals, "keep", "deal", " with them first");
@@ -54,7 +54,7 @@ namespace Shelter.Logic.Colony
         {
             int solsAtPeace = Sol - (rival.TreatyEndSol - PeaceSols);
             int needed = rival.Stood ? PeaceForAlliance / 2 : PeaceForAlliance;
-            if (Sol - rival.LastTradeSol > TradeStaysFresh) return "keep trading with them";
+            if (Sol - rival.LastTradeSol > TradeStaysFresh) return "계속 교역하세요";
             if (solsAtPeace < needed) return Missing(needed - solsAtPeace, "keep the peace", "sol", "");
             return rival.Relation < AllyAt ? "they need to trust you more" : null;
         }
@@ -115,7 +115,7 @@ namespace Shelter.Logic.Colony
             bool isLosing = !rival.Grudge && rival.Treaty == Treaty.None && rival.Relation < 0.0 && rival.Losses >= .3;
             if (!isLosing || TalksOdds(rival) < .6 || Sol < rival.WearySol) return;
             rival.WearySol = Sol + 40;
-            report.AddNews("talk", rival.Name + " has lost enough. They would talk about peace");
+            report.AddNews("talk", rival.Name + "은(는) 충분히 잃었습니다. 평화를 논할 것입니다");
         }
 
         /// <summary>They found out, or you marched on them. Any deal is off.</summary>
@@ -130,7 +130,7 @@ namespace Shelter.Logic.Colony
                 rival.Blame += AttackWrong;
             }
             Warm(rival, hadDeal ? trustLost - 25.0 : trustLost);
-            if (hadDeal) report.AddNews("raid", rival.Name + " has torn up your deal");
+            if (hadDeal) report.AddNews("raid", rival.Name + "이(가) 합의를 깨버렸습니다");
         }
 
         private void AdvanceTreaties(TickReport report)
@@ -142,10 +142,10 @@ namespace Shelter.Logic.Colony
                 if (rival.Beaten || rival.Treaty == Treaty.None) continue;
                 rival.NextRaidSol = Math.Max(rival.NextRaidSol, Sol + 14);
                 if (rival.Treaty != Treaty.Peace) continue;
-                if (rival.TreatyEndSol - Sol == 10) report.AddNews("talk", "Peace with " + rival.Name + " ends in 10 sols");
+                if (rival.TreatyEndSol - Sol == 10) report.AddNews("talk", rival.Name + "와의 평화가 10솔 뒤 끝납니다");
                 if (Sol < rival.TreatyEndSol) continue;
                 rival.Treaty = Treaty.None;
-                report.AddNews("talk", "Peace with " + rival.Name + " has run out");
+                report.AddNews("talk", rival.Name + "와의 평화가 끝났습니다");
             }
         }
     }

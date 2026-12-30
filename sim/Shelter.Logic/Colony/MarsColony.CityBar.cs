@@ -17,7 +17,7 @@ namespace Shelter.Logic.Colony
 
         private static readonly (string Kind, string Name)[] Regulars =
         {
-            ("miner", "Dutch"), ("hunter", "Calla"), ("miner", "Big Anselm"), ("hunter", "Vance"), ("miner", "Pilar"), ("hunter", "Juno"),
+            ("miner", "더치"), ("hunter", "칼라"), ("miner", "빅 안셀름"), ("hunter", "밴스"), ("miner", "필라"), ("hunter", "Juno"),
         };
 
         /// <summary>The table you sit at, or null. It is not saved: a hand never lasts longer than a visit.</summary>
@@ -42,10 +42,10 @@ namespace Shelter.Logic.Colony
 
         public string WhyNotHire()
         {
-            if (!CityHas(CityPlace.Bar)) return "there is no bar yet";
-            if (City.Recruit == null) return "nobody is looking for work";
-            if (FreeBunks <= Waiting) return "needs a free bed at your base";
-            return Credits >= City.Recruit.Price || Testing ? null : "needs " + City.Recruit.Price.ToString("F0") + " credits";
+            if (!CityHas(CityPlace.Bar)) return "아직 술집이 없습니다";
+            if (City.Recruit == null) return "일자리를 찾는 사람이 없습니다";
+            if (FreeBunks <= Waiting) return "기지에 빈 침상이 필요합니다";
+            return Credits >= City.Recruit.Price || Testing ? null : "크레딧이 " + City.Recruit.Price.ToString("F0") + " 필요합니다";
         }
 
         public string Hire()
@@ -68,9 +68,9 @@ namespace Shelter.Logic.Colony
 
         public string WhyNoRumour()
         {
-            if (!CityHas(CityPlace.Bar)) return "there is no bar yet";
-            if (Sol < City.NextRumourSol) return "nothing new. Come back in " + (City.NextRumourSol - Sol) + " sols";
-            return Credits >= RumourPrice || Testing ? null : "needs " + RumourPrice.ToString("F0") + " credits";
+            if (!CityHas(CityPlace.Bar)) return "아직 술집이 없습니다";
+            if (Sol < City.NextRumourSol) return "새 소식이 없습니다. " + (City.NextRumourSol - Sol) + "솔 뒤에 다시 오세요";
+            return Credits >= RumourPrice || Testing ? null : "크레딧이 " + RumourPrice.ToString("F0") + " 필요합니다";
         }
 
         /// <summary>A round of drinks, and somebody talks. What you heard is in City.Heard. It is always true.</summary>
@@ -92,19 +92,19 @@ namespace Shelter.Logic.Colony
             if (enemy != null)
             {
                 enemy.KnownUntilSol = Sol + RumourLastsSols;
-                return "A driver told you what " + enemy.Name + " is up to. You will see their next raid coming";
+                return "운전수가 " + enemy.Name + "의 동향을 알려줬습니다. 다음 습격을 미리 보게 됩니다";
             }
             Rival unhappy = _rivals.Where(r => !r.Beaten && Sol >= r.MeetSol).OrderBy(r => r.Stores).FirstOrDefault();
-            if (unhappy == null) return "Everybody complained about the dust. Nothing you did not know";
+            if (unhappy == null) return "모두 먼지에 대해 불평했습니다. 새로 알게 된 것은 없습니다";
             return unhappy.Stores < 40.0
-                ? unhappy.Name + " is running out of everything. A gift would mean a lot to them now"
-                : "All quiet. Even " + unhappy.Name + ", the poorest of them, has enough in store";
+                ? unhappy.Name + "이(가) 모든 것이 부족합니다. 지금 선물이 큰 의미가 있을 것입니다"
+                : "모두 조용합니다. 가장 가난한 " + unhappy.Name + "도 넉넉히 가지고 있습니다";
         }
 
         private static string TellWhere(Gang gang)
         {
             gang.IsKnown = true;
-            return "Somebody sold supplies to " + gang.Called() + ". Their camp is on your map now";
+            return "누군가 " + gang.Called() + "에게 보급품을 팔았습니다. 이제 그들의 야영지가 지도에 있습니다";
         }
 
         // ------------------------------------------------------------ the card table ---
@@ -112,7 +112,7 @@ namespace Shelter.Logic.Colony
         /// <summary>You never know who is there.</summary>
         public string SitDown()
         {
-            if (!CityHas(CityPlace.Bar)) return "there is no bar yet";
+            if (!CityHas(CityPlace.Bar)) return "아직 술집이 없습니다";
             Table = new Blackjack(new SeededRandom(_rng.NextInt(1, int.MaxValue)), Stake, won => Credits += won, WhoIsThere());
             return null;
         }
@@ -139,9 +139,9 @@ namespace Shelter.Logic.Colony
 
         public string DealCards(double bet)
         {
-            if (Table == null) return "sit down first";
-            if (!Bets.Contains(bet)) return "that is not a bet they take";
-            if (bet > LeftToStake) return "that is enough for one night";
+            if (Table == null) return "먼저 앉으세요";
+            if (!Bets.Contains(bet)) return "그런 금액은 받지 않습니다";
+            if (bet > LeftToStake) return "오늘 밤은 여기까지입니다";
             string refusal = Table.Deal(bet);
             if (refusal == null) ListenAtTheTable();
             return refusal;
@@ -149,7 +149,7 @@ namespace Shelter.Logic.Colony
 
         public string PlayCards(string move)
         {
-            if (Table == null) return "sit down first";
+            if (Table == null) return "먼저 앉으세요";
             return move switch
             {
                 "hit" => Table.Hit(),
@@ -158,7 +158,7 @@ namespace Shelter.Logic.Colony
                 "split" => Table.Split(),
                 "insure" => Table.Insure(true),
                 "decline" => Table.Insure(false),
-                _ => "nobody knows that move",
+                _ => "그 수를 아는 사람이 없습니다",
             };
         }
 
@@ -169,7 +169,7 @@ namespace Shelter.Logic.Colony
             Gang careless = Table.Guests.Where(g => g.Kind == "outlaw").Select(g => GangById(g.Id)).FirstOrDefault(g => g != null && !g.IsKnown);
             if (careless == null) return;
             careless.IsKnown = true;
-            City.Heard = careless.Leader + " talks too much with cards in hand. The camp is on your map now";
+            City.Heard = careless.Leader + "은(는) 카드를 쥐면 말이 많습니다. 이제 그들의 야영지가 지도에 있습니다";
         }
     }
 }

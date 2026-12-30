@@ -15,7 +15,7 @@ function trendOf(change) {
 function storeGauge(stock) {
   const isLow = stock.sols != null ? stock.sols < LOW_SOLS : stock.amount < stock.cap * LOW_SHARE;
   const change = perSol(stock);
-  const lowText = stock.sols != null ? sols(stock.sols) : 'low';
+  const lowText = stock.sols != null ? sols(stock.sols) : '부족';
   return {
     name: stock.name,
     amount: shownAmount(stock.amount),
@@ -23,30 +23,30 @@ function storeGauge(stock) {
     trend: trendOf(change),
     lowText: isLow ? lowText : '',
     share: stock.cap ? Math.min(1, stock.amount / stock.cap) : 0,
-    description: `${stock.name}, ${wholeNumber(stock.amount)} of ${wholeNumber(stock.cap)}, ${signed(change)} each sol`,
+    description: `${stock.name}, ${wholeNumber(stock.amount)}/${wholeNumber(stock.cap)}, 매 솔 ${signed(change)}`,
   };
 }
 
 function weatherWarning({ flare, flareIn, storm, left, warning }) {
-  if (flare) return `Solar flare: ${sols(flare)}`;
-  if (flareIn) return `Solar flare in ${sols(flareIn)}`;
-  if (storm) return `Dust storm: ${sols(left)}`;
-  return warning > 0 ? `Dust storm in ${sols(warning)}` : '';
+  if (flare) return `태양 폭발: ${sols(flare)}`;
+  if (flareIn) return `태양 폭발 ${sols(flareIn)} 뒤`;
+  if (storm) return `모래 폭풍: ${sols(left)}`;
+  return warning > 0 ? `모래 폭풍 ${sols(warning)} 뒤` : '';
 }
 
 const chip = (go, label, text = label) => ({ go, label, text });
 
 const tripChips = ({ trips }) =>
   trips.map((trip) => {
-    const arrival = `${trip.phase === 'Outbound' ? 'there' : 'home'} in ${sols(trip.sols)}`;
-    return chip(`open|map|${trip.site}`, `${listOf(trip.team)}: ${arrival}`, `Team ${arrival}`);
+    const arrival = `${trip.phase === 'Outbound' ? '도착' : '귀환'}까지 ${sols(trip.sols)}`;
+    return chip(`open|map|${trip.site}`, `${listOf(trip.team)}: ${arrival}`, `팀 ${arrival}`);
   });
 
 const missionChips = ({ missions }) =>
   missions
     .filter((m) => m.sols != null)
     .map((m) =>
-      chip(`open|map|${m.rival}`, `${listOf(m.team)}: back in ${sols(m.sols)}`, `Mission: ${sols(m.sols)}`),
+      chip(`open|map|${m.rival}`, `${listOf(m.team)}: ${sols(m.sols)} 뒤 귀환`, `임무: ${sols(m.sols)}`),
     );
 
 const droneChips = ({ drones }) =>
@@ -54,14 +54,14 @@ const droneChips = ({ drones }) =>
     .filter(([target]) => target !== 'charging')
     .map(([target, solsLeft]) =>
       target === 'rebuilding'
-        ? chip('open|build|DronePad1', `New drone: ${sols(solsLeft)}`)
-        : chip(`open|map|${target}`, `Drone: ${sols(solsLeft)}`),
+        ? chip('open|build|DronePad1', `새 드론: ${sols(solsLeft)}`)
+        : chip(`open|map|${target}`, `드론: ${sols(solsLeft)}`),
     );
 
 function labChips({ science }) {
   if (!science.finds.length || !science.lab) return [];
-  const label = `The lab is studying ${science.things[science.finds[0]]}`;
-  return [chip('open|science', label, science.sols > 0 ? `Lab: ${sols(science.sols)}` : 'Lab has no power')];
+  const label = `연구소가 ${science.things[science.finds[0]]}을(를) 연구 중`;
+  return [chip('open|science', label, science.sols > 0 ? `연구소: ${sols(science.sols)}` : '연구소에 전력이 없습니다')];
 }
 
 const outpostChips = ({ outposts }) =>

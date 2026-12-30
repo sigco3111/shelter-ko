@@ -3,8 +3,8 @@
 const MOST_ENTRIES = 160;
 /** Not worth a number on the button: it is simply there when somebody looks. */
 const ROUTINE = /^(level|note|season|bandits)$|broke down and|broken down|running again/;
-const BROKEN = ' has broken down';
-const MENDED = ' is running again';
+const BROKEN = '이(가) 고장 났습니다';
+const MENDED = '이(가) 다시 돌아갑니다';
 
 export class Journal {
   constructor(entries = []) {

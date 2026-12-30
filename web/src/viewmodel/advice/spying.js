@@ -25,7 +25,7 @@ const canSendSomeone = ({ state, agent, fuel }) => agent && fuel > state.mission
 export function scoutNeighbour(context) {
   if (!canSendSomeone(context)) return null;
   const unknown = mostHostile(targetsFor(context, 10).filter((r) => (r.intel || 0) <= WEAK_SPOT_INTEL));
-  return unknown ? spyHint(unknown, `Scout ${unknown.name}`, 'Easy, and good practice') : null;
+  return unknown ? spyHint(unknown, `${unknown.name} 정찰`, '쉽고, 좋은 연습입니다') : null;
 }
 
 export function weakenNeighbour(context) {
@@ -33,8 +33,8 @@ export function weakenNeighbour(context) {
   const target = mostHostile(targetsFor(context, -8).filter((r) => !r.revolt && r.intel > WEAK_SPOT_INTEL));
   if (!target) return null;
   return target.war
-    ? spyHint(target, `Slow ${target.name} down`, `${context.agent.name} can wreck their weapons`)
-    : spyHint(target, `Stir up ${target.name}`, 'Turn their people against them');
+    ? spyHint(target, `${target.name} 발목 잡기`, `${context.agent.name}이(가) 그들의 무기를 망가뜨릴 수 있습니다`)
+    : spyHint(target, `${target.name} 반란 선동`, '그들의 사람들을 돌려세웁니다');
 }
 
 /** A mine with nobody watching it is asking for trouble, once there are guards to spare. */
@@ -46,8 +46,8 @@ export function guardMine({ state, isMuted, freeGuards }) {
   );
   if (!unguarded) return null;
   return {
-    text: `Guard the ${unguarded.name.toLowerCase()}`,
-    sub: 'Anyone could rob it',
+    text: `${unguarded.name} 지키기`,
+    sub: '누구나 털 수 있습니다',
     opt: 'ward',
     do: `open|map|${unguarded.site}`,
   };

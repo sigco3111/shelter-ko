@@ -138,7 +138,7 @@ namespace Shelter.Logic.Colony
                 string hidden = _hiddenGoods[0];
                 _hiddenGoods.RemoveAt(0);
                 Keep(hidden);
-                report.AddNews("treasure", "Your team found what outlaws had hidden: " + LuxuryOf(hidden).Name);
+                report.AddNews("treasure", "팀이 무법자들이 숨긴 것을 찾았습니다: " + LuxuryOf(hidden).Name);
                 return;
             }
             List<Luxury> unseen = LuxuryCatalog.From(LuxuryCatalog.Mars).Concat(LuxuryCatalog.From(TreasureCatalog.Wrecks))
@@ -146,7 +146,7 @@ namespace Shelter.Logic.Colony
             if (unseen.Count == 0) return;
             Luxury find = unseen.OrderByDescending(l => _rng.NextDouble() / l.Rarity).First();
             Keep(find.Id);
-            report.AddNews("treasure", "Your team found something: " + find.Name);
+            report.AddNews("treasure", "팀이 무언가를 찾았습니다: " + find.Name);
         }
 
         // --------------------------------------------------------------- trading ---
@@ -154,9 +154,9 @@ namespace Shelter.Logic.Colony
         /// <summary>Null, or why they part with nothing.</summary>
         public static string WhyNoLuxuries(Rival rival)
         {
-            if (rival == null || rival.Beaten) return "they are gone";
+            if (rival == null || rival.Beaten) return "그들은 사라졌습니다";
             if (rival.Grudge) return Shuns;
-            return rival.Trading ? null : "needs a trade agreement";
+            return rival.Trading ? null : "교역 협정이 필요합니다";
         }
 
         public string BuyLuxury(string rivalId, string id)
@@ -164,9 +164,9 @@ namespace Shelter.Logic.Colony
             Rival rival = RivalById(rivalId);
             string refusal = WhyNoLuxuries(rival);
             if (refusal != null) return refusal;
-            if (!rival.Cellar.Contains(id)) return "they no longer have it";
+            if (!rival.Cellar.Contains(id)) return "그들은 이제 그것을 가지고 있지 않습니다";
             double price = PriceOf(LuxuryOf(id));
-            if (!Affords(price)) return "needs " + price.ToString("F0") + " materials";
+            if (!Affords(price)) return "자재가 " + price.ToString("F0") + " 필요합니다";
             Resources.Consume(ResourceKind.Materials, price);
             TakeFrom(rival, id);
             return null;
@@ -183,8 +183,8 @@ namespace Shelter.Logic.Colony
             Rival rival = RivalById(rivalId);
             string refusal = WhyNoLuxuries(rival);
             if (refusal != null) return refusal;
-            if (!_luxuries.Contains(yours) || !rival.Cellar.Contains(theirs)) return "it is gone";
-            if (!WouldSwap(rival, LuxuryOf(yours), LuxuryOf(theirs))) return "they want something rarer for it";
+            if (!_luxuries.Contains(yours) || !rival.Cellar.Contains(theirs)) return "사라졌습니다";
+            if (!WouldSwap(rival, LuxuryOf(yours), LuxuryOf(theirs))) return "그들은 더 희귀한 것을 원합니다";
             _luxuries.Remove(yours);
             TakeFrom(rival, theirs);
             return null;
@@ -207,8 +207,8 @@ namespace Shelter.Logic.Colony
             Rival rival = RivalById(rivalId);
             string refusal = WhyNoLuxuries(rival);
             if (refusal != null) return refusal;
-            if (rival.AtWar) return "you are at war";
-            if (!_luxuries.Remove(item)) return "you do not have it";
+            if (rival.AtWar) return "전쟁 중입니다";
+            if (!_luxuries.Remove(item)) return "가지고 있지 않습니다";
             Resources.Add(ResourceKind.Materials, SellingPrice(rival, item));
             return null;
         }
@@ -245,9 +245,9 @@ namespace Shelter.Logic.Colony
 
         public string WhyNotSend(Rival rival, Luxury luxury)
         {
-            if (rival == null || rival.Beaten) return "they are gone";
-            if (rival.AtWar && luxury?.Id != PeacePipe) return "you are at war. Only a peace pipe would do";
-            return Sol < rival.NextGiftSol ? "they just had something. Again in " + (rival.NextGiftSol - Sol) + " sols" : null;
+            if (rival == null || rival.Beaten) return "그들은 사라졌습니다";
+            if (rival.AtWar && luxury?.Id != PeacePipe) return "전쟁 중입니다. 평화의 파이프만이 통합니다";
+            return Sol < rival.NextGiftSol ? "방금 받았습니다. " + (rival.NextGiftSol - Sol) + "솔 뒤에 다시" : null;
         }
 
         public string SendLuxury(string rivalId, string item)
@@ -256,7 +256,7 @@ namespace Shelter.Logic.Colony
             Luxury luxury = LuxuryOf(item);
             string refusal = WhyNotSend(rival, luxury);
             if (refusal != null) return refusal;
-            if (!_luxuries.Remove(item)) return "you do not have it";
+            if (!_luxuries.Remove(item)) return "가지고 있지 않습니다";
 
             Warm(rival, WarmthOf(rival, luxury) + (IsEngraved(item) ? EngravingWarms : 0.0));
             if (luxury.Id == PeacePipe)
@@ -287,15 +287,15 @@ namespace Shelter.Logic.Colony
         /// <summary>Null, or why your workshop cannot do fine work now.</summary>
         public string WhyNoFineWork(double cost)
         {
-            if (BestTier(ModuleType.Workshop) == 0) return "needs a working workshop";
+            if (BestTier(ModuleType.Workshop) == 0) return "작동하는 작업장이 필요합니다";
             return Affords(cost) ? null : "needs " + cost.ToString("F0") + " materials";
         }
 
         /// <summary>Your name on it. There is no other like it now.</summary>
         public string Engrave(string item)
         {
-            if (!_luxuries.Contains(item)) return "you do not have it";
-            if (IsEngraved(item)) return "it is engraved already";
+            if (!_luxuries.Contains(item)) return "가지고 있지 않습니다";
+            if (IsEngraved(item)) return "이미 각인되어 있습니다";
             string refusal = WhyNoFineWork(EngravingCost);
             if (refusal != null) return refusal;
             Resources.Consume(ResourceKind.Materials, EngravingCost);
@@ -306,7 +306,7 @@ namespace Shelter.Logic.Colony
         public string MakeKeepsake(string id)
         {
             Luxury keepsake = LuxuryCatalog.Find(id);
-            if (keepsake?.Home != LuxuryCatalog.Workshop) return "nobody here can make that";
+            if (keepsake?.Home != LuxuryCatalog.Workshop) return "여기서는 아무도 그것을 만들 수 없습니다";
             string refusal = WhyNoFineWork(CostToMake(keepsake));
             if (refusal != null) return refusal;
             Resources.Consume(ResourceKind.Materials, CostToMake(keepsake));

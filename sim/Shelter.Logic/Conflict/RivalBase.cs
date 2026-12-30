@@ -18,8 +18,8 @@ namespace Shelter.Logic.Conflict
     /// <summary>What stands at another colony. It follows from how strong they are, so it changes as they do.</summary>
     public static class RivalBase
     {
-        public const string Dome = "Dome", Greenhouse = "Greenhouse", Reactor = "Reactor", Institute = "Institute",
-            Barracks = "Barracks", Turret = "Gun turret", HopperPad = "Hopper pad";
+        public const string Dome = "돔", Greenhouse = "온실", Reactor = "원자로", Institute = "연구원",
+            Barracks = "병영", Turret = "기관포탑", HopperPad = "호퍼 패드";
 
         /// <summary>What a base of theirs does for you once it is yours. The first in the list gets the first worker.</summary>
         public static readonly IReadOnlyList<KeyValuePair<string, ResourceKind?>> Works = new[]
@@ -31,7 +31,7 @@ namespace Shelter.Logic.Conflict
         };
 
         /// <summary>What you can add yourself, once a colony is yours.</summary>
-        public const string SolarField = "Solar field", Workshop = "Workshop", Homes = "Homes", Wall = "Wall", Rail = "Rail line";
+        public const string SolarField = "태양광 발전소", Workshop = "작업장", Homes = "주거", Wall = "성벽", Rail = "철도";
 
         /// <summary>Power each of them takes from the grid every sol while it works.</summary>
         public static readonly IReadOnlyDictionary<string, double> PowerUse = new Dictionary<string, double>

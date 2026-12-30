@@ -50,7 +50,7 @@ namespace Shelter.Logic.Colony
             NextJoinSol = Sol + SolsBetweenArrivals;
             Welcome(people, from.Name);
             LoseSomeTrust(from);
-            report.AddNews("join", (people > 1 ? "Two people have" : "Somebody has") + " left " + from.Name + " to live with you");
+            report.AddNews("join", (people > 1 ? "두 사람이" : "누군가가") + " " + from.Name + "을(를) 떠나 당신과 살러 왔습니다");
         }
 
         /// <summary>They mind, but nobody goes to war over somebody who walked out.</summary>
@@ -66,7 +66,7 @@ namespace Shelter.Logic.Colony
             if (_rng.NextDouble() >= (IsStruggling(sender) ? JoinOddsWhenStruggling : JoinOdds))
             {
                 PrisonerRefused = true;
-                return "They would rather go home to " + sender.Name;
+                return "그들은 " + sender.Name + "으로 돌아가고 싶어 합니다";
             }
             PrisonerOf = null;
             Welcome(1, sender.Name);

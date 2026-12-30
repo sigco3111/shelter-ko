@@ -29,20 +29,20 @@ import { missionsOnTheRoad } from './map-places.js';
 import { inText } from './outposts.js';
 
 const DUTY_NAMES = {
-  Maintenance: 'Repairs',
-  Idle: 'Off duty',
-  Security: 'On patrol',
-  Deployment: 'On a trip',
-  Mission: 'On a mission',
-  Captive: 'Held prisoner',
-  OutpostGuard: 'Guarding an outpost',
+  Maintenance: '수리',
+  Idle: '비번',
+  Security: '순찰 중',
+  Deployment: '이동 중',
+  Mission: '임무 중',
+  Captive: '포로로 잡힘',
+  OutpostGuard: '전초기지 경비',
 };
 const VETERAN_LEVEL = 3;
 const MOST_CANDIDATES = 12;
 
 export function dutyOf(person) {
-  if (person.infirm) return `${person.humanoid ? 'Being repaired' : 'Hurt'}, ${sols(person.infirm)}`;
-  if (person.humanoid && person.doing === 'Idle') return 'Charging';
+  if (person.infirm) return `${person.humanoid ? '수리 중' : '부상'}, ${sols(person.infirm)}`;
+  if (person.humanoid && person.doing === 'Idle') return '충전 중';
   return DUTY_NAMES[person.doing] || person.doing;
 }
 
@@ -54,15 +54,15 @@ const workplaceOf = (state, person) =>
 export function whereabouts(state, person) {
   const mission = missionOf(state, person.id);
   const prey = mission && gangById(state, mission.rival);
-  if (prey) return `After ${prey.name}`;
-  if (mission) return `Away at ${rivalById(state, mission.rival)?.name || 'an outpost'}`;
+  if (prey) return `${prey.name} 추격 중`;
+  if (mission) return `${rivalById(state, mission.rival)?.name || '전초기지'}에 파견 중`;
   const watched = person.watching && state.outposts.find((o) => o.id === person.watching);
-  if (watched) return `Guarding the ${inText(watched)}`;
+  if (watched) return `${inText(watched)} 경비 중`;
   const mine = workplaceOf(state, person);
-  if (mine) return `Working at the ${inText(mine)}`;
+  if (mine) return `${inText(mine)}에서 작업 중`;
   const building = state.modules.find((m) => m.id === person.at);
-  if (building) return `At the ${building.name.toLowerCase()}`;
-  return person.doing === 'Security' ? 'On patrol' : dutyOf(person);
+  if (building) return `${building.name.toLowerCase()}에 있음`;
+  return person.doing === 'Security' ? '순찰 중' : dutyOf(person);
 }
 
 /** Where to look for somebody: a place on the map (with a second best), or a building at home. */
@@ -105,9 +105,9 @@ export const openJobs = (state) => state.modules.reduce((sum, m) => sum + openPl
 function headcount(state) {
   const jobs = openJobs(state);
   return [
-    `${state.crew.length - state.humanoids.count} people`,
-    needsBeds(state) && `${state.waiting - state.bunks} waiting for a bunk`,
-    jobs && `${jobs} job${jobs > 1 ? 's' : ''} with nobody to do ${jobs > 1 ? 'them' : 'it'}`,
+    `${state.crew.length - state.humanoids.count}명`,
+    needsBeds(state) && `${state.waiting - state.bunks}명이 침상을 기다리는 중`,
+    jobs && `아무도 하지 않는 일자리 ${jobs}개`,
   ]
     .filter(Boolean)
     .join(', ');
@@ -134,9 +134,9 @@ export function crewScreen(state) {
 const WELL_GUARDED = 0.75;
 
 function safetyText(catchOdds) {
-  if (catchOdds > WELL_GUARDED) return 'Well guarded';
-  if (catchOdds > 0.5) return 'Fairly safe';
-  return catchOdds > 0.25 ? 'Easy to sneak into' : 'Wide open';
+  if (catchOdds > WELL_GUARDED) return '경비가 삼엄함';
+  if (catchOdds > 0.5) return '그럭저럭 안전함';
+  return catchOdds > 0.25 ? '몰래 들어가기 쉬움' : '완전히 열려 있음';
 }
 
 export function securityScreen(state) {
@@ -148,7 +148,7 @@ export function securityScreen(state) {
       hint:
         state.catchOdds > WELL_GUARDED
           ? ''
-          : 'More guards, a sensor mast or a wall make it harder to sneak in.',
+          : '경비를 늘리거나 센서 기둥, 성벽을 세우면 몰래 들어가기 어려워집니다.',
     },
     prisoners: {
       count: state.locked.length,
@@ -159,7 +159,7 @@ export function securityScreen(state) {
     guns: gunsLink(state),
     guards: onDuty.map((person) => ({
       ...person,
-      status: `${person.levels[SKILL.combat] >= VETERAN_LEVEL ? 'Veteran. ' : ''}${whereabouts(state, person)}`,
+      status: `${person.levels[SKILL.combat] >= VETERAN_LEVEL ? '베테랑. ' : ''}${whereabouts(state, person)}`,
     })),
     candidates: onDuty.length < state.mostGuards ? securityCandidates(state) : null,
   };
@@ -168,7 +168,7 @@ export function securityScreen(state) {
 /** Why a button is grey, when it is the price. */
 const shortOf = (state, cost) => {
   const missing = Math.ceil(cost - amountOf(state, 'Materials'));
-  return missing > 0 ? `You need ${missing} more materials` : '';
+  return missing > 0 ? `자재가 ${missing} 더 필요합니다` : '';
 };
 
 /** Better gear: what is next, what it costs, and what is in the way. */
@@ -176,13 +176,13 @@ function gearOffer(state, person) {
   const tier = Math.min(person.weapon, person.armour);
   const names = person.humanoid ? ROBOT_GEAR_NAMES : GEAR_NAMES;
   if (tier >= state.kit.max)
-    return { title: names[tier], note: 'They wear it. There is nothing better', isOwned: true };
+    return { title: names[tier], note: '입고 있습니다. 더 좋은 것은 없습니다', isOwned: true };
   const cost = state.kit.cost[tier];
   const needsBarracks = tier > 0 && !hasWorking(state, 'Barracks');
   return {
     go: `kit|${person.id}|gear`,
-    title: `Better gear, ${tier + 1} of ${state.kit.max}`,
-    note: [names[tier + 1], needsBarracks ? 'Needs a barracks' : shortOf(state, cost)]
+    title: `더 좋은 장비, ${tier + 1}/${state.kit.max}`,
+    note: [names[tier + 1], needsBarracks ? '병영이 필요합니다' : shortOf(state, cost)]
       .filter(Boolean)
       .join('. '),
     cost,
@@ -197,8 +197,8 @@ function jetpackOffer(state, person) {
   if (person.jet)
     return [
       {
-        title: 'Jetpack',
-        note: `Flies far trips, ${state.kit.jetFuel} fuel each`,
+        title: '제트팩',
+        note: `먼 곳까지 날아갑니다. 이동마다 연료 ${state.kit.jetFuel}`,
         isOwned: true,
       },
     ];
@@ -206,10 +206,10 @@ function jetpackOffer(state, person) {
   return [
     {
       go: `kit|${person.id}|jet`,
-      title: 'Jetpack',
+      title: '제트팩',
       note: needsBay
-        ? 'Needs a robot bay'
-        : shortOf(state, cost) || 'Far trips without the rover, and home sooner',
+        ? '로봇 격납고가 필요합니다'
+        : shortOf(state, cost) || '로버 없이 먼 곳으로, 그리고 더 빨리 귀환',
       cost,
       disabled: needsBay || amountOf(state, 'Materials') < cost,
     },
@@ -242,19 +242,19 @@ function guardPosts(state, person) {
     .filter((o) => o.site && o.slots && !o.silent && o.id !== person.watching)
     .map((o) => ({
       go: `sendGuard|${person.id}|${o.id}`,
-      title: `Guard the ${inText(o)}`,
-      note: o.guards.length ? `${o.guards.length} there now` : 'Nobody on guard',
+      title: `${inText(o)} 지키기`,
+      note: o.guards.length ? `지금 ${o.guards.length}명 있음` : '경비 없음',
       disabled: o.guards.length >= 2,
     }));
   const home = {
     go: `callHome|${person.id}`,
-    title: 'Back to the base',
-    note: 'Guard it from home',
+    title: '기지로 복귀',
+    note: '기지에서 지키기',
   };
   const spot = {
     go: `pickOne|${person.id}|card`,
-    title: 'Guard a spot',
-    note: 'Then tap the ground',
+    title: '지점 경비',
+    note: '그다음 땅을 탭하세요',
   };
   return person.watching ? [home, ...posts] : [spot, ...posts];
 }
@@ -262,15 +262,15 @@ function guardPosts(state, person) {
 /** A robot nobody gave a job does everything, and drops its tools when raiders come. */
 const ROBOT_ON_AUTO = {
   order: ORDER.auto,
-  title: 'A bit of everything',
-  note: 'Works, repairs, and fights in raids',
+  title: '무엇이든 조금씩',
+  note: '일하고, 수리하고, 습격에서 싸웁니다',
 };
 
 const ASSIGNMENTS = [
-  { order: ORDER.auto, title: 'Where needed', note: 'They pick the most useful job' },
-  { order: ORDER.workshop, title: 'Workshop', note: 'Builds everything' },
-  { order: ORDER.repairs, title: 'Repairs', note: 'Keeps things running' },
-  { order: ORDER.outpost, title: 'Outposts', note: 'Works in a mine' },
+  { order: ORDER.auto, title: '필요한 곳에', note: '가장 쓸모 있는 일을 고릅니다' },
+  { order: ORDER.workshop, title: '작업장', note: '무엇이든 짓습니다' },
+  { order: ORDER.repairs, title: '수리', note: '시설이 돌아가게 합니다' },
+  { order: ORDER.outpost, title: '전초기지', note: '광산에서 일합니다' },
 ];
 
 /** What anybody who fights can be given: better gear, and lessons in either skill. */
@@ -284,15 +284,15 @@ function workerActions(state, person) {
   const isFull = guards(state).length >= state.mostGuards;
   const hasOutposts = state.outposts.some((o) => o.slots);
   const building = person.order === ORDER.stay && state.modules.find((m) => m.id === person.at);
-  const fixedPost = { title: building?.name, note: 'Stays there', go: '', isCurrent: true };
+  const fixedPost = { title: building?.name, note: '그곳에 머뭅니다', go: '', isCurrent: true };
   const everyJob = person.humanoid ? [ROBOT_ON_AUTO, ...ASSIGNMENTS.slice(1)] : ASSIGNMENTS;
   const assignments = everyJob
     .filter((job) => job.order !== ORDER.outpost || hasOutposts)
     .map((job) => ({ ...job, go: `order|${person.id}|${job.order}`, isCurrent: job.order === person.order }));
   const security = {
     go: `order|${person.id}|${ORDER.guard}`,
-    title: 'Security',
-    note: isFull ? `You have ${state.mostGuards}, the most there can be` : 'Guards, fights, and works unseen',
+    title: '보안',
+    note: isFull ? `지금 ${state.mostGuards}명, 최대치입니다` : '경비하고, 싸우고, 들키지 않고 일합니다',
     disabled: isFull,
   };
   return {
@@ -309,16 +309,16 @@ function quietWorkOffer(state, person) {
   return [
     {
       go: `open|map|${worst.id}|spy`,
-      title: 'Go to a neighbour',
-      note: 'Scout, steal, sabotage',
+      title: '이웃에게 가기',
+      note: '정찰, 절도, 사보타주',
     },
   ];
 }
 
 const homeOffer = ({ id }, mine) => ({
   go: `bringHome|${id}`,
-  title: 'Bring them home',
-  note: mine.silent ? 'Nobody can reach them. Send help first' : 'They help at the base again',
+  title: '집으로 데려오기',
+  note: mine.silent ? '아무도 닿을 수 없습니다. 먼저 도움을 보내세요' : '다시 기지에서 일합니다',
   disabled: mine.silent,
 });
 
@@ -328,7 +328,7 @@ export function personScreen(state, id) {
   if (!person) return null;
   const screen = {
     person,
-    status: `${whereabouts(state, person)}. ${personalityOf(person).name}${person.from ? `, from ${person.from}` : ''}`,
+    status: `${whereabouts(state, person)}. ${personalityOf(person).name}${person.from ? `, ${person.from} 출신` : ''}`,
     skills: SKILLS,
     inSecurity: inSecurity(person),
   };

@@ -26,10 +26,10 @@ function addGuard({ state, isAlarm }) {
   const spare = state.crew.filter((c) => c.free && !c.infirm && c.order === ORDER.auto);
   const someoneIsIdle = spare.some((c) => /Maintenance|Idle/.test(c.doing));
   if (!guards(state).length && !teamsAway(state).length && (someoneIsIdle || (isAlarm && spare.length)))
-    return ['Put someone in security', 'staff|7'];
+    return ['보안에 사람 배치', 'staff|7'];
   const wanted = Math.min(state.mostGuards, 1 + Math.floor(state.crew.length / 5));
   const canGrow = state.sol > SETTLED_SOL && spare.length > 4;
-  return canGrow && guards(state).length < wanted ? ['Add someone to security', 'staff|7'] : null;
+  return canGrow && guards(state).length < wanted ? ['보안 인원 추가', 'staff|7'] : null;
 }
 
 /** Guns stand on stone, so without any the quarry comes first. */
@@ -37,16 +37,16 @@ function digForStone({ state, materials }) {
   const { stone } = blueprint(state, 'Turret');
   const isNeeded = !standing(state, 'Turret') && !standing(state, 'Quarry') && !hasStone(state, stone);
   return isNeeded && materials >= blueprint(state, 'Quarry').cost
-    ? ['Dig a quarry for stone', 'open|build|Quarry1']
+    ? ['석재용 채석장 파기', 'open|build|Quarry1']
     : null;
 }
 
 function buildTurret({ state, materials }) {
   if (!hasStone(state, blueprint(state, 'Turret').stone)) return null;
   const count = standing(state, 'Turret');
-  if (!count) return materials >= 40 ? ['Build a turret', 'open|build|Turret1'] : null;
+  if (!count) return materials >= 40 ? ['포탑 건설', 'open|build|Turret1'] : null;
   const wanted = Math.min(4, 2 + Math.floor(state.sol / 120));
-  return count < wanted && materials >= 45 ? ['Build another turret', 'open|build|Turret1'] : null;
+  return count < wanted && materials >= 45 ? ['포탑 추가 건설', 'open|build|Turret1'] : null;
 }
 
 function upgradeTurret({ state, materials }) {
@@ -57,18 +57,18 @@ function upgradeTurret({ state, materials }) {
     hasStone(state, m.nextStone) &&
     !isBeingWorkedOn(state, m.id);
   const isReady = state.sol > SETTLED_SOL && buildingsOf(state, 'Turret').some(canUpgrade);
-  return isReady ? ['Upgrade a turret', 'open|build|up:Turret'] : null;
+  return isReady ? ['포탑 업그레이드', 'open|build|up:Turret'] : null;
 }
 
 function buildWall({ state, materials }) {
   const wall = state.catalog.find((b) => b.kind === 'Wall');
   const canPay = hasStone(state, wall.stone) && materials >= wall.cost;
-  return !standing(state, 'Wall') && canPay ? ['Build a wall round the base', 'open|build|Wall1'] : null;
+  return !standing(state, 'Wall') && canPay ? ['기지 둘레에 성벽 쌓기', 'open|build|Wall1'] : null;
 }
 
 const buildBarracks = ({ state, materials }) =>
   state.sol > SETTLED_SOL && !standing(state, 'Barracks') && materials >= 50
-    ? ['Build barracks', 'open|build|Barracks1']
+    ? ['병영 건설', 'open|build|Barracks1']
     : null;
 
 function betterGear({ state, materials }) {
@@ -81,7 +81,7 @@ function betterGear({ state, materials }) {
   if (!weakest || materials < state.kit.cost[tierOf(weakest)] + 20) return null;
   const isUnarmed = weakest.humanoid && !weakest.weapon;
   return [
-    isUnarmed ? `Give ${weakest.name} a gun` : `Better gear for ${weakest.name}`,
+    isUnarmed ? `${weakest.name}에게 총 주기` : `${weakest.name}에게 더 좋은 장비`,
     `open|member|${weakest.id}`,
   ];
 }
@@ -109,7 +109,7 @@ export function prepareForRaid(context) {
     const step = measure({ ...context, isAlarm });
     if (!step) continue;
     const [text, go] = step;
-    const sub = raidIn != null ? `Raid in ${sols(raidIn)}` : 'They are getting ready for war';
+    const sub = raidIn != null ? `${sols(raidIn)} 뒤 습격` : '전쟁을 준비하고 있습니다';
     return { text, sub, do: go, bad: isAlarm };
   }
   return null;

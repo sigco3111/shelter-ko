@@ -5,46 +5,46 @@ import { teamView } from './shared.js';
 const materials = (amount) => tag('Materials', amount, { kind: 'Materials' });
 
 const bountyButton = (id, { reward, cost, disabled }) =>
-  `<button data-do="postBounty|${id}" ${disabled ? 'disabled' : ''}><b>${reward ? 'Raise the bounty' : 'Offer a bounty'}</b><small>Hunters from every colony go after them</small>${materials(cost)}</button>`;
+  `<button data-do="postBounty|${id}" ${disabled ? 'disabled' : ''}><b>${reward ? '현상금 올리기' : '현상금 걸기'}</b><small>모든 콜로니의 추적자들이 그들을 쫓습니다</small>${materials(cost)}</button>`;
 
-const men = (count) => (count === 1 ? 'Alone' : `${count} people`);
+const men = (count) => (count === 1 ? '혼자' : `${count}명`);
 
 function wantedRow({ id, name, men: count, isKnown, rank, costYou, hunter, reward, paidIn }) {
-  const where = isKnown ? 'You know their camp' : 'Nobody knows where they are';
-  const cost = when(costYou, `<small class="bad">Cost you ${costYou}</small>`);
-  const note = hunter ? `${esc(hunter)} is after them` : `${men(count)}. ${where}`;
-  return `<button class="place Gang" data-do="site|${id}"><i>${placeIcon('Gang')}</i><span><b>${esc(name)}</b><small>${rank}. ${note}</small>${cost}</span><em>${reward ? tag(paidIn, reward, { kind: paidIn }) : 'No bounty'}</em></button>`;
+  const where = isKnown ? '소굴을 압니다' : '아무도 그들의 위치를 모릅니다';
+  const cost = when(costYou, `<small class="bad">피해 ${costYou}</small>`);
+  const note = hunter ? `${esc(hunter)}이(가) 추적 중` : `${men(count)}. ${where}`;
+  return `<button class="place Gang" data-do="site|${id}"><i>${placeIcon('Gang')}</i><span><b>${esc(name)}</b><small>${rank}. ${note}</small>${cost}</span><em>${reward ? tag(paidIn, reward, { kind: paidIn }) : '현상금 없음'}</em></button>`;
 }
 
 /** Everybody with a price on their heads. */
 export const wantedView = (gangs) => ({
   title: '',
-  body: each(gangs, wantedRow) || '<p>Nobody is wanted right now.</p>',
+  body: each(gangs, wantedRow) || '<p>지금은 수배자가 없습니다.</p>',
 });
 
 function dealsView({ id, ransom, home, bounty }) {
   const pay =
     ransom &&
-    `<button data-do="payGang|${id}" ${ransom.disabled ? 'disabled' : ''}><b>Pay the ransom</b><small>They let go of everybody</small>${materials(ransom.cost)}</button>`;
+    `<button data-do="payGang|${id}" ${ransom.disabled ? 'disabled' : ''}><b>몸값 지불</b><small>모두 풀어줍니다</small>${materials(ransom.cost)}</button>`;
   const gold =
     ransom?.gold &&
-    `<button data-do="payGold|${id}|${esc(ransom.gold.item)}"><b>Pay with gold</b><small>${esc(ransom.gold.name)}</small></button>`;
+    `<button data-do="payGold|${id}|${esc(ransom.gold.item)}"><b>금으로 지불</b><small>${esc(ransom.gold.name)}</small></button>`;
   const join =
     home &&
-    `<button data-do="offerHome|${id}" ${home.whyNot ? 'disabled' : ''}><b>Offer them a home</b><small>${esc(home.whyNot || 'Hungry people, not wanted. They stop stealing and live with you')}</small>${materials(home.cost)}</button>`;
+    `<button data-do="offerHome|${id}" ${home.whyNot ? 'disabled' : ''}><b>집을 제공하기</b><small>${esc(home.whyNot || '배고프고 환영받지 못한 사람들. 훔치는 것을 멈추고 당신과 살게 됩니다')}</small>${materials(home.cost)}</button>`;
   return `<div class="outs">${pay || ''}${gold || ''}${bountyButton(id, bounty)}${join || ''}</div>`;
 }
 
 const WAYS = [
-  ['hunter', 'Send a hunter'],
-  ['team', 'Storm the camp'],
+  ['hunter', '추적자 보내기'],
+  ['team', '소굴 습격'],
 ];
 
 const hunterView = ({ people, budgets, amount, send }) => ({
   body: [
-    '<p>They go alone, buy secrets and papers, and find the leader. You hear from them when it matters.</p>',
+    '<p>그들은 혼자 가서 비밀과 서류를 사고 두목을 찾습니다. 중요한 일이 생기면 알려옵니다.</p>',
     teamView(people, 'sendOne', 1),
-    `<h3>How much may they spend?</h3>${tabBar('huntBudget', budgets, amount, 'tabs small')}`,
+    `<h3>얼마까지 쓸 수 있습니까?</h3>${tabBar('huntBudget', budgets, amount, 'tabs small')}`,
   ].join(''),
   foot: primary(esc(send.label), send.go, send.disabled),
 });
@@ -59,7 +59,7 @@ const stormView = ({ id, people, most, odds, send, fuel }) => ({
 
 function planView(gang) {
   const plan = gang.way === 'team' ? stormView(gang) : hunterView(gang.hunter);
-  const heading = gang.canStorm ? tabBar('huntWay', WAYS, gang.way, 'parts') : '<h3>Send a hunter</h3>';
+  const heading = gang.canStorm ? tabBar('huntWay', WAYS, gang.way, 'parts') : '<h3>추적자 보내기</h3>';
   return { ...plan, body: heading + plan.body };
 }
 
@@ -67,18 +67,18 @@ function planView(gang) {
 function verdictView(id, { left, guards, arrest, kill, shooter }) {
   const button = (go, title, note, odds) =>
     `<button data-do="${go}"><b>${title}</b><small>${note}</small>${when(odds, `<small class="${odds?.mood}">${odds?.text}</small>`)}</button>`;
-  const company = guards ? `${guards} of their people with them` : 'Nobody with them';
-  return `<h3>${company}. ${left} to decide</h3><div class="outs">${button(`endHunt|${id}|1`, 'Arrest them', 'You get everything they own', arrest)}${button(`endHunt|${id}|2`, 'Kill them', 'Easier. Some of it stays hidden', kill)}${button(`shootout|${id}|${shooter}`, 'Take the shot yourself', 'See it through their eyes')}</div>`;
+  const company = guards ? `${guards}명의 부하와 함께` : '아무도 없음';
+  return `<h3>${company}. ${left} to decide</h3><div class="outs">${button(`endHunt|${id}|1`, '체포하기', '그들이 가진 것을 모두 얻습니다', arrest)}${button(`endHunt|${id}|2`, '처치하기', '더 쉽습니다. 일부는 숨겨집니다', kill)}${button(`shootout|${id}|${shooter}`, '직접 쏘기', '그들의 눈으로 봅니다')}</div>`;
 }
 
 function trailView(id, { name, step, left, share, verdicts, more, isEnding }) {
-  const panel = `<div class="trail"><b>${esc(name)}</b><span>${step}</span><i style="--f:${share}"></i><small>${left} materials left to spend</small></div>`;
+  const panel = `<div class="trail"><b>${esc(name)}</b><span>${step}</span><i style="--f:${share}"></i><small>쓸 수 있는 자재 ${left}</small></div>`;
   if (verdicts) return { body: panel + verdictView(id, verdicts), foot: '' };
   if (isEnding) return { body: panel, foot: '' };
-  const add = `<button data-do="addToHunt|${id}|${more.amount}" ${more.disabled ? 'disabled' : ''}><b>Give them more</b>${materials(more.amount)}</button>`;
+  const add = `<button data-do="addToHunt|${id}|${more.amount}" ${more.disabled ? 'disabled' : ''}><b>더 보내기</b>${materials(more.amount)}</button>`;
   return {
     body: `${panel}<div class="outs">${add}</div>`,
-    foot: secondary('Call them home', `callHunter|${id}`),
+    foot: secondary('불러들이기', `callHunter|${id}`),
   };
 }
 
@@ -86,7 +86,7 @@ function trailView(id, { name, step, left, share, verdicts, more, isEnding }) {
 const balanceView = ({ costYou, huntCost }) =>
   when(
     costYou || huntCost,
-    `<div class="balance"><div><small>They have cost you</small>${materials(costYou)}</div><div><small>The hunt has cost</small>${materials(huntCost)}</div></div>`,
+    `<div class="balance"><div><small>지금까지 피해</small>${materials(costYou)}</div><div><small>추적 비용</small>${materials(huntCost)}</div></div>`,
   );
 
 function gangHead(gang, pictureOf) {
@@ -96,20 +96,20 @@ function gangHead(gang, pictureOf) {
 
 export function gangView(gang, pictureOf) {
   const { captive, solsLeft, canShoot, hunt, id } = gang;
-  const held = when(captive, `<p><b class="bad">They hold ${esc(captive?.names)}.</b> ${captive?.note}</p>`);
+  const held = when(captive, `<p><b class="bad">그들이 잡고 있는 사람: ${esc(captive?.names)}.</b> ${captive?.note}</p>`);
   const top = gangHead(gang, pictureOf) + held;
   if (canShoot)
     return {
       title: '',
       body: `${top}<h3>Go in as</h3><div class="outs">${each(canShoot, (person) => `<button data-do="shootout|${id}|${person.id}"><b>${esc(person.name)}</b><small>See it through their eyes</small></button>`)}</div>`,
-      foot: '<p class="hint">Or leave it to the team.</p>',
+      foot: '<p class="hint">아니면 팀에게 맡기세요.</p>',
     };
   if (hunt) {
     const trail = trailView(id, hunt);
     return { title: '', body: top + trail.body, foot: trail.foot };
   }
   if (solsLeft != null)
-    return { title: '', body: top, foot: blocked(`Your team: back in ${sols(solsLeft)}`) };
+    return { title: '', body: top, foot: blocked(`팀: ${sols(solsLeft)} 뒤 복귀`) };
   const plan = planView(gang);
   return { title: '', body: top + plan.body + dealsView(gang), foot: plan.foot };
 }

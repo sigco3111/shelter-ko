@@ -53,8 +53,8 @@ namespace Shelter.Logic.Colony
         /// <summary>Why your diplomat cannot go and talk about it, or null.</summary>
         public string WhyNotAskToSell(Rival rival)
         {
-            if (rival == null || !CanBeBought(rival)) return "they are not for sale";
-            if (HasPrice(rival) && rival.HasHaggled) return "that is their last price";
+            if (rival == null || !CanBeBought(rival)) return "그들은 팔 생각이 없습니다";
+            if (HasPrice(rival) && rival.HasHaggled) return "그것이 그들의 마지막 값입니다";
             if (!HasPrice(rival) && Sol < rival.NextSaleSol) return "they will not talk about it for " + (rival.NextSaleSol - Sol) + " sols";
             return WhyNoDiplomat(rival);
         }
@@ -73,7 +73,7 @@ namespace Shelter.Logic.Colony
         private void FinishSaleTalks(Rival rival, CrewMember diplomat, TickReport report)
         {
             rival.TalksAreAboutSale = false;
-            if (!CanBeBought(rival)) report.AddNews("fail", rival.Name + " will not talk to " + diplomat.Name + " about a sale now");
+            if (!CanBeBought(rival)) report.AddNews("fail", rival.Name + "이(가) 지금은 " + diplomat.Name + "과 매매 이야기를 하지 않겠다고 합니다");
             else if (HasPrice(rival)) Haggle(rival, diplomat, report);
             else AskForPrice(rival, diplomat, report);
         }
@@ -83,14 +83,14 @@ namespace Shelter.Logic.Colony
             if (!Testing && _rng.NextDouble() >= OddsOfSelling(rival, diplomat))
             {
                 rival.NextSaleSol = Sol + SolsUntilAskedAgain;
-                string why = HardTimes(rival) < .2 ? "They are doing well and want to stay on their own" : "They do not trust you enough yet";
-                report.AddNews("fail", rival.Name + " will not sell. " + why);
+                string why = HardTimes(rival) < .2 ? "형편이 좋아 혼자 있고 싶어 합니다" : "아직 당신을 충분히 신뢰하지 않습니다";
+                report.AddNews("fail", rival.Name + "이(가) 팔지 않겠다고 합니다. " + why);
                 return;
             }
             rival.AskingPrice = PriceOf(rival, diplomat);
             rival.PriceUntilSol = Sol + PriceStandsFor;
             rival.HasHaggled = false;
-            report.AddNews("price", rival.Name + " told " + diplomat.Name + " what their colony would cost");
+            report.AddNews("price", rival.Name + "이(가) " + diplomat.Name + "에게 콜로니 값을 알려줬습니다");
         }
 
         private void Haggle(Rival rival, CrewMember diplomat, TickReport report)
@@ -101,26 +101,26 @@ namespace Shelter.Logic.Colony
             {
                 rival.AskingPrice = ToTens(rival.AskingPrice * (1.0 - HaggleOff));
                 rival.PriceUntilSol = Sol + PriceStandsFor;
-                report.AddNews("price", rival.Name + " came down for " + diplomat.Name);
+                report.AddNews("price", rival.Name + "이(가) " + diplomat.Name + "에게 값을 낮췄습니다");
                 return;
             }
             if (roll < 1.0 - WalksAwayAt * (1.0 - HelpFrom(diplomat)))
             {
-                report.AddNews("price", rival.Name + " will not go lower");
+                report.AddNews("price", rival.Name + "은(는) 더 낮추지 않겠다고 합니다");
                 return;
             }
             rival.AskingPrice = 0.0;
             rival.NextSaleSol = Sol + SolsAfterWalkingAway;
             Warm(rival, -4.0);
-            report.AddNews("fail", rival.Name + " felt insulted and will not sell any more");
+            report.AddNews("fail", rival.Name + "이(가) 모욕을 느끼고 더는 팔지 않겠다고 합니다");
         }
 
         public string Buy(string rivalId)
         {
             Rival rival = RivalById(rivalId);
-            if (rival == null || !HasPrice(rival)) return "they have not named a price";
+            if (rival == null || !HasPrice(rival)) return "아직 값을 부르지 않았습니다";
             double price = rival.AskingPrice;
-            if (!Resources.Has(ResourceKind.Materials, price)) return "needs " + price.ToString("F0") + " materials";
+            if (!Resources.Has(ResourceKind.Materials, price)) return "자재가 " + price.ToString("F0") + " 필요합니다";
             Resources.Consume(ResourceKind.Materials, price);
             rival.Strength = 0;
             Absorb(rival, WorkersInPeace, 1.0);

@@ -26,7 +26,7 @@ internal sealed class TripReport
         get
         {
             string survey = Survey == "" ? "" : ". " + Survey;
-            return "The team is home" + DescribeReturn() + survey;
+            return "팀이 돌아왔습니다" + DescribeReturn() + survey;
         }
     }
 
@@ -37,7 +37,7 @@ internal sealed class TripReport
 
     private string DescribeReturn()
     {
-        if (Outcome.Lost) return ", hurt and empty-handed";
+        if (Outcome.Lost) return ", 다친 채 빈손으로";
         List<string> haul = Haul
             .Select(banked => "+" + banked.Value.ToString("F0") + " " + Phrases.NameOf(banked.Key).ToLowerInvariant())
             .ToList();
@@ -49,11 +49,11 @@ internal sealed class TripReport
     {
         return kind switch
         {
-            MapSiteKind.IceDeposit => "They found ice you can mine",
-            MapSiteKind.OreDeposit => "They found ore you can mine",
-            MapSiteKind.HighGround => "The ridge has a clear view of Earth",
-            MapSiteKind.SignalSource => "Somebody lived there",
-            MapSiteKind.Anomaly => "Nobody can explain what they saw",
+            MapSiteKind.IceDeposit => "캘 수 있는 얼음을 찾았습니다",
+            MapSiteKind.OreDeposit => "캘 수 있는 광석을 찾았습니다",
+            MapSiteKind.HighGround => "능선에서 지구가 또렷하게 보입니다",
+            MapSiteKind.SignalSource => "누군가 그곳에 살았습니다",
+            MapSiteKind.Anomaly => "본 것을 아무도 설명하지 못합니다",
             _ => "",
         };
     }

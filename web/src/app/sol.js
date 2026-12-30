@@ -52,7 +52,7 @@ function nextShortage({ state, ui, warnings }) {
   warnings.markWarned(stock);
   if (stock.name !== 'Materials')
     return news.shortageAlert(stock, remedyFor(state, stock.name), rushableHelp(state, stock.name));
-  ui.say('short', 'Materials are running low');
+  ui.say('short', '자재가 거의 떨어졌습니다');
   return null;
 }
 

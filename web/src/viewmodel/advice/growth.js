@@ -14,15 +14,15 @@ import {
 } from './context.js';
 
 const LAB_BREAKTHROUGHS = [
-  ['Reactor', 'Build the fusion reactor'],
-  ['HeatWell', 'Dig the heat well'],
-  ['Shield', 'Switch on the shield'],
+  ['Reactor', '핵융합로 건설'],
+  ['HeatWell', '지열정 굴착'],
+  ['Shield', '방어막 켜기'],
 ];
 /** Early: nothing else at home makes materials. */
 const FIRST_QUARRY_SOL = 4;
 const SECOND_HOMES = [
-  ['Cave Colony', 'Move into the cave'],
-  ['Second Colony', 'Build a second colony'],
+  ['Cave Colony', '동굴로 이주'],
+  ['Second Colony', '두 번째 콜로니 건설'],
 ];
 
 const isSavingMaterials = ({ basic }) => /materials/i.test(basic.text);
@@ -31,12 +31,12 @@ const isSavingMaterials = ({ basic }) => /materials/i.test(basic.text);
 export function buildAnotherRobot({ state }) {
   const { why, parts } = state.humanoids;
   if (!parts || state.projects.length) return null;
-  if (!why) return { text: BUILD_ROBOT_LABEL, sub: 'You have the parts', do: 'open|crew|everybody' };
+  if (!why) return { text: BUILD_ROBOT_LABEL, sub: '부품이 있습니다', do: 'open|crew|everybody' };
   const bay = state.modules.find((m) => m.kind === 'RobotBay' && m.next);
   if (!/charger/.test(why) || !bay || amountOf(state, 'Materials') < bay.nextCost) return null;
   return {
-    text: 'Make room for more robots',
-    sub: 'Every charger is taken',
+    text: '로봇 자리 늘리기',
+    sub: '충전 자리가 모두 찼습니다',
     do: 'open|build|up:RobotBay',
   };
 }
@@ -45,15 +45,15 @@ export function buildBunks({ state, materials }) {
   if (!needsBeds(state) || isBeingBuilt(state, 'Habitat')) return null;
   if (materials < blueprint(state, 'Habitat').cost) return null;
   return {
-    text: 'Build more bunks',
-    sub: `${state.waiting} ${state.waiting > 1 ? 'people want' : 'person wants'} to join`,
+    text: '침상 더 짓기',
+    sub: `${state.waiting}명이 합류하기를 기다립니다`,
     do: 'open|build|Habitat1',
   };
 }
 
 export const staffWorkshop = ({ state }) =>
   nobodyBuilds(state)
-    ? { text: 'Nobody is building', sub: 'Put someone in the workshop', do: 'staff|3' }
+    ? { text: '아무도 짓고 있지 않습니다', sub: '작업장에 사람을 넣으세요', do: 'staff|3' }
     : null;
 
 /** The ground nearby runs out one day, so dig for more. */
@@ -66,8 +66,8 @@ export function buildOreMine(context) {
   const site = state.map.find((m) => m.outposts.includes('Ore Mine'));
   if (!plan || !site || materials < plan.cost) return null;
   return {
-    text: 'Build an ore mine',
-    sub: 'Materials every sol',
+    text: '광석 광산 건설',
+    sub: '매 솔 자재',
     do: `open|map|${site.id}`,
   };
 }
@@ -78,8 +78,8 @@ export function digQuarry({ state, basic, materials }) {
   const isTimely = basic.wait && state.canBuild && state.sol > FIRST_QUARRY_SOL && count < wanted;
   if (!isTimely || isBeingBuilt(state, 'Quarry') || materials < blueprint(state, 'Quarry').cost) return null;
   return {
-    text: count ? 'Dig another quarry' : 'Dig a quarry',
-    sub: 'Materials every sol, at home',
+    text: count ? '채석장 더 파기' : '채석장 파기',
+    sub: '매 솔 기지에서 자재',
     do: 'open|build|Quarry1',
   };
 }
@@ -90,8 +90,8 @@ export function upgradeWorkshop({ state, basic, materials, isBeforeContact, next
   if (!isTimely || !workshop || !state.canBuild) return null;
   if (materials < workshop.nextCost || isBeingWorkedOn(state, workshop.id)) return null;
   return {
-    text: `Upgrade: ${workshop.next}`,
-    sub: 'It makes materials',
+    text: `업그레이드: ${workshop.next}`,
+    sub: '자재를 만듭니다',
     do: 'open|build|up:Workshop',
   };
 }
@@ -102,8 +102,8 @@ export function foundCity({ state, materials, isMuted }) {
   if (founded || whyNot || isMuted('city')) return null;
   if (materials < shares[0].materials + 40 || !hasStone(state, shares[0].stone)) return null;
   return {
-    text: 'Found a city',
-    sub: 'Together with your trading partners',
+    text: '도시 건설',
+    sub: '교역 파트너들과 함께',
     opt: 'city',
     do: 'open|city',
   };
@@ -115,8 +115,8 @@ export function buildInCity({ state, materials, isMuted }) {
   if (!open || work || !next || places.length > 1 || isMuted('city') || materials < next.cost + 40)
     return null;
   return {
-    text: `${name} needs a ${next.name.toLowerCase()}`,
-    sub: 'Your partners pay their part',
+    text: `${name}에 ${next.name}이(가) 필요합니다`,
+    sub: '파트너들이 각자 몫을 냅니다',
     opt: 'city',
     do: 'open|city',
   };
@@ -129,8 +129,8 @@ export function visitStrangers({ state }) {
   if (!place || !canSetOut(state, place)) return null;
   const go = `open|map|${place.id}`;
   return place.kind === 'Box'
-    ? { text: 'Open the strange box', sub: 'Nobody knows who left it', do: go }
-    : { text: 'Visit the small colony', sub: 'Somebody may be alive', do: go };
+    ? { text: '이상한 상자 열기', sub: '누가 두고 갔는지 아무도 모릅니다', do: go }
+    : { text: '작은 콜로니 방문', sub: '누군가 살아 있을지도 모릅니다', do: go };
 }
 
 export function buildSecondHome({ state, basic, materials }) {
@@ -140,7 +140,7 @@ export function buildSecondHome({ state, basic, materials }) {
     const plan = outpostPlan(state, name);
     const site = state.map.find((m) => m.reachable && m.outposts.includes(name));
     if (site && materials >= plan.cost + 10)
-      return { text, sub: `${plan.bunks} more bunks`, do: `open|map|${site.id}` };
+      return { text, sub: `침상 ${plan.bunks}개 추가`, do: `open|map|${site.id}` };
   }
   return null;
 }
@@ -149,7 +149,7 @@ export function buildSecondHome({ state, basic, materials }) {
 export function flyDrone({ state, power, isCalm, isMuted }) {
   const isTimely = state.sol - state.flown > 25 && state.drones.ready && !isMuted('drone');
   if (!isTimely || !isCalm || power < state.drones.power + 5) return null;
-  return { text: 'Fly the drone', sub: 'See what is out there', opt: 'drone', do: 'pilot' };
+  return { text: '드론 조종', sub: '바깥에 무엇이 있는지 보기', opt: 'drone', do: 'pilot' };
 }
 
 const canExpand = ({ state, isBeforeContact }) => state.canBuild && !isBeforeContact;
@@ -159,8 +159,8 @@ export function buildDronePad(context) {
   if (!canExpand(context) || state.drones.pads || isBeingBuilt(state, 'DronePad')) return null;
   if (materials < blueprint(state, 'DronePad').cost + 10) return null;
   return {
-    text: 'Build a drone pad',
-    sub: 'Then fly it yourself',
+    text: '드론 패드 건설',
+    sub: '그다음 직접 조종하세요',
     do: 'open|build|DronePad1',
   };
 }
@@ -172,8 +172,8 @@ export function buildLab(context) {
   if (!canExpand(context) || isMuted('lab') || !finds.length || lab) return null;
   if (isBeingBuilt(state, 'Laboratory') || materials < blueprint(state, 'Laboratory').cost) return null;
   return {
-    text: 'Build a lab',
-    sub: `To study ${things[finds[0]]}`,
+    text: '연구소 건설',
+    sub: `연구 대상: ${things[finds[0]]}`,
     opt: 'lab',
     do: 'open|build|Laboratory1',
   };
@@ -188,7 +188,7 @@ export function buildBreakthrough({ state, materials, isMuted }) {
   const found = LAB_BREAKTHROUGHS.find(isAvailable);
   if (!found) return null;
   const [kind, text] = found;
-  return { text, sub: 'Your lab made this possible', opt: 'new', do: `open|build|${kind}1` };
+  return { text, sub: '연구소 덕분에 가능해졌습니다', opt: 'new', do: `open|build|${kind}1` };
 }
 
 /** Quiet and well stocked: make something better. */
@@ -210,8 +210,8 @@ export function upgradeAnything(context) {
     .sort((a, b) => a.tier - b.tier || a.nextCost - b.nextCost)[0];
   if (!cheapest) return null;
   return {
-    text: `Upgrade: ${cheapest.next}`,
-    sub: 'You have the materials',
+    text: `업그레이드: ${cheapest.next}`,
+    sub: '자재가 있습니다',
     do: `open|build|up:${cheapest.kind}`,
   };
 }

@@ -25,14 +25,14 @@ const skillOf = (level, index) => when(level, `<span>${SKILLS[index][0]} <b>${le
 
 /** Somebody new: tapping the row opens everything about them. */
 const newcomerRow = ({ id, name, from, levels }) =>
-  `<button data-do="see|member|${id}"><b>${esc(name)}</b>${when(from, `<small>From ${esc(from || '')}</small>`)}<div>${levels.map(skillOf).join('') || '<span>No training yet</span>'}</div>${icon('right')}</button>`;
+  `<button data-do="see|member|${id}"><b>${esc(name)}</b>${when(from, `<small>${esc(from || '')} 출신</small>`)}<div>${levels.map(skillOf).join('') || '<span>아직 훈련 없음</span>'}</div>${icon('right')}</button>`;
 
 const haulCard = (item) =>
   `<div class="rarity${item.rarity}">${itemPicture(item)}<b>${esc(item.name)}</b></div>`;
 
 /** Something the player must not miss. `action` and `dismiss` are { label, go }. */
 export function showAlert(title, lines, { action, dismiss, item, items = [], people = [] } = {}) {
-  const leave = { label: 'Carry on', go: CARRY_ON, ...dismiss };
+  const leave = { label: '계속', go: CARRY_ON, ...dismiss };
   const buttons = action
     ? primary(esc(action.label), action.go) + secondary(esc(leave.label), leave.go)
     : primary(esc(leave.label), leave.go);
@@ -46,18 +46,18 @@ export function showAlert(title, lines, { action, dismiss, item, items = [], peo
 /** The mystery is solved, and the game simply goes on. */
 export const showSignalFound = () =>
   showAlert(
-    'You found the signal',
+    '신호를 찾았습니다',
     [
-      'It came from three astronauts who landed here in secret, before you. They died years ago, but their radio kept calling.',
-      'Mystery solved. Your colony carries on.',
+      '당신보다 먼저 비밀리에 이곳에 내린 우주비행사 세 명이 보낸 것이었습니다. 그들은 오래전에 죽었지만 무전은 계속 신호를 보냈습니다.',
+      '수수께끼가 풀렸습니다. 콜로니는 계속됩니다.',
     ],
-    { dismiss: { label: 'Keep playing', go: CARRY_ON } },
+    { dismiss: { label: '계속하기', go: CARRY_ON } },
   );
 
 export function showGameOver({ site, sol }) {
   show(
     panel(
-      `<h2>The colony is lost</h2><p>${esc(siteName(site))} went quiet on sol ${sol}.</p>${primary('Land again', 'again')}`,
+      `<h2>콜로니를 잃었습니다</h2><p>${esc(siteName(site))} ${sol}솔에 조용해졌습니다.</p>${primary('다시 착륙', 'again')}`,
     ),
   );
 }
@@ -65,24 +65,24 @@ export function showGameOver({ site, sol }) {
 function broughtBack({ haul, cargo, found, wasted, lost }) {
   if (Object.keys(haul).length) return `<div class="line big">${amounts(haul, '+')}</div>`;
   if (cargo || found.length || wasted) return '';
-  return `<p>They came back ${lost ? 'with nothing' : 'empty-handed'}.</p>`;
+  return `<p>${lost ? '아무것도 없이' : '빈손으로'} 돌아왔습니다.</p>`;
 }
 
 /** They are back. What they brought, who got hurt, what they found. */
 export function showHomecoming(trip, team, place, pictureOf) {
   const picture = PLACE_PICTURES[place?.kind];
   const broughtNothing = !Object.keys(trip.haul).length;
-  const arrival = `${esc(listOf(team) || 'The team')} ${team.length === 1 ? 'is' : 'are'} back`;
+  const arrival = `${esc(listOf(team) || '팀')}이(가) 돌아왔습니다`;
   const canBuild = place?.outposts.length > 0;
   const buttons = canBuild
-    ? primary('Build something there', `see|map|${place.id}`) + secondary('Later', CARRY_ON)
-    : primary('Good', CARRY_ON);
+    ? primary('그곳에 짓기', `see|map|${place.id}`) + secondary('나중에', CARRY_ON)
+    : primary('좋습니다', CARRY_ON);
   const content = [
-    `<div class="spot">${when(picture, `<img src="${pictureOf(picture)}" alt="">`)}<h2>${trip.lost ? 'It went badly' : arrival}</h2></div>`,
+    `<div class="spot">${when(picture, `<img src="${pictureOf(picture)}" alt="">`)}<h2>${trip.lost ? '일이 잘못됐습니다' : arrival}</h2></div>`,
     broughtBack(trip),
     each(trip.found, (find) => `<p class="last">${esc(find)}.</p>`),
-    when(trip.hurt.length, `<p class="last bad">${esc(listOf(trip.hurt))} got hurt.</p>`),
-    when(trip.wasted && broughtNothing, '<p class="sub">Your stores were full.</p>'),
+    when(trip.hurt.length, `<p class="last bad">${esc(listOf(trip.hurt))}이(가) 다쳤습니다.</p>`),
+    when(trip.wasted && broughtNothing, '<p class="sub">저장고가 가득 찼습니다.</p>'),
     buttons,
   ];
   show(panel(content.join(''), 'back'));

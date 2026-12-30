@@ -42,10 +42,10 @@ namespace Shelter.Logic.Colony
         public TripPlan PlanTrip(string siteId, ICollection<string> crewIds, int escorts = 0)
         {
             MapSite site = Map.ById(siteId);
-            if (site == null || !site.IsAvailable) return new TripPlan { Refusal = "nothing is left to do there" };
-            if (ExpeditionTo(siteId) != null) return new TripPlan { Refusal = "a team is already on it" };
+            if (site == null || !site.IsAvailable) return new TripPlan { Refusal = "그곳에서 할 일이 남아 있지 않습니다" };
+            if (ExpeditionTo(siteId) != null) return new TripPlan { Refusal = "이미 팀이 가 있습니다" };
             List<TripPlan> plans = WaysTo(site, crewIds).Select(way => PlanBy(way, site, crewIds.Count, escorts)).ToList();
-            if (plans.Count == 0) return new TripPlan { Refusal = "too far" };
+            if (plans.Count == 0) return new TripPlan { Refusal = "너무 멉니다" };
             return plans.FirstOrDefault(p => p.Refusal == null) ?? plans.OrderBy(p => p.Sols).First();
         }
 
@@ -66,13 +66,13 @@ namespace Shelter.Logic.Colony
         private TripPlan PlanBy(TripWay way, MapSite site, int people, int escorts)
         {
             TripPlan plan = new TripPlan { Way = way, Sols = LegBy(way, site), Fuel = FuelBy(way, site, people) };
-            if (escorts > EscortSeats || (people > 0 && escorts >= people)) return Refuse(plan, "too many guards", LongTime);
+            if (escorts > EscortSeats || (people > 0 && escorts >= people)) return Refuse(plan, "경비가 너무 많습니다", LongTime);
             int seats = SeatsIn(way);
-            if (people - escorts > seats) return Refuse(plan, "only " + seats + " fit in the " + NameOf(way), LongTime);
+            if (people - escorts > seats) return Refuse(plan, NameOf(way) + "에는 " + seats + "명만 탈 수 있습니다", LongTime);
             int wait = WaitFor(way);
             if (wait > 0) return Refuse(plan, "the " + NameOf(way) + " is ready in " + wait + (wait == 1 ? " sol" : " sols"), wait);
             if (Resources.Has(ResourceKind.Fuel, plan.Fuel)) return plan;
-            return Refuse(plan, "needs " + Math.Ceiling(plan.Fuel) + " fuel", 0);
+            return Refuse(plan, "연료가 " + Math.Ceiling(plan.Fuel) + " 필요합니다", 0);
         }
 
         private const int LongTime = 999;

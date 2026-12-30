@@ -281,17 +281,17 @@ namespace Shelter.Logic.Colony
             int gotAway = fight.Fighters.Count(f => !f.Friendly && !f.Down);
             double stolen = Math.Min(Resources.AmountOf(ResourceKind.Materials), gotAway * 3.0);
             if (stolen > 0.0) Resources.Consume(ResourceKind.Materials, stolen);
-            report.AddNews("fail", attacker.Name + " broke " + wrecked + " building" + (wrecked > 1 ? "s" : "")
-                + (stolen >= 1.0 ? " and took " + stolen.ToString("F0") + " materials" : ""));
+            report.AddNews("fail", attacker.Name + "이(가) 건물 " + wrecked + "동을 부쉈습니다"
+                + (stolen >= 1.0 ? ", 자재 " + stolen.ToString("F0") + "도 가져갔습니다" : ""));
         }
 
         private void CelebrateVictory(Rival attacker, Skirmish fight, TickReport report)
         {
-            report.AddNews("good", "You beat the " + attacker.Name + " raid");
+            report.AddNews("good", attacker.Name + "의 습격을 막아냈습니다");
             if (fight.RaidersDown > 0 && PrisonerOf == null && _rng.NextDouble() < .6)
             {
                 TakePrisoner(attacker);
-                report.AddNews("prisoner", "One of the " + attacker.Name + " raiders gave up");
+                report.AddNews("prisoner", attacker.Name + "의 약탈자 하나가 항복했습니다");
             }
             Stir(attacker, 12.0);
             if (attacker.Beaten || !attacker.AtWar) return;
@@ -299,7 +299,7 @@ namespace Shelter.Logic.Colony
             // They lost people for nothing. It takes a long time to want to try that again.
             attacker.AtWar = false;
             Warm(attacker, 25.0);
-            report.AddNews("good", attacker.Name + " lost too many people. They are pulling back");
+            report.AddNews("good", attacker.Name + "은(는) 사람을 너무 많이 잃었습니다. 물러납니다");
         }
 
         private void Wound(CrewMember member, int sols, TickReport report)
@@ -307,12 +307,12 @@ namespace Shelter.Logic.Colony
             // With no infirmary and nowhere safe to fall back to, a bad wound can kill.
             if (!Testing && !member.IsHumanoid && HealingRate <= 1.0 && !HasBunker && sols >= 9 && _rng.NextDouble() < .15)
             {
-                RecordDeath(member, "killed in the fighting", report);
+                RecordDeath(member, "전투 중 사망", report);
                 return;
             }
             DetachFromCurrentModule(member);
             member.Injure(sols);
-            report.CrewStatusChanges.Add(member.Name + (member.IsHumanoid ? " is damaged" : " is wounded"));
+            report.CrewStatusChanges.Add(member.Name + (member.IsHumanoid ? "이(가) 파손됐습니다" : "이(가) 다쳤습니다"));
         }
     }
 }

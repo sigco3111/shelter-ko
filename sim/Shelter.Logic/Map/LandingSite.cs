@@ -200,91 +200,90 @@ namespace Shelter.Logic.Map
         /// The northern lowlands. Salvage and safe landings — but weak sun and poor rock.
         /// </summary>
         public static readonly LandingSite UtopiaPlanitia = new LandingSite(
-            "utopia", "Utopia Planitia",
-            "The northern lowlands. Flat, low, and buried in dust — which is why almost " +
-            "everything humanity has landed on Mars came down somewhere like here. " +
-            "Thick air, easy ground to build on, and a great deal of old hardware.",
+            "utopia", "유토피아 플라니티아",
+            "북쪽 저지대. 평평하고 낮고 먼지에 파묻혀 있습니다. 인류가 화성에 내려놓은 거의 " +
+            "모든 것이 이런 곳에 내려앉은 이유입니다. 공기가 짙고 땅이 평탄해 짓기 쉽고, " +
+            "오래된 장비가 아주 많습니다.",
             elevationKm: -4.5,
             W(plain: 0.50, highland: 0.10, volcanic: 0.04, canyon: 0.02, crater: 0.22, ice: 0.12),
-            landmark: "Viking 2's descent stage, somewhere out east",
+            landmark: "바이킹 2호의 하강 단계, 동쪽 어딘가",
             // High latitude: a low sun angle all year. It is a sedimentary basin, so
             // the useful rock is buried under kilometres of fill.
             solarMultiplier: 0.82, dustMultiplier: 1.05, stormMultiplier: 0.9,
             yieldMultiplier: 0.85, supplyDropRingBonus: 0,
             surfacePressurePa: 700, dustDevilChance: 0.055, stormWarningMultiplier: 1.0,
-            advantage: "Salvage everywhere, gentle landings, flat ground to build on, " +
-                       "and Earth can put a pod almost on your doorstep.",
-            cost: "Weak sun this far north, and the minerals are buried. Salvage carries " +
-                  "you early, then stops.");
+            advantage: "곳곳에 인양할 것이 있고 착륙이 순탄하며 땅이 평평합니다. " +
+                       "지구가 거의 문 앞까지 포드를 내려놓을 수 있습니다.",
+            cost: "이렇게 북쪽은 햇빛이 약하고 광물이 묻혀 있습니다. 초반은 인양으로 " +
+                  "초반을 버티게 하고, 그러다 멈춥니다.");
 
         /// <summary>
         /// The deepest ground on Mars. Gentlest landings and ice — and a dust trap.
         /// </summary>
         public static readonly LandingSite HellasPlanitia = new LandingSite(
-            "hellas", "Hellas Planitia",
-            "The floor of the largest impact basin on the planet and the lowest ground on " +
-            "Mars — the thickest atmosphere anywhere, and the gentlest descent you will get. " +
-            "Ice collects down here.",
+            "hellas", "헬라스 플라니티아",
+            "행성에서 가장 큰 충돌 분지의 바닥이자 화성에서 가장 낮은 땅. 어디보다 공기가 짙고, " +
+            "가장 순한 하강을 할 수 있습니다. 이곳에는 얼음이 모입니다.",
             elevationKm: -7.2,
             W(plain: 0.22, highland: 0.10, volcanic: 0.04, canyon: 0.06, crater: 0.36, ice: 0.22),
-            landmark: "the basin rim, two thousand kilometres around",
+            landmark: "분지 가장자리, 둘레 2천 킬로미터",
             // SO DOES DUST. Hellas is a basin in the southern hemisphere: it collects
             // what the rest of the hemisphere throws up, and the great storms start here.
             solarMultiplier: 0.90, dustMultiplier: 1.55, stormMultiplier: 1.7,
             yieldMultiplier: 1.0, supplyDropRingBonus: 0,
             surfacePressurePa: 1155, dustDevilChance: 0.02, stormWarningMultiplier: 1.15,
-            advantage: "Safest landings on Mars, ice in the basin floor, and the " +
-                       "thickest air anywhere means the tightest supply drops.",
-            cost: "A dust trap in storm country. Your panels will never be clean, and " +
-                  "the big storms start here.",
+            advantage: "화성에서 가장 안전한 착륙, 분지 바닥의 얼음, 그리고 어디보다 짙은 " +
+                       "공기 덕에 보급 포드가 가장 가까이 떨어집니다.",
+            cost: "폭풍의 나라에 있는 먼지 함정. 패널은 절대 깨끗해지지 않고, " +
+                  "큰 폭풍은 여기서 시작됩니다.",
             defence: 1);
 
         /// <summary>
         /// The great canyon. Rare metals and science — reachable only by air.
         /// </summary>
         public static readonly LandingSite VallesMarineris = new LandingSite(
-            "valles", "Valles Marineris — Melas Chasma",
-            "A canyon four thousand kilometres long and seven deep, with three billion " +
-            "years of stratigraphy cut open along its walls. The science is extraordinary. " +
-            "Getting anywhere is the problem.",
+            "valles", "마리너리스 협곡 — 멜라스 카스마",
+            "길이 4천 킬로미터, 깊이 7킬로미터의 협곡. 벽을 따라 30억 년의 지층이 " +
+            "잘려 드러나 있습니다. 과학적 가치는 대단합니다. 문제는 어디로 가는 것이 " +
+            "힘들다는 점입니다.",
             elevationKm: -3.0,
             W(plain: 0.10, highland: 0.14, volcanic: 0.08, canyon: 0.50, crater: 0.12, ice: 0.06),
-            landmark: "the north wall, five kilometres of it, straight up",
+            landmark: "북쪽 벽, 5킬로미터 수직",
             // Canyon walls take hours out of every day, and everything worth reaching
             // is over a cliff — so the hopper is not a luxury, it is the whole
             // transport plan, and it burns fuel you have to make.
             solarMultiplier: 0.78, dustMultiplier: 0.85, stormMultiplier: 0.85,
             yieldMultiplier: 1.35, supplyDropRingBonus: 1,
             surfacePressurePa: 800, dustDevilChance: 0.01, stormWarningMultiplier: 0.45,
-            advantage: "The richest rock on the planet, cut open and waiting — every " +
-                       "seam here pays a third more than it would anywhere else.",
-            cost: "Walls shadow the panels, almost nothing is reachable by wheel, and " +
-                  "broken ground pushes Earth's pods a ring further out. You will live " +
-                  "on the hopper, and the hopper lives on fuel.",
+            advantage: "행성에서 가장 부유한 암반이 잘려 드러나 있습니다. 이곳의 모든 광맥은 " +
+                       "다른 곳보다 3분의 1 더 나옵니다.",
+            cost: "벽이 패널에 그늘을 드리우고, 바퀴로 닿을 수 있는 곳이 거의 없으며, " +
+                  "험한 지형 때문에 지구의 포드는 한 고리 더 멀리 떨어집니다. 호퍼에 " +
+                  "의지해 살게 되고, 호퍼는 연료에 의지합니다.",
             defence: 3, buildEffort: 1.2);
 
         /// <summary>
         /// Tharsis. The best sun and free radiation shielding — and no water.
         /// </summary>
         public static readonly LandingSite TharsisMontes = new LandingSite(
-            "tharsis", "Tharsis Montes — Pavonis flank",
-            "A volcanic province the size of North America, standing kilometres above the " +
-            "datum. Where the lava drained it left tubes, and a lava tube is radiation " +
-            "shielding you do not have to build.",
+            "tharsis", "타르시스 산맥 — 파보니스 비탈",
+            "북아메리카만 한 화산 지대가 기준면 위로 수 킬로미터 솟아 있습니다. 용암이 " +
+            "빠져나간 자리에는 용암굴이 남았고, 그 굴은 짓지 않아도 되는 방사선 " +
+            "차폐입니다.",
             elevationKm: 6.5,
             W(plain: 0.12, highland: 0.14, volcanic: 0.56, canyon: 0.10, crater: 0.06, ice: 0.02),
-            landmark: "Olympus Mons on the horizon, twenty-two kilometres high",
+            landmark: "지평선의 올림푸스 몬스, 높이 22킬로미터",
             // Six kilometres up there is far less air to scatter the light, so the
             // panels do better than anywhere else — and far less air to slow a descent.
             // It is also high, equatorial and bone dry.
             solarMultiplier: 1.22, dustMultiplier: 0.75, stormMultiplier: 0.7,
             yieldMultiplier: 1.1, supplyDropRingBonus: 2,
             surfacePressurePa: 300, dustDevilChance: 0.035, stormWarningMultiplier: 1.25,
-            advantage: "The best sunlight on Mars, panels that stay clean, and lava " +
-                       "tubes — radiation shielding you do not have to build.",
-            cost: "No ice up here at all; every drop is hauled or found. And there is " +
-                  "so little air to brake against that landings are dangerous and " +
-                  "Earth's pods come down two rings out.",
+            advantage: "화성 최고의 햇빛, 깨끗하게 유지되는 패널, 그리고 용암굴. " +
+                       "짓지 않아도 되는 방사선 차폐입니다.",
+            cost: "이곳에는 얼음이 전혀 없습니다. 물 한 방울도 실어 오거나 찾아야 합니다. " +
+                  "공기가 너무 없어 감속이 안 되므로 착륙은 위험하고, 지구의 포드는 " +
+                  "두 고리 밖에 떨어집니다.",
             waterLossMultiplier: 1.11, defence: 2, buildEffort: 1.1);
 
         public static IReadOnlyList<LandingSite> All

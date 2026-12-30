@@ -12,8 +12,8 @@ export function targetsView({ name, base, targets, id }, basePictureOf) {
   const { url, spots } = basePictureOf(id, base);
   return {
     title: '',
-    body: `<h2>Sabotage<small>${esc(name)}</small></h2><p>Your scout took this. Tap what to wreck.</p>
+    body: `<h2>사보타주<small>${esc(name)}</small></h2><p>정찰병이 찍은 사진입니다. 부술 것을 탭하세요.</p>
       <div class="their-base"><img src="${url}" alt="">${each(targets, pin(spots))}</div>`,
-    foot: '<div class="under"><button data-do="work|">Back</button></div>',
+    foot: '<div class="under"><button data-do="work|">뒤로</button></div>',
   };
 }

@@ -6,15 +6,15 @@ import { amountOf } from './colony.js';
 import { sols } from './format.js';
 
 const TASTES = [
-  'They make that themselves',
-  'They were polite about it',
-  'They enjoyed it',
-  'They love these',
+  '그들은 그걸 직접 만듭니다',
+  '그들은 예의 바르게 받았습니다',
+  '그들은 즐겼습니다',
+  '그들은 이런 걸 아주 좋아합니다',
 ];
 const MOST_SWAPS = 4;
 const MOST_OFFERS = 2;
 
-const INSULTED = 'They took it as a threat';
+const INSULTED = '그들은 위협으로 받아들였습니다';
 
 function taste(rival, { kind, home }) {
   if (home === rival.id) return TASTES[0];
@@ -28,7 +28,7 @@ export const isGun = ({ kind }) => kind === 'Guns';
 export function storyOf({ id, owner }) {
   const gun = GUNS[id];
   const story = gun ? `${gun.maker}. ${gun.story}` : LUXURY_LOOKS[id][2];
-  return owner ? `${story} The last to carry it was ${owner}.` : story;
+  return owner ? `${story} 마지막으로 지녔던 사람은 ${owner}입니다.` : story;
 }
 
 export const asCard = (item, note) => ({ item, go: `showItem|${item.item}`, title: item.name, note });
@@ -37,7 +37,7 @@ export const asCard = (item, note) => ({ item, go: `showItem|${item.item}`, titl
 export const asDetail = (item) => ({
   item,
   name: item.name,
-  kind: item.engraved ? `${RARITY_NAMES[item.rarity]}, engraved` : RARITY_NAMES[item.rarity],
+  kind: item.engraved ? `${RARITY_NAMES[item.rarity]}, 각인됨` : RARITY_NAMES[item.rarity],
   story: storyOf(item),
 });
 
@@ -47,7 +47,7 @@ export function engraveAction(state, item) {
   const { engraving, noWork } = state.luxuries;
   if (item.engraved) return null;
   return {
-    label: noWork || `Engrave it, ${engraving} materials`,
+    label: noWork || `각인, 자재 ${engraving}`,
     go: `engrave|${item.item}`,
     disabled: Boolean(noWork) || !canPay(state, engraving),
   };
@@ -57,14 +57,14 @@ export function engraveAction(state, item) {
 function shareAction({ treatIn }, item) {
   if (/Keepsakes|Jewellery/.test(item.kind)) return null;
   return {
-    label: treatIn ? `Share one again in ${sols(treatIn)}` : 'Share it with your people',
+    label: treatIn ? `${sols(treatIn)} 뒤 다시 나눌 수 있습니다` : '대원들과 나누기',
     go: `shareWithPeople|${item.item}`,
     disabled: treatIn > 0,
   };
 }
 
 const sellAction = ({ id, pays, noLuxuries, war }, { item }) =>
-  noLuxuries || war ? null : { label: `Sell it for ${pays[item]} materials`, go: `sellLuxury|${id}|${item}` };
+  noLuxuries || war ? null : { label: `자재 ${pays[item]}에 판매`, go: `sellLuxury|${id}|${item}` };
 
 /** Who would pay most for it, without walking round to ask everybody. */
 export function bestOffers(state, { item }) {
@@ -76,8 +76,8 @@ const cityOffer = ({ city }, item) =>
     ? [
         {
           go: `sellInCity|${item}`,
-          title: `Sell it in ${city.name}`,
-          note: `${city.pays[item]} credits`,
+          title: `${city.name}에서 판매`,
+          note: `크레딧 ${city.pays[item]}`,
         },
       ]
     : [];
@@ -89,8 +89,8 @@ function colonyOffers(state, item) {
     .slice(0, MOST_OFFERS)
     .map((r) => ({
       go: `sellLuxury|${r.id}|${item}`,
-      title: `Sell to ${r.name}`,
-      note: `${r.pays[item]} materials`,
+      title: `${r.name}에게 판매`,
+      note: `자재 ${r.pays[item]}`,
     }));
 }
 
@@ -111,17 +111,17 @@ export function collectionScreen(state, picked) {
     return {
       detail: asDetail(making),
       make: {
-        label: noWork || `Make it, ${making.cost} materials`,
+        label: noWork || `제작, 자재 ${making.cost}`,
         go: `makeKeepsake|${making.id}`,
         disabled: Boolean(noWork) || !canPay(state, making.cost),
       },
     };
   return {
-    progress: `${found} of ${all} found`,
+    progress: `${all}개 중 ${found}개 발견`,
     awards,
     owned: owned.map((item) => asCard(item, RARITY_NAMES[item.rarity])),
     makes: makes.map((item) => ({
-      ...asCard(item, `${item.cost} materials`),
+      ...asCard(item, `자재 ${item.cost}`),
       go: `showItem|make:${item.id}`,
     })),
   };
@@ -129,9 +129,9 @@ export function collectionScreen(state, picked) {
 
 function sendAction(rival, item) {
   const onlyPipe = rival.war && item.id !== 'peacepipe';
-  const why = (onlyPipe && 'You are at war') || (rival.giftIn && `Again in ${sols(rival.giftIn)}`);
+  const why = (onlyPipe && '전쟁 중입니다') || (rival.giftIn && `${sols(rival.giftIn)} 뒤 다시`);
   return {
-    label: why || `Send it to ${leaderName(rival)}`,
+    label: why || `${leaderName(rival)}에게 보내기`,
     go: `sendLuxury|${rival.id}|${item.item}`,
     disabled: Boolean(why),
   };
@@ -139,7 +139,7 @@ function sendAction(rival, item) {
 
 function buyAction(state, { id, noLuxuries }, item) {
   return {
-    label: noLuxuries || `Buy it, ${item.cost} materials`,
+    label: noLuxuries || `구입, 자재 ${item.cost}`,
     go: `buyLuxury|${id}|${item.id}`,
     disabled: Boolean(noLuxuries) || !canPay(state, item.cost),
   };
@@ -154,24 +154,24 @@ const swapsFor = (state, rival, wanted) =>
         .sort((a, b) => a.rarity - b.rarity)
         .slice(0, MOST_SWAPS)
         .map((mine) => ({
-          ...asCard(mine, 'Give this for it'),
+          ...asCard(mine, '이것과 교환'),
           go: `swapLuxury|${rival.id}|${mine.item}|${wanted.id}`,
         }));
 
 function greatGifts({ luxuries }, { lessons, giftIn, war }) {
   const isWaiting = Boolean(giftIn || war);
-  const pause = (war && 'You are at war') || (giftIn && `Again in ${sols(giftIn)}`);
+  const pause = (war && '전쟁 중입니다') || (giftIn && `${sols(giftIn)} 뒤 다시`);
   return [
     lessons.length && {
       go: 'pickWho|lesson',
-      title: 'Share a discovery',
-      note: pause || (lessons.length > 1 ? `Pick one of ${lessons.length}` : lessons[0].name),
+      title: '발견 공유',
+      note: pause || (lessons.length > 1 ? `${lessons.length}개 중 하나 고르기` : lessons[0].name),
       disabled: isWaiting,
     },
     luxuries.spare && {
       go: 'pickWho|move',
-      title: 'Send them somebody',
-      note: pause || 'Pick who moves there for good',
+      title: '누군가 보내기',
+      note: pause || '그곳에 정착할 사람 고르기',
       disabled: isWaiting,
     },
   ].filter(Boolean);
@@ -198,7 +198,7 @@ export function luxuryScreen(state, rival, picked) {
     owned: state.luxuries.owned.map((item) => asCard(item, taste(rival, item) || RARITY_NAMES[item.rarity])),
     great: greatGifts(state, rival),
     cellar: rival.cellar.map((item) => ({
-      ...asCard(item, `${item.cost} materials`),
+      ...asCard(item, `자재 ${item.cost}`),
       go: `showItem|their:${item.id}`,
     })),
     noLuxuries: rival.noLuxuries,
@@ -206,17 +206,17 @@ export function luxuryScreen(state, rival, picked) {
 }
 
 const REACTIONS = [
-  (leader, name) => `${leader} smiles. They make ${name} themselves`,
-  (leader) => `${leader} says a polite thank you`,
-  (leader, name) => `${leader} opens it at once. A good choice, ${name}`,
-  (leader, name) => `${leader} loves it: ${name}`,
+  (leader, name) => `${leader}이(가) 미소 짓습니다. ${name}은(는) 그들이 직접 만듭니다`,
+  (leader) => `${leader}이(가) 정중히 감사 인사를 합니다`,
+  (leader, name) => `${leader}이(가) 곧바로 엽니다. 좋은 선택입니다, ${name}`,
+  (leader, name) => `${leader}이(가) 아주 좋아합니다: ${name}`,
 ];
 
 /** What came of sending one. `after` is how things stand once they have it. */
 export function sentText(after, { id, kind, home, name }) {
-  if (id === 'peacepipe') return `${leaderName(after)} shares the peace pipe. A diplomat will be heard`;
+  if (id === 'peacepipe') return `${leaderName(after)}이(가) 평화의 파이프를 나눕니다. 외교관의 말을 들어 줄 것입니다`;
   const delight = home === after.id ? 0 : after.tastes[kind];
-  if (delight < 0) return `${leaderName(after)} asks if that was a threat: ${name}`;
+  if (delight < 0) return `${leaderName(after)}이(가) 그게 위협이냐고 묻습니다: ${name}`;
   return REACTIONS[delight](leaderName(after), name);
 }
 
@@ -226,6 +226,6 @@ export const itemInNews = (event, state) =>
 
 export const luxuriesLink = ({ luxuries }) => ({
   go: 'open|luxuries',
-  title: 'Luxuries and keepsakes',
-  note: `You have ${luxuries.owned.filter((item) => !isGun(item)).length}`,
+  title: '사치품과 기념품',
+  note: `보유 ${luxuries.owned.filter((item) => !isGun(item)).length}`,
 });

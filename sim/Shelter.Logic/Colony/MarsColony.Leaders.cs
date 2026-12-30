@@ -39,7 +39,7 @@ namespace Shelter.Logic.Colony
         private string CheatRobbery(Rival foe)
         {
             foe.Blame = -RobberyWrong;
-            return foe.Name + " robbed you. Send a diplomat about it";
+            return foe.Name + "이(가) 당신을 털었습니다. 외교관을 보내 항의하세요";
         }
     }
 }

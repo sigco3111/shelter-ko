@@ -19,12 +19,12 @@ namespace Shelter.Logic.Colony
 
         private static readonly string[] GangNames =
         {
-            "Dust Jackals", "Red Hand", "Copper Rats", "Night Shift", "Broken Visors", "Rust Kings", "Ash Crew", "Cast-Outs",
+            "먼지 자칼", "붉은 손", "구리 쥐", "야간조", "깨진 바이저", "녹 왕들", "잿더미 패거리", "추방자들",
         };
 
         private static readonly string[] Outlaws =
         {
-            "Old Marrow", "Sable", "Tinker", "Magpie", "Two-Tanks", "Coyote", "Whisper", "Rook",
+            "늙은 마로", "세이블", "땜장이", "까치", "탱크 둘", "코요테", "속삭이", "루크",
         };
 
         private readonly List<Gang> _gangs = new List<Gang>();
@@ -84,7 +84,7 @@ namespace Shelter.Logic.Colony
                 Id = "gang" + number,
                 Name = GangNames[number % GangNames.Length],
                 Leader = Outlaws[number % Outlaws.Length],
-                From = colonies.Count > 0 ? colonies[_rng.NextInt(0, colonies.Count)].Name : "a lost colony",
+                From = colonies.Count > 0 ? colonies[_rng.NextInt(0, colonies.Count)].Name : "잃어버린 콜로니",
                 Men = men,
                 Skill = Math.Min(TopSkill, _rng.NextInt(0, 3) + Sol / 120),
                 NextMoveSol = Sol + 5 + _rng.NextInt(0, 6),
@@ -110,7 +110,7 @@ namespace Shelter.Logic.Colony
             if (!gang.IsKnown && BestTier(ModuleType.DronePad) > 0 && _rng.NextDouble() < SpottedByDrone)
             {
                 gang.IsKnown = true;
-                report.AddNews("bandits", "A drone found the camp of " + gang.Called());
+                report.AddNews("bandits", "드론이 " + gang.Called() + "의 야영지를 찾았습니다");
             }
             WearDownCaptive(gang, report);
             SendOtherHunters(gang, report);
@@ -141,7 +141,7 @@ namespace Shelter.Logic.Colony
             WantRevenge(victim, gang, report);
             bool somebodyJoins = gang.Men < LargestGang && _rng.NextDouble() < .3;
             if (somebodyJoins) gang.Men++;
-            if (_rng.NextDouble() < .35) report.AddNews("bandits", gang.Title() + " robbed " + victim.Name);
+            if (_rng.NextDouble() < .35) report.AddNews("bandits", gang.Title() + "이(가) " + victim.Name + "을(를) 털었습니다");
         }
 
         /// <summary>Equals join up. Otherwise the bigger one takes what the smaller one had.</summary>
@@ -163,7 +163,7 @@ namespace Shelter.Logic.Colony
             big.Skill = Math.Max(big.Skill, small.Skill);
             HandOver(small, big);
             small.Men = 0;
-            report.AddNews("bandits", bigName + (joinUp ? " and " + smallName + " joined forces" : " wiped out " + smallName));
+            report.AddNews("bandits", bigName + (joinUp ? "과 " + smallName + "이(가) 힘을 합쳤습니다" : "이(가) " + smallName + "을(를) 없앴습니다"));
         }
 
         /// <summary>Nobody is left. The colonies are glad, and glad of you if you did it.</summary>

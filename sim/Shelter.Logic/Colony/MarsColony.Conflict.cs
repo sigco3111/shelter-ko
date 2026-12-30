@@ -100,7 +100,7 @@ namespace Shelter.Logic.Colony
 
             int solsLeft = rival.NextRaidSol - Sol;
             if (solsLeft == RaidWarning(rival))
-                report.AddNews("raid", rival.Name + " raiders are coming in " + solsLeft + " sols");
+                report.AddNews("raid", rival.Name + "의 약탈자들이 " + solsLeft + "솔 뒤에 옵니다");
             if (solsLeft <= 0 && PendingRaid == null) LaunchRaid(rival);
         }
 
@@ -136,12 +136,12 @@ namespace Shelter.Logic.Colony
             if (!rival.AtWar && rival.Relation <= WarAt)
             {
                 GoToWar(rival);
-                report.AddNews("raid", rival.Name + " is getting ready for war");
+                report.AddNews("raid", rival.Name + "이(가) 전쟁을 준비하고 있습니다");
             }
             else if (rival.AtWar && rival.Relation > PeaceOfMindAt)
             {
                 rival.AtWar = false;
-                report.AddNews("good", rival.Name + " has calmed down. No attack is coming");
+                report.AddNews("good", rival.Name + "이(가) 진정되었습니다. 공격은 오지 않습니다");
             }
         }
 
@@ -165,8 +165,8 @@ namespace Shelter.Logic.Colony
         private string Plans(Rival rival)
         {
             return rival.AtWar
-                ? "attacking in " + Math.Max(0, rival.NextRaidSol - Sol) + " sols"
-                : "no plans to attack";
+                ? Math.Max(0, rival.NextRaidSol - Sol) + "솔 뒤 공격"
+                : "공격 계획 없음";
         }
 
         /// <summary>A chance that is never nothing and never certain.</summary>

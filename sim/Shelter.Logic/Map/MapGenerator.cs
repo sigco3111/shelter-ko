@@ -145,7 +145,7 @@ namespace Shelter.Logic.Map
                 double radius = ring * WorldUnitsPerRing;
                 MapSite ridge = new MapSite(
                     "ridge" + (i + 1),
-                    (boxedIn ? "Canyon Rim " : "Ridge Line ") + (i + 1),
+                    (boxedIn ? "협곡 가장자리 " : "능선 ") + (i + 1),
                     ring, MapSiteKind.HighGround, 1.0,
                     Math.Round(Math.Cos(angle) * radius, 1),
                     Math.Round(Math.Sin(angle) * radius, 1),
@@ -174,7 +174,7 @@ namespace Shelter.Logic.Map
                 double radius = ring * WorldUnitsPerRing;
                 MapSite cache = new MapSite(
                     "cache" + (i + 1),
-                    "Cargo Lander " + (char)('A' + i),
+                    "화물 착륙선 " + (char)('A' + i),
                     ring, MapSiteKind.PreDeployedCache,
                     // Condition doubles as yield: landing is hard, and not everything
                     // that came down came down well.
@@ -194,10 +194,10 @@ namespace Shelter.Logic.Map
         /// </summary>
         private static void AddStoryBeats(ColonyMap map, int rings)
         {
-            map.AddRegion(new MapRegion("r_signal", "Cerberus Fossae", TerrainKind.VolcanicField, 0, rings * 44.0, rings));
-            map.Add(new MapSite("signal", "Anomalous Transmission", rings, MapSiteKind.SignalSource,
+            map.AddRegion(new MapRegion("r_signal", "케르베로스 포사이", TerrainKind.VolcanicField, 0, rings * 44.0, rings));
+            map.Add(new MapSite("signal", "이상 신호", rings, MapSiteKind.SignalSource,
                 0.0, 0, rings * 44.0, "r_signal", TerrainKind.VolcanicField));
-            map.Add(new MapSite("anom1", "Unclassified Structure", rings - 1, MapSiteKind.Anomaly,
+            map.Add(new MapSite("anom1", "미분류 구조물", rings - 1, MapSiteKind.Anomaly,
                 0.0, 18, (rings - 1) * 42.0, "r_signal", TerrainKind.Canyon));
         }
 

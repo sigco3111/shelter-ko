@@ -6,11 +6,11 @@ import { isOverlayOpen } from '../../view/overlays.js';
 const joinIds = (ids) => [...(ids || [])].join();
 
 const DEPARTURES = {
-  [MISSION.scout]: 'They left quietly. Back in 3 sols',
-  [MISSION.attack]: 'Your team is on its way. Back in 5 sols',
-  [MISSION.help]: 'Help is on the way. Back in 5 sols',
+  [MISSION.scout]: '조용히 떠났습니다. 3솔 뒤 귀환',
+  [MISSION.attack]: '팀이 가고 있습니다. 5솔 뒤 귀환',
+  [MISSION.help]: '지원이 가고 있습니다. 5솔 뒤 귀환',
 };
-const QUIET_DEPARTURE = 'They left quietly. Back in 5 sols';
+const QUIET_DEPARTURE = '조용히 떠났습니다. 5솔 뒤 귀환';
 
 /** Sending people out, and those who are caught on either side. */
 export const missionCommands = (game) => {
@@ -18,14 +18,14 @@ export const missionCommands = (game) => {
 
   /** They take off here and come down there. Whoever is busy with something else is not dragged along. */
   function flyToTheFight(id) {
-    ui.say('note', 'Your guards are in the hopper. Back in 2 sols', { go: `visit|${id}` });
+    ui.say('note', '경비병이 호퍼에 탔습니다. 2솔 뒤 귀환', { go: `visit|${id}` });
     world.travel(true, 'Hopper', () => {
       game.landingAt = id;
       if (!ui.sheet && !isOverlayOpen() && !game.raid && !game.flight) ui.open('visit', id);
     });
   }
   return {
-    ransom: () => game.attempt(sim.ransom(), 'They are free'),
+    ransom: () => game.attempt(sim.ransom(), '풀려났습니다'),
     mission(id, kind) {
       const refusal = sim.sendMission(id, Number(kind), joinIds(ui.choice.team), ui.choice.building);
       if (refusal) {

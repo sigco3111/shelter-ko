@@ -227,11 +227,11 @@ namespace Shelter.Logic.Environment
             get
             {
                 if (IsStorming)
-                    return "DUST STORM  " + (StormIntensity * 100).ToString("F0") + "%  ("
+                    return "모래 폭풍  " + (StormIntensity * 100).ToString("F0") + "%  ("
                            + StormSolsRemaining + " sols)";
                 if (StormWarningSols > 0)
-                    return "STORM INBOUND  " + StormWarningSols + " sols";
-                return IsDustSeason ? "dust season" : "clear";
+                    return "폭풍 접근  " + StormWarningSols + " sols";
+                return IsDustSeason ? "먼지 계절" : "clear";
             }
         }
     }

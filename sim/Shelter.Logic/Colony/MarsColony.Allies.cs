@@ -44,14 +44,14 @@ namespace Shelter.Logic.Colony
         /// <summary>Why an ally would not help just now, or null.</summary>
         public string WhyNoHelp(Rival rival, bool soldiers)
         {
-            if (rival == null || rival.Beaten) return "they are gone";
-            if (rival.Treaty != Treaty.Allied) return "only an ally will do that";
-            if (rival.LentMen > 0 && soldiers) return "they are here already";
-            if (Sol < rival.NextHelpSol) return "you asked lately. Try again in " + (rival.NextHelpSol - Sol) + " sols";
-            if (rival.Owed >= MostOwed) return "you owe them. Send something first";
-            if (rival.DistressUntilSol > 0) return "they are under attack";
-            if (soldiers) return CanLend(rival) < 1 ? "they need every soldier at home" : null;
-            return IsAsking(rival) || rival.Stores < Shipment ? "they have little left themselves" : null;
+            if (rival == null || rival.Beaten) return "그들은 사라졌습니다";
+            if (rival.Treaty != Treaty.Allied) return "동맹만이 해 줄 수 있습니다";
+            if (rival.LentMen > 0 && soldiers) return "그들은 이미 여기 있습니다";
+            if (Sol < rival.NextHelpSol) return "최근에 부탁했습니다. " + (rival.NextHelpSol - Sol) + "솔 뒤에 다시";
+            if (rival.Owed >= MostOwed) return "그들에게 빚이 있습니다. 먼저 무언가 보내세요";
+            if (rival.DistressUntilSol > 0) return "그들이 공격받고 있습니다";
+            if (soldiers) return CanLend(rival) < 1 ? "그들은 모든 병력이 본진에 필요합니다" : null;
+            return IsAsking(rival) || rival.Stores < Shipment ? "그들도 남은 것이 거의 없습니다" : null;
         }
 
         /// <summary>
@@ -106,14 +106,14 @@ namespace Shelter.Logic.Colony
                 rival.Strength += rival.LentMen;
                 rival.LentMen = 0;
                 rival.LentUntilSol = 0;
-                report.AddNews("talk", "The " + rival.Name + " soldiers went home");
+                report.AddNews("talk", rival.Name + "의 병사들이 집으로 돌아갔습니다");
             }
             foreach (Rival rival in _rivals)
             {
                 rival.Stores = Math.Min(100.0, rival.Stores + StoresPerSol);
                 if (rival.Beaten || rival.Treaty != Treaty.Allied || rival.Relation >= AllianceEndsAt) continue;
                 MakePeace(rival);
-                report.AddNews("raid", rival.Name + " ended your alliance. The peace still holds");
+                report.AddNews("raid", rival.Name + "이(가) 동맹을 끝냈습니다. 평화는 유지됩니다");
             }
         }
 
@@ -157,7 +157,7 @@ namespace Shelter.Logic.Colony
             friend.DistressUntilSol = Sol + DistressSols;
             friend.AttackedBy = foe.Id;
             friend.BesiegersDown = 0;
-            report.AddNews("help", foe.Name + " is attacking " + friend.Name + ". They ask for help");
+            report.AddNews("help", foe.Name + "이(가) " + friend.Name + "을(를) 공격하고 있습니다. 도움을 청합니다");
         }
 
         private bool WasLeftToFightAlone(Rival rival)

@@ -31,19 +31,19 @@ namespace Shelter.Logic.Colony
         /// <summary>What people call an outpost.</summary>
         public string Called(OutpostInstance outpost)
         {
-            if (IsWonBase(outpost)) return "The " + LowerFirst(TitleOf(outpost));
-            return "The " + outpost.Definition.DisplayName.ToLowerInvariant();
+            if (IsWonBase(outpost)) return LowerFirst(TitleOf(outpost));
+            return outpost.Definition.DisplayName;
         }
 
         /// <summary>The same on a sign: "Ice Mine", "Old Vostok base".</summary>
         public string TitleOf(OutpostInstance outpost)
         {
             if (!IsWonBase(outpost)) return outpost.Definition.DisplayName;
-            return "Old " + (RivalById(outpost.SiteId)?.Name ?? "rival") + " base";
+            return (RivalById(outpost.SiteId)?.Name ?? "라이벌") + "의 옛 기지";
         }
 
         /// <summary>A Vostok, an Ironwood.</summary>
-        private static string WithArticle(string name) { return ("AEIOU".Contains(name[0].ToString()) ? "an " : "a ") + name; }
+        private static string WithArticle(string name) { return name; }
 
         private static string LowerFirst(string text) { return char.ToLowerInvariant(text[0]) + text.Substring(1); }
 
@@ -89,7 +89,7 @@ namespace Shelter.Logic.Colony
             {
                 if (_rng.NextDouble() >= .5) continue;
                 GoQuiet(outpost);
-                report.AddNews("quiet", Called(outpost) + " has stopped answering");
+                report.AddNews("quiet", Called(outpost) + "이(가) 응답을 멈췄습니다");
             }
         }
 
@@ -106,14 +106,14 @@ namespace Shelter.Logic.Colony
             string guards = NamesOf(GuardsAt(target));
             if (HoldOutpost(target, raiders, report))
             {
-                report.AddNews("good", (guards == "" ? "Their old guns" : guards) + " drove " + foe.Name + " raiders off from " + LowerFirst(Called(target)));
+                report.AddNews("good", (guards == "" ? "옛 포탑들이" : guards + "이(가)") + " " + foe.Name + "의 약탈자들을 " + Called(target) + "에서 몰아냈습니다");
                 return;
             }
             GoQuiet(target);
             target.Raiders = raiders - 1; // one of them stays to work it
             target.TheirWorker = true;
             target.RaidedBy = foe.Id;
-            report.AddNews("quiet", Called(target) + " has stopped answering");
+            report.AddNews("quiet", Called(target) + "이(가) 응답을 멈췄습니다");
         }
 
         /// <summary>Caves cannot be seen from outside, and nobody storms a cliff.</summary>
@@ -129,7 +129,7 @@ namespace Shelter.Logic.Colony
         {
             if (FlareLeft > 0 || Weather.IsStorming || Sol < outpost.SilentSol + SolsUntilNews) return;
             outpost.Silent = false;
-            report.AddNews(OutpostNews, Called(outpost) + " is back on the radio. Everyone is fine");
+            report.AddNews(OutpostNews, Called(outpost) + "이(가) 다시 무전에 응답합니다. 모두 무사합니다");
         }
 
         /// <summary>
@@ -142,7 +142,7 @@ namespace Shelter.Logic.Colony
             if (holder == null || holder.Beaten || holder.HasAgreement)
             {
                 AnswerAgain(outpost);
-                report.AddNews(OutpostNews, (holder?.Name ?? "The raiders") + " left. " + Called(outpost) + " is yours again");
+                report.AddNews(OutpostNews, (holder?.Name ?? "약탈자들") + "이(가) 떠났습니다. " + Called(outpost) + "은(는) 다시 당신 것입니다");
                 return;
             }
             if (outpost.TheirWorker)
@@ -174,22 +174,22 @@ namespace Shelter.Logic.Colony
             }
             if (outpost.Seen && workers.Count == 0) return;
             outpost.Seen = true;
-            report.AddNews(OutpostNews, holder.Name + " took over " + LowerFirst(Called(outpost))
-                + (workers.Count > 0 ? ". " + NamesOf(workers) + " got home hurt" : ""));
+            report.AddNews(OutpostNews, holder.Name + "이(가) " + Called(outpost) + "을(를) 점령했습니다"
+                + (workers.Count > 0 ? ". " + NamesOf(workers) + "이(가) 다쳐서 돌아왔습니다" : ""));
         }
 
         /// <summary>A drone overhead: it relays the radio, or shows who is really there.</summary>
         private News Overfly(OutpostInstance outpost)
         {
-            if (!outpost.Silent) return new News("good", Called(outpost) + " looks fine from the air");
+            if (!outpost.Silent) return new News("good", "공중에서 보니 " + Called(outpost) + "은(는) 괜찮아 보입니다");
             if (outpost.IsTaken)
             {
                 outpost.Seen = true;
-                return new News(OutpostNews, (RivalById(outpost.RaidedBy)?.Name ?? "Somebody") + " took over "
-                    + LowerFirst(Called(outpost)) + ". Send help");
+                return new News(OutpostNews, (RivalById(outpost.RaidedBy)?.Name ?? "누군가") + "이(가) "
+                    + Called(outpost) + "을(를) 점령했습니다. 지원을 보내세요");
             }
             outpost.Silent = false;
-            return new News(OutpostNews, Called(outpost) + " is fine. The drone fixed the radio link");
+            return new News(OutpostNews, Called(outpost) + "은(는) 괜찮습니다. 드론이 무전 연결을 고쳤습니다");
         }
 
         // -------------------------------------------------------- sending help ---
@@ -203,14 +203,14 @@ namespace Shelter.Logic.Colony
         public string SendHelp(string outpostId, IList<string> crewIds)
         {
             OutpostInstance outpost = OutpostById(outpostId);
-            if (outpost == null || !outpost.Silent) return "nothing is wrong there";
+            if (outpost == null || !outpost.Silent) return "그곳에는 문제가 없습니다";
             List<CrewMember> team = KnownAmong(crewIds);
-            if (team.Count == 0) return "pick someone";
-            if (team.Count > 4) return "four people at most";
-            if (!team.All(c => c.CanEva && CanDefend(c))) return "someone on that team cannot go";
-            if (IsHelpOnItsWay(outpostId)) return "help is already on the way";
-            if (PendingRaid != null) return "the base is under attack";
-            if (!Resources.Has(ResourceKind.Fuel, DefendFuel)) return "needs " + DefendFuel.ToString("F0") + " fuel";
+            if (team.Count == 0) return "누군가 고르세요";
+            if (team.Count > 4) return "최대 네 명입니다";
+            if (!team.All(c => c.CanEva && CanDefend(c))) return "그 팀에 갈 수 없는 사람이 있습니다";
+            if (IsHelpOnItsWay(outpostId)) return "지원이 이미 가고 있습니다";
+            if (PendingRaid != null) return "기지가 공격받고 있습니다";
+            if (!Resources.Has(ResourceKind.Fuel, DefendFuel)) return "연료가 " + DefendFuel.ToString("F0") + " 필요합니다";
 
             Resources.Consume(ResourceKind.Fuel, DefendFuel);
             foreach (CrewMember member in team) LeavePostFor(member, AssignmentKind.Mission);
@@ -232,13 +232,13 @@ namespace Shelter.Logic.Colony
             if (outpost == null || team.Count == 0) return;
             if (!outpost.Silent)
             {
-                report.AddNews("good", NamesOf(team) + " are back from " + LowerFirst(Called(outpost)) + ". All was well");
+                report.AddNews("good", NamesOf(team) + "이(가) " + Called(outpost) + "에서 돌아왔습니다. 모두 무사했습니다");
                 return;
             }
             if (!outpost.IsTaken)
             {
                 outpost.Silent = false;
-                report.AddNews(OutpostNews, NamesOf(team) + " reached " + LowerFirst(Called(outpost)) + ". It is fine, it was only the radio");
+                report.AddNews(OutpostNews, NamesOf(team) + "이(가) " + Called(outpost) + "에 도착했습니다. 무전 문제였고 시설은 무사합니다");
                 return;
             }
 
@@ -257,8 +257,8 @@ namespace Shelter.Logic.Colony
             outpost.Raiders = Math.Max(1, outpost.Raiders - fight.RaidersDown);
             outpost.Seen = true;
             outpost.TheirWorker = false;
-            report.AddNews(OutpostNews, NamesOf(team) + " were driven off. " + outpost.Raiders + " still hold "
-                + LowerFirst(Called(outpost)) + ", but their worker ran");
+            report.AddNews(OutpostNews, NamesOf(team) + "은(는) 밀려났습니다. " + outpost.Raiders + "이(가) 아직 "
+                + Called(outpost) + "을(를) 쥐고 있지만, 그들의 일꾼은 달아났습니다");
         }
 
         /// <summary>Fought by the same rules as a raid on the base, so guns, armour and training count.</summary>
@@ -286,8 +286,8 @@ namespace Shelter.Logic.Colony
             bool caughtOne = PrisonerOf == null && foe != null && !foe.Beaten;
             if (caughtOne) TakePrisoner(foe);
             AnswerAgain(outpost);
-            report.AddNews(OutpostNews, NamesOf(team) + " took back " + LowerFirst(Called(outpost))
-                + (caughtOne ? " and caught one of them" : ""));
+            report.AddNews(OutpostNews, NamesOf(team) + "이(가) " + Called(outpost) + "을(를) 되찾았습니다"
+                + (caughtOne ? " 그리고 그중 하나를 사로잡았습니다" : ""));
         }
     }
 }

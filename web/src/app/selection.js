@@ -87,6 +87,6 @@ export class Selection {
 
   #raidHint(raid) {
     if (!raid?.here) return '';
-    return this.isEmpty ? 'Tap your people to give orders' : 'Tap the ground or an enemy';
+    return this.isEmpty ? '대원을 탭해 명령하세요' : '땅이나 적을 탭하세요';
   }
 }

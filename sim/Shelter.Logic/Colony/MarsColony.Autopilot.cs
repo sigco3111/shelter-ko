@@ -442,7 +442,7 @@ namespace Shelter.Logic.Colony
             }
 
             PlaceOnBestOpenPost(member);
-            member.HeldBackReason = "no outpost slot";
+            member.HeldBackReason = "전초기지 자리가 없습니다";
         }
 
         /// <summary>

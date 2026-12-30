@@ -135,8 +135,8 @@ namespace Shelter.Logic.Conflict
         /// <summary>A new round. Null, or why not.</summary>
         public string Deal(double bet)
         {
-            if (Phase == TablePhase.Insurance || Phase == TablePhase.Playing) return "this hand is not over";
-            if (!_pay(bet)) return "you do not have that much";
+            if (Phase == TablePhase.Insurance || Phase == TablePhase.Playing) return "이 판은 아직 끝나지 않았습니다";
+            if (!_pay(bet)) return "그만큼 없습니다";
 
             _smallestBet = Math.Min(_smallestBet, bet);
             IsWatched = _count >= SuspiciousCount && bet >= _smallestBet * SuspiciousRaise;
@@ -167,9 +167,9 @@ namespace Shelter.Logic.Conflict
         /// <summary>Half the bet that the dealer has blackjack.</summary>
         public string Insure(bool isWanted)
         {
-            if (Phase != TablePhase.Insurance) return "it is too late for that";
+            if (Phase != TablePhase.Insurance) return "너무 늦었습니다";
             double half = Hands[0].Bet / 2.0;
-            if (isWanted && !_pay(half)) return "you do not have that much";
+            if (isWanted && !_pay(half)) return "그만큼 없습니다";
             Insurance = isWanted ? half : 0.0;
             Staked += Insurance;
             Phase = TablePhase.Playing;
@@ -185,7 +185,7 @@ namespace Shelter.Logic.Conflict
 
         public string Hit()
         {
-            if (Hand == null) return "there is no hand to play";
+            if (Hand == null) return "진행할 판이 없습니다";
             Give(Hand);
             if (Hand.Total >= 21) Stand();
             return null;
@@ -193,7 +193,7 @@ namespace Shelter.Logic.Conflict
 
         public string Stand()
         {
-            if (Hand == null) return "there is no hand to play";
+            if (Hand == null) return "진행할 판이 없습니다";
             Hand.IsDone = true;
             while (Current < Hands.Count && Hands[Current].IsDone) Current++;
             if (Current >= Hands.Count) Finish();
@@ -204,9 +204,9 @@ namespace Shelter.Logic.Conflict
 
         public string Double()
         {
-            if (!CanDouble) return "only with your first two cards";
+            if (!CanDouble) return "처음 두 장에서만 가능합니다";
             CardHand hand = Hand;
-            if (!_pay(hand.Bet)) return "you do not have that much";
+            if (!_pay(hand.Bet)) return "그만큼 없습니다";
             Staked += hand.Bet;
             hand.Bet *= 2.0;
             hand.IsDoubled = true;
@@ -221,9 +221,9 @@ namespace Shelter.Logic.Conflict
 
         public string Split()
         {
-            if (!CanSplit) return "only a pair can be split, and only once";
+            if (!CanSplit) return "같은 숫자 한 쌍만, 한 번만 나눌 수 있습니다";
             CardHand first = Hand;
-            if (!_pay(first.Bet)) return "you do not have that much";
+            if (!_pay(first.Bet)) return "그만큼 없습니다";
             Staked += first.Bet;
             CardHand second = new CardHand { Bet = first.Bet, IsFromSplit = true };
             first.IsFromSplit = true;

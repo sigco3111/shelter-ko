@@ -1,63 +1,111 @@
-# Shelter
+# Shelter — 화성 콜로니 건설 (한국어판)
 
-Build a colony on Mars.
+화성에 콜로니를 세우는 3D 전략·경영 게임입니다. 일곱 명의 대원과 로봇 하나로 시작해 물과 식량과 전력을 확보하고, 안테나를 고쳐 지구에 생존을 알리고, 그다음에는 직접 도시를 키워 나갑니다.
 
-**[Playable here](https://ronaldrpruitt.github.io/shelter/)**
+> **원작**: [ronaldrpruitt/shelter](https://github.com/ronaldrpruitt/shelter) · 원작 플레이: <https://ronaldrpruitt.github.io/shelter/>
+> 이 저장소는 원작을 한국어로 옮긴 판본입니다. 코드와 그래픽의 저작권은 원작자에게 있습니다. 원작 저장소에는 라이선스 파일이 없으므로, 재사용이나 재배포 전에 원작자에게 확인하시길 권합니다.
 
-![The colony](docs/images/colony.jpg)
+![타이틀 화면](docs/images/ko-title.jpg)
 
-You land on Mars with seven people and one robot. The radio is dead and Earth thinks the mission is over.
+## 게임 소개
 
-First you need water, food and power. Then you fix the antenna and let Earth know you made it. After that the colony is yours to grow: build more robots, mine the hills, send the drone out, and work out what to do about the other settlements on the map, anywhere from three to eight of them. Some of them like you. Some don't. And then there are the outlaws, who don't like anybody.
+당신은 화성에 내려왔습니다. 통신기는 죽어 있고, 지구는 임무가 끝났다고 생각합니다.
 
-There is also something at the far edge of the map that has been calling since before you landed. Go and find out what it is.
+처음에는 물, 식량, 전력이 전부입니다. 그다음 통신 안테나를 세워 지구에 살아 있다고 알립니다. 그 뒤부터는 자유롭습니다. 로봇을 더 만들고, 언덕을 파서 광석을 캐고, 드론을 멀리 날려 지도를 밝히고, 이웃 콜로니들과 관계를 맺습니다. 이웃은 서너 곳에서 여덟 곳까지 있고, 어떤 곳은 당신을 반기고 어떤 곳은 아닙니다. 그 어디에도 속하지 않은 무법자들도 있습니다.
 
-## What it looks like
+그리고 착륙하기 전부터 신호를 보내던 무언가가 지도 끝에 있습니다. 직접 가서 확인해 보세요.
+
+## 화면
 
 | | |
 |---|---|
-| ![The map, with the city's menu open](docs/images/map.jpg) | ![Flying the drone towards another colony](docs/images/drone.jpg) |
-| The land around you, and the city you founded | Flying the drone out to a neighbour |
-| ![A shootout with outlaws](docs/images/shootout.jpg) | ![Blackjack against a robot dealer](docs/images/cards.jpg) |
-| An outlaw camp, through your own eyes | The card table in the city |
-| ![A person's card](docs/images/person.jpg) | |
-| Tap anyone to see what they can do | |
+| ![콜로니 운영 화면](docs/images/ko-colony.jpg) | ![건설 화면](docs/images/ko-build.jpg) |
+| 콜로니 운영: 상단 자원 바, 하단 독, 좌측 접이식 패널 | 건설: 자원 확보와 작업·이동 시설을 비용과 함께 고릅니다 |
 
-There is a longer [playbook](docs/playbook/README.md) if you want the details.
+## 무엇을 하게 되나
 
-## Running it yourself
+- **생존**: 전력·물·식량·자재·연료 다섯 자원을 돌립니다. 저장고가 비면 사람들이 떠나고, 폭풍이 오면 패널이 더러워지고, 겨울에는 난방이 전력을 더 먹습니다.
+- **건설**: 채석장, 태양광 패널, 온실, 연료 공장, 물 재순환기, 저장고, 안테나, 로봇 격납고, 포탑, 드론 패드 등. 시설마다 등급이 있고 업그레이드가 이어집니다.
+- **사람**: 대원마다 전투·정찰·기술 같은 능력치와 기분이 있습니다. 일을 배치하고, 장비를 주고, 훈련시키고, 불만이 쌓이면 떠납니다.
+- **지도와 탐사**: 로버와 호퍼, 드론으로 주변을 조사합니다. 폐허, 동굴, 이상 신호, 옛 정착지에서 물건과 사람을 만납니다.
+- **이웃 콜로니**: 교역, 동맹, 위협, 전쟁. 정찰하고, 사절을 보내고, 필요하면 습격합니다.
+- **무법자**: 도망자 무리가 모여 갱단이 됩니다. 납치, 절도, 습격을 하고, 현상금을 걸어 추적자를 보낼 수 있습니다.
+- **도시**: 이웃과 함께 도시를 세우면 시장과 술집이 열립니다. 물건을 사고팔고, 소문을 사고, 블랙잭을 할 수 있습니다.
+- **연구와 발견**: 연구소에서 기술을 열고, 이상한 상자와 유물을 모아 사치품으로 남기거나 나눠 줍니다.
+- **목표**: 안테나를 세워 지구와 다시 연결하는 것에서 시작해, 마지막에는 화성 전체의 판도를 정리하는 데까지 갑니다.
 
-You need [Node 22](https://nodejs.org) and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+## 조작
+
+- 마우스 또는 터치로 화면을 돌리고 확대·축소합니다.
+- 하단 독에서 **건설 · 대원 · 건물 · 지도** 화면을 엽니다.
+- 우측 하단의 재생 버튼으로 시간을 흘리고, 일시정지와 배속을 씁니다.
+- 좌측 하단 **기록**에서 무슨 일이 있었는지 다시 볼 수 있고, **설정**에서 저장·불러오기와 화면 설정을 바꿉니다.
+- 사람, 건물, 지도 위 지점을 눌러 자세히 봅니다.
+
+## 직접 실행하기
+
+[Node 22](https://nodejs.org)와 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)가 필요합니다.
 
 ```bash
 cd web
 npm install
-npm run sim
-npm run dev
+npm run sim     # C# 규칙을 브라우저용으로 컴파일 (규칙이 바뀔 때만 다시)
+npm run dev     # 개발 서버
+npm run build   # 배포용 빌드 (dist/)
 ```
 
-`npm run sim` compiles the game rules for the browser. You only need it again when the rules change.
-
-To run the tests:
+규칙 엔진 테스트:
 
 ```bash
 dotnet test sim/Shelter.Logic.Tests
 ```
 
-## What's in here
+## 저장소 구조
 
-| Folder | What it is |
+| 폴더 | 내용 |
 |---|---|
-| `sim/Shelter.Logic` | The rules of the game, in C#. No graphics, so thousands of games can be tested in a minute |
-| `sim/Shelter.Web` | The thin layer that lets the browser talk to the rules |
-| `web/src/scene` | The 3D world, in three.js |
-| `web/src/viewmodel` | Works out what each screen should say |
-| `web/src/view` | Draws those screens |
-| `web/src/app` | Connects taps to the rules |
-| `art` | Python scripts that make the 3D models (in Blender), the ground textures and the maps |
+| `sim/Shelter.Logic` | 게임 규칙 전체(C#). 그래픽이 없어 수천 판을 빠르게 돌려 볼 수 있습니다 |
+| `sim/Shelter.Web` | 브라우저와 규칙 엔진을 잇는 얇은 층 |
+| `web/src/scene` | three.js로 만든 3D 세계 |
+| `web/src/viewmodel` | 각 화면이 무슨 말을 할지 정합니다 |
+| `web/src/view` | 화면을 그립니다 |
+| `web/src/app` | 입력을 규칙 엔진 호출로 연결합니다 |
+| `art` | Blender 모델, 지형 텍스처, 지도를 만드는 파이썬 스크립트 |
 
-## How it was made
+## 기술 구성
 
-Shelter started as a Unity project in September 2026, built together with Claude Opus 5. It has since moved to the browser, and the newer work was done with Claude Opus 5.6. The plan, the wrong turns and the reasons behind most decisions are in [GAME-PLAN.md](GAME-PLAN.md).
+- **규칙**: C# (`Shelter.Logic`). 결정론적 시뮬레이션으로, 화면 없이도 상태를 계산합니다.
+- **연결**: .NET을 WebAssembly로 빌드해 브라우저에서 규칙을 그대로 실행하고, `sim/Shelter.Web`의 얇은 브리지로 JSON 상태를 주고받습니다.
+- **표현**: three.js 기반 3D 장면과 DOM 기반 UI. Vite로 빌드합니다.
+- **모델·텍스처**: 이 게임을 위해 직접 만든 것이며 `art`의 스크립트로 생성합니다.
 
-The 3D models, ground textures and maps were all made for this game. The font is [Saira Semi Condensed](https://fonts.google.com/specimen/Saira+Semi+Condensed).
+## 한국어판에서 한 일
+
+- 화면 문구, 규칙 엔진이 만들어 내는 소식·안내·거절 사유, 인물 상태, 자원 이름, 연구 항목, 건물 설명, 총기 96종의 설명문까지 한국어로 옮겼습니다.
+- 한글 표시를 위해 **Noto Sans KR**(400/700)을 저장소에 포함하고 `web/src/styles/base.css`에 `@font-face`로 등록했습니다. 외부 웹폰트에 의존하지 않습니다.
+- 원작의 고유명사(브랜드, 기술 용어, 일부 지명)는 그대로 두었습니다.
+- 원작의 영어 README는 [README.en.md](README.en.md)로 함께 두었습니다.
+
+## 원작 자료
+
+아래 이미지는 원작 README의 자료입니다(원작 화면, 영어).
+
+| | |
+|---|---|
+| ![원작: 콜로니](docs/images/colony.jpg) | ![원작: 지도와 도시 메뉴](docs/images/map.jpg) |
+| 원작 콜로니 화면 | 원작 지도 화면 |
+| ![원작: 드론 비행](docs/images/drone.jpg) | ![원작: 총격전](docs/images/shootout.jpg) |
+| 원작 드론 비행 | 원작 총격전 |
+| ![원작: 블랙잭](docs/images/cards.jpg) | ![원작: 인물 카드](docs/images/person.jpg) |
+| 원작 카드 테이블 | 원작 인물 카드 |
+
+원작에는 더 자세한 [플레이북](docs/playbook/README.md)과 개발 기록 [GAME-PLAN.md](GAME-PLAN.md)이 있습니다.
+
+## 만든 방식 (원작)
+
+Shelter는 2026년 9월 Unity 프로젝트로 시작해 Claude Opus 5와 함께 만들어졌고, 이후 브라우저로 옮기면서 Claude Opus 5.6과 작업했습니다. 3D 모델, 지형 텍스처, 지도는 모두 이 게임을 위해 새로 만들었습니다. 원작 글꼴은 [Saira Semi Condensed](https://fonts.google.com/specimen/Saira+Semi+Condensed)입니다.
+
+## 크레딧
+
+- 원작 및 모든 코드·그래픽: [ronaldrpruitt](https://github.com/ronaldrpruitt) ([원작 저장소](https://github.com/ronaldrpruitt/shelter))
+- 한국어 번역 및 배포: sigco3111

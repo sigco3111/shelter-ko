@@ -4,6 +4,7 @@ import { SKILLS } from '../content/people.js';
 import { amountOf } from './colony.js';
 import { asLabel, listOf, sols } from './format.js';
 import { asCard, asDetail } from './luxuries.js';
+import { res } from '../ko.js';
 
 const USUAL_SHARE = 0.5;
 const WARE = 'ware:';
@@ -17,8 +18,8 @@ export const shareWords = (share) =>
 // ------------------------------------------------------------ founding it ---
 function whyNotNow(state, { materials, stone }) {
   if (state.city.whyNot) return asLabel(state.city.whyNot);
-  if (amountOf(state, 'Materials') < materials) return `Needs ${materials} materials`;
-  return amountOf(state, 'Stone') < stone ? `Needs ${stone} stone, from a quarry` : '';
+  if (amountOf(state, 'Materials') < materials) return `자재 ${materials} 필요`;
+  return amountOf(state, 'Stone') < stone ? `석재 ${stone} 필요, 채석장에서` : '';
 }
 
 function foundingScreen(state, choice) {
@@ -33,13 +34,13 @@ function foundingScreen(state, choice) {
     shares: state.city.shares.map((s) => [s.share, shareWords(s.share)]),
     spot: isHalfway ? 'halfway' : 'near',
     spotNote: isHalfway
-      ? 'More people pass by, so it earns more. The rail line is longer.'
-      : 'Close to your base. A short, cheap rail line.',
+      ? '지나는 사람이 많아 수입이 늘어납니다. 철도가 더 깁니다.'
+      : '기지에서 가깝습니다. 짧고 값싼 철도입니다.',
     materials: plan.materials,
     stone: plan.stone,
     partners: listOf(plan.partners.map((p) => p.name)),
     action: {
-      label: whyNot || 'Found the city',
+      label: whyNot || '도시 건설',
       go: `foundCity|${isHalfway ? 1 : 0}|${share}`,
       disabled: Boolean(whyNot),
     },
@@ -54,19 +55,19 @@ function doorsOf(state) {
   const { city, clunkers } = state;
   const market = isBuilt(state, 'Market');
   return [
-    market && door('market', 'Market', `${city.wares.length} things for sale`),
-    market && door('yard', 'Clunker yard', `${city.yard.length} old robots`),
-    isBuilt(state, 'Bar') && door('bar', 'Bar', 'Rumours, and people looking for work'),
-    isBuilt(state, 'Bar') && { go: 'sitDown', title: 'Card table', note: 'Blackjack for credits' },
-    door('wanted', 'Wanted board', `${state.gangs.length} wanted`),
-    clunkers.length > 0 && door('robots', 'Your old robots', `You have ${clunkers.length}`),
+    market && door('market', '시장', `판매 품목 ${city.wares.length}개`),
+    market && door('yard', '고물 로봇 마당', `고물 로봇 ${city.yard.length}대`),
+    isBuilt(state, 'Bar') && door('bar', '술집', '소문, 그리고 일자리를 찾는 사람들'),
+    isBuilt(state, 'Bar') && { go: 'sitDown', title: '카드 테이블', note: '크레딧을 걸고 블랙잭' },
+    door('wanted', '수배 게시판', `수배자 ${state.gangs.length}명`),
+    clunkers.length > 0 && door('robots', '당신의 고물 로봇들', `${clunkers.length}대 보유`),
   ].filter(Boolean);
 }
 const door = (part, title, note) => ({ go: `showPart|${part}`, title, note });
 
 const offerOf = ({ name, cost, sols: time, whyNot }) => ({
   go: `buildInCity|${name}`,
-  title: name === 'Rail' ? 'Rail line' : name,
+  title: name === 'Rail' ? '철도' : name,
   text: CITY_PLACES[name],
   cost,
   time: sols(time),
@@ -76,13 +77,13 @@ const offerOf = ({ name, cost, sols: time, whyNot }) => ({
 function workOf({ city }) {
   if (!city.open)
     return {
-      name: 'The first dome',
+      name: '첫 번째 돔',
       left: sols(city.opensIn),
       share: Math.max(0, 1 - city.opensIn / city.foundingSols),
     };
   if (!city.work) return null;
   const { name, left, sols: whole } = city.work;
-  return { name: name === 'Rail' ? 'Rail line' : name, left: sols(left), share: 1 - left / whole };
+  return { name: name === 'Rail' ? '철도' : name, left: sols(left), share: 1 - left / whole };
 }
 
 function overview(state) {
@@ -91,7 +92,7 @@ function overview(state) {
   return {
     kind: 'overview',
     name: city.name,
-    people: city.open ? `${city.people} people` : 'Being built',
+    people: city.open ? `${city.people}명` : '건설 중',
     yours: shareWords(city.share),
     partners,
     credits,
@@ -110,7 +111,7 @@ function wareDetail({ credits, testing }, ware) {
   return {
     ...asDetail(ware),
     action: {
-      label: canPay ? `Buy it, ${ware.cost} credits` : `Needs ${ware.cost} credits`,
+      label: canPay ? `구입, 크레딧 ${ware.cost}` : `크레딧 ${ware.cost} 필요`,
       go: `buyInCity|${ware.item}`,
       disabled: !canPay,
     },
@@ -119,7 +120,7 @@ function wareDetail({ credits, testing }, ware) {
 
 const ownDetail = ({ city }, item) => ({
   ...asDetail(item),
-  action: { label: `Sell it for ${city.pays[item.item]} credits`, go: `sellInCity|${item.item}` },
+  action: { label: `크레딧 ${city.pays[item.item]}에 판매`, go: `sellInCity|${item.item}` },
 });
 
 function marketScreen(state, picked) {
@@ -131,13 +132,13 @@ function marketScreen(state, picked) {
   if (own) return { ...page, detail: ownDetail(state, own) };
   return {
     ...page,
-    wares: city.wares.map((w) => ({ ...asCard(w, `${w.cost} credits`), go: `showItem|${WARE}${w.item}` })),
+    wares: city.wares.map((w) => ({ ...asCard(w, `크레딧 ${w.cost}`), go: `showItem|${WARE}${w.item}` })),
     newIn: sols(city.newWaresIn),
-    owned: luxuries.owned.map((item) => asCard(item, `${city.pays[item.item]} credits`)),
+    owned: luxuries.owned.map((item) => asCard(item, `크레딧 ${city.pays[item.item]}`)),
     loads: city.loads.map(({ name, kind, pays, enough }) => ({
       go: `sellLoad|${kind}`,
-      title: `${city.load} ${name.toLowerCase()}`,
-      note: enough ? `${pays} credits` : 'You have less than that',
+      title: `${res(name)} ${city.load}`,
+      note: enough ? `크레딧 ${pays}` : '그만큼 없습니다',
       disabled: !enough,
     })),
   };
@@ -146,7 +147,7 @@ function marketScreen(state, picked) {
 // ------------------------------------------------------------ old robots ---
 const asClunker = (state, clunker) => {
   const [job, what] = CLUNKER_JOBS[clunker.job];
-  let judged = 'Nobody at home knows enough about machines to look it over';
+  let judged = '기지에 기계를 볼 줄 아는 사람이 없습니다';
   if (state.judgesClunkers) judged = CLUNKER_QUALITY[clunker.quality];
   return { ...clunker, title: clunker.name, job, what, past: CLUNKER_PASTS[clunker.past], judged, clunker };
 };
@@ -161,7 +162,7 @@ function yardScreen(state, picked) {
       ...asClunker(state, chosen),
       actions: [
         {
-          label: asLabel(chosen.whyNot) || `Buy it, ${chosen.price} credits`,
+          label: asLabel(chosen.whyNot) || `구입, 크레딧 ${chosen.price}`,
           go: `buyClunker|${chosen.id}`,
           disabled: Boolean(chosen.whyNot),
         },
@@ -170,16 +171,16 @@ function yardScreen(state, picked) {
   return {
     kind: 'yard',
     credits,
-    title: 'Clunker yard',
-    robots: city.yard.map((c) => ({ ...asClunker(state, c), note: `${c.price} credits` })),
-    empty: 'All sold.',
-    hint: `New ones in ${sols(city.newYardIn)}. You can keep three.`,
+    title: '고물 로봇 마당',
+    robots: city.yard.map((c) => ({ ...asClunker(state, c), note: `크레딧 ${c.price}` })),
+    empty: '모두 팔렸습니다.',
+    hint: `${sols(city.newYardIn)} 뒤 새 물건이 들어옵니다. 세 대까지 보관할 수 있습니다.`,
   };
 }
 
 function statusOf({ works, backIn, fixed }) {
-  if (!works) return backIn > 0 ? `Broken. Back in ${sols(backIn)}` : 'Broken. Needs 4 materials';
-  return fixed ? 'Works, and does not break down' : 'Works';
+  if (!works) return backIn > 0 ? `고장. ${sols(backIn)} 뒤 복귀` : '고장. 자재 4 필요';
+  return fixed ? '작동합니다. 고장 나지도 않습니다' : '작동';
 }
 
 function robotsScreen(state, picked) {
@@ -192,14 +193,14 @@ function robotsScreen(state, picked) {
       status: statusOf(chosen),
       actions: [
         !isDone && {
-          label: asLabel(chosen.whyNot) || `Fix it up, ${state.fixClunkerCost} materials`,
+          label: asLabel(chosen.whyNot) || `수리, 자재 ${state.fixClunkerCost}`,
           go: `fixClunker|${chosen.id}`,
           disabled: Boolean(chosen.whyNot),
         },
         {
           label: state.halfKit
-            ? 'Break it up: completes a set of robot parts'
-            : 'Break it up for half a set of parts',
+            ? '분해: 로봇 부품 세트를 완성합니다'
+            : '부품 반 세트로 분해하기',
           go: `breakUpClunker|${chosen.id}`,
           isQuiet: true,
         },
@@ -208,10 +209,10 @@ function robotsScreen(state, picked) {
   }
   return {
     kind: 'yard',
-    title: 'Your old robots',
+    title: '당신의 옛 로봇들',
     robots: state.clunkers.map((c) => ({ ...asClunker(state, c), note: statusOf(c) })),
-    empty: 'You have none.',
-    hint: state.halfKit ? 'You have half a set of robot parts from one you broke up.' : '',
+    empty: '없습니다.',
+    hint: state.halfKit ? '분해한 로봇 하나에서 나온 부품 반 세트가 있습니다.' : '',
   };
 }
 
@@ -225,7 +226,7 @@ function barScreen({ city, credits }) {
     rumour: {
       go: 'buyRumour',
       title: 'Buy a round',
-      note: asLabel(noRumour) || `Somebody talks. ${rumourPrice} credits`,
+      note: asLabel(noRumour) || `누군가 입을 엽니다. ${rumourPrice} 크레딧`,
       disabled: Boolean(noRumour),
     },
     recruit: recruit && {

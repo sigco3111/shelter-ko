@@ -28,14 +28,14 @@ namespace Shelter.Logic.Colony
         public string HuntGang(string gangId, IList<string> crewIds)
         {
             Gang gang = GangById(gangId);
-            if (gang == null || !gang.IsAround()) return "nobody is there any more";
+            if (gang == null || !gang.IsAround()) return "이제 아무도 없습니다";
             List<CrewMember> team = KnownAmong(crewIds);
-            if (team.Count == 0) return "pick someone";
-            if (team.Count > MostHunters) return "four people at most";
-            if (!team.All(c => c.CanEva && CanDefend(c))) return "someone on that team cannot go";
-            if (_missions.Any(m => m.RivalId == gangId)) return "a team is already on the way";
-            if (PendingRaid != null) return "the base is under attack";
-            if (!Resources.Has(ResourceKind.Fuel, DefendFuel)) return "needs " + DefendFuel.ToString("F0") + " fuel";
+            if (team.Count == 0) return "누군가 고르세요";
+            if (team.Count > MostHunters) return "최대 네 명입니다";
+            if (!team.All(c => c.CanEva && CanDefend(c))) return "그 팀에 갈 수 없는 사람이 있습니다";
+            if (_missions.Any(m => m.RivalId == gangId)) return "이미 팀이 가고 있습니다";
+            if (PendingRaid != null) return "기지가 공격받고 있습니다";
+            if (!Resources.Has(ResourceKind.Fuel, DefendFuel)) return "연료가 " + DefendFuel.ToString("F0") + " 필요합니다";
 
             Resources.Consume(ResourceKind.Fuel, DefendFuel);
             foreach (CrewMember member in team) LeavePostFor(member, AssignmentKind.Mission);
@@ -58,24 +58,24 @@ namespace Shelter.Logic.Colony
             if (team.Count == 0) return;
             if (mission.Won != true && (gang == null || !gang.IsAround()))
             {
-                report.AddNews("good", NamesOf(team) + " found an empty camp");
+                report.AddNews("good", NamesOf(team) + "이(가) 빈 야영지를 발견했습니다");
                 return;
             }
             bool won = mission.Won ?? _rng.NextDouble() < odds;
             foreach (CrewMember member in team) Teach(member, Field.Combat, Experience.PerFight * Lesson(member, Field.Combat, team), report);
             double risk = AnyKnows(team, Talent.JiuJitsu) ? .6 : 1.0;
             RollForWounds(team, (won ? .15 : .45) * risk, won ? 6 : 9, report);
-            if (mission.Won == true) report.AddNews("good", NamesOf(team) + " came home");
+            if (mission.Won == true) report.AddNews("good", NamesOf(team) + "이(가) 돌아왔습니다");
             else if (won)
             {
                 bool isAlive = BringBackAlive(gang, team);
                 BreakUp(gang, team, NamesOf(team) + " broke up " + gang.Called(), isAlive, report);
-                if (isAlive) report.AddNews("prisoner", "They brought one of " + gang.Title().Replace("The ", "the ") + " back alive");
+                if (isAlive) report.AddNews("prisoner", gang.Title() + " 조직원 한 명을 생포했습니다");
             }
             else
             {
                 if (mission.Won == null) gang.Men = Math.Max(1, gang.Men - 1);
-                report.AddNews("fail", UpperFirst(gang.Called()) + " drove off " + NamesOf(team) + "." + LossesAmong(team));
+                report.AddNews("fail", UpperFirst(gang.Called()) + "이(가) " + NamesOf(team) + "을(를) 몰아냈습니다." + LossesAmong(team));
             }
         }
 
@@ -95,8 +95,8 @@ namespace Shelter.Logic.Colony
         public string PayGang(string gangId)
         {
             Gang gang = GangById(gangId);
-            if (gang == null || !HoldsSomebody(gang)) return "they hold nobody";
-            if (!Affords(RansomMaterials)) return "needs " + RansomMaterials.ToString("F0") + " materials";
+            if (gang == null || !HoldsSomebody(gang)) return "그들은 아무도 붙잡고 있지 않습니다";
+            if (!Affords(RansomMaterials)) return "자재가 " + RansomMaterials.ToString("F0") + " 필요합니다";
             Resources.Consume(ResourceKind.Materials, RansomMaterials);
             gang.Loot += RansomMaterials;
             gang.CostYou += RansomMaterials;
@@ -108,9 +108,9 @@ namespace Shelter.Logic.Colony
         public string PayGangInGold(string gangId, string item)
         {
             Gang gang = GangById(gangId);
-            if (gang == null || !HoldsSomebody(gang)) return "they hold nobody";
-            if (LuxuryOf(item)?.Kind != LuxuryKind.Jewellery) return "they want gold";
-            if (!_luxuries.Remove(item)) return "you do not have it";
+            if (gang == null || !HoldsSomebody(gang)) return "그들은 아무도 붙잡고 있지 않습니다";
+            if (LuxuryOf(item)?.Kind != LuxuryKind.Jewellery) return "그들은 금을 원합니다";
+            if (!_luxuries.Remove(item)) return "가지고 있지 않습니다";
             gang.Goods.Add(item);
             gang.CostYou += PriceOf(LuxuryOf(item));
             LetGo(gang);
@@ -135,10 +135,10 @@ namespace Shelter.Logic.Colony
         /// <summary>Why they would not come and live with you, or null when they would.</summary>
         public string WhyNoHomeFor(Gang gang)
         {
-            if (gang.Men > FewEnoughToListen) return "they are too many to listen";
-            if (!AreOnlyHungry(gang)) return "they are wanted";
-            if (Approval < Trusted) return "your own people are not happy enough";
-            if (FreeBunks - Waiting < gang.Men) return "you have no free beds";
+            if (gang.Men > FewEnoughToListen) return "숫자가 너무 많아 말을 듣지 않습니다";
+            if (!AreOnlyHungry(gang)) return "그들은 수배 중입니다";
+            if (Approval < Trusted) return "대원들의 만족도가 충분하지 않습니다";
+            if (FreeBunks - Waiting < gang.Men) return "빈 침상이 없습니다";
             return Affords(HomeCost * gang.Men) ? null : "needs " + (HomeCost * gang.Men).ToString("F0") + " materials";
         }
 
@@ -146,7 +146,7 @@ namespace Shelter.Logic.Colony
         public string OfferHome(string gangId)
         {
             Gang gang = GangById(gangId);
-            if (gang == null || !gang.IsAround()) return "nobody is there any more";
+            if (gang == null || !gang.IsAround()) return "이제 아무도 없습니다";
             string refusal = WhyNoHomeFor(gang);
             if (refusal != null) return refusal;
             Resources.Consume(ResourceKind.Materials, HomeCost * gang.Men);

@@ -85,7 +85,7 @@ namespace Shelter.Logic.Colony
             if (trip.Recalled)
             {
                 foreach (CrewMember member in AliveAmong(trip.CrewIds)) Free(member);
-                report.AddNews("trip", "The team is back. They never got there");
+                report.AddNews("trip", "팀이 돌아왔습니다. 목적지에는 닿지 못했습니다");
                 return;
             }
             MapSite site = Map.ById(trip.SiteId);

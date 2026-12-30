@@ -65,15 +65,15 @@ namespace Shelter.Logic.Colony
             PrisonerTalked = true;
             sender.KnownUntilSol = Math.Max(sender.KnownUntilSol, Sol + 40);
             sender.Alert = Math.Min(100.0, sender.Alert + 10.0);
-            return sender.Name + " has " + sender.Strength + " soldiers, " + Plans(sender);
+            return sender.Name + "에는 병사가 " + sender.Strength + "명, " + Plans(sender);
         }
 
         private string GiveAwayCamp(Gang gang)
         {
             PrisonerTalked = true;
-            if (!gang.IsAround()) return "They were the last one";
+            if (!gang.IsAround()) return "마지막 한 명이었습니다";
             gang.IsKnown = true;
-            return gang.Title() + (gang.Men == 1 ? " is alone" : " have " + gang.Men + " people") + ". Their camp is on your map";
+            return gang.Title() + (gang.Men == 1 ? "은(는) 혼자입니다" : "은(는) " + gang.Men + "명입니다") + ". 그들의 야영지가 지도에 있습니다";
         }
 
         /// <summary>For whoever they hold of yours. A gang has no materials to spare for its own.</summary>
@@ -83,7 +83,7 @@ namespace Shelter.Logic.Colony
             string swapped = NamesOf(HeldByGang(gang));
             SetFree(gang);
             if (gang.IsAround()) gang.Men++;
-            return swapped.Length > 0 ? "Swapped for " + swapped : "They walked off into the dust";
+            return swapped.Length > 0 ? swapped + "과 교환했습니다" : "그들은 먼지 속으로 걸어갔습니다";
         }
 
         private string LockUp(Rival sender)
@@ -103,10 +103,10 @@ namespace Shelter.Logic.Colony
             if (held != null)
             {
                 Free(held);
-                return sender.Name + " swapped " + held.Name + " for their agent";
+                return sender.Name + "이(가) " + held.Name + "을(를) 자기 요원과 교환했습니다";
             }
             double lost = Resources.Add(ResourceKind.Materials, TradeMaterials);
-            return sender.Name + " paid " + (TradeMaterials - lost).ToString("F0") + " materials for their agent";
+            return sender.Name + "이(가) 자기 요원을 위해 자재 " + (TradeMaterials - lost).ToString("F0") + "을(를) 냈습니다";
         }
 
         private void AdvancePrisoners(TickReport report)
@@ -122,7 +122,7 @@ namespace Shelter.Logic.Colony
                 string where = (GangById(_prisoners[i]) != null ? "the " : "") + (from?.Name ?? "outside");
                 _prisoners.RemoveAt(i);
                 Welcome(1, from?.Name ?? "");
-                report.AddNews("join", "A prisoner from " + where + " wants to join you");
+                report.AddNews("join", where + " 출신 포로가 합류하고 싶어 합니다");
             }
         }
 
@@ -146,9 +146,9 @@ namespace Shelter.Logic.Colony
         public string Ransom()
         {
             CrewMember held = FirstCaptive();
-            if (held == null) return "nobody is being held";
+            if (held == null) return "붙잡힌 사람이 없습니다";
             if (!Resources.Has(ResourceKind.Materials, RansomMaterials))
-                return "needs " + RansomMaterials.ToString("F0") + " materials";
+                return "자재가 " + RansomMaterials.ToString("F0") + " 필요합니다";
             Resources.Consume(ResourceKind.Materials, RansomMaterials);
             BringBack(held);
             return null;

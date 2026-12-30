@@ -24,20 +24,20 @@ export const buildingCommands = (game) => {
         placement.begin(plan);
         return;
       }
-      if (!order(sim.build(plan.type, plan.tier), 'Construction started')) return;
+      if (!order(sim.build(plan.type, plan.tier), '건설을 시작했습니다')) return;
       const project = game.state.projects.at(-1);
       if (project && !ui.sheet) world.focus(project.id, false);
     },
     placeHere: () => placement.confirm(),
     moveBuilding: (id) => placement.beginMove(game.state.modules.find((m) => m.id === id)),
-    upgrade: (id) => order(sim.upgrade(id), 'Upgrade started'),
-    buildHumanoid: () => game.attempt(sim.buildHumanoid(), 'The robot bay is on it'),
+    upgrade: (id) => order(sim.upgrade(id), '업그레이드를 시작했습니다'),
+    buildHumanoid: () => game.attempt(sim.buildHumanoid(), '로봇 격납고가 맡았습니다'),
     /** Extra materials, and it is done in two sols. */
     rush(id) {
       if (isOverlayOpen()) game.carryOn();
-      game.attempt(sim.rush(id), 'Everyone is on it. Ready in 2 sols');
+      game.attempt(sim.rush(id), '모두 달려들었습니다. 2솔 뒤 완성');
     },
-    upgradeVehicle: () => order(sim.upgradeVehicle(), 'The workshop is on it'),
-    outpost: (site, name) => attemptAndClose(sim.outpost(site, name), `${name} started`),
+    upgradeVehicle: () => order(sim.upgradeVehicle(), '작업장이 맡았습니다'),
+    outpost: (site, name) => attemptAndClose(sim.outpost(site, name), `${name} 시작했습니다`),
   };
 };

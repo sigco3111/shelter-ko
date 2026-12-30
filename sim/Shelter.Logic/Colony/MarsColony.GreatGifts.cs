@@ -23,10 +23,10 @@ namespace Shelter.Logic.Colony
         /// <summary>Null, or why no gift of any size will do now.</summary>
         private string WhyNoGreatGift(Rival rival)
         {
-            if (rival == null || rival.Beaten) return "they are gone";
+            if (rival == null || rival.Beaten) return "그들은 사라졌습니다";
             if (rival.Grudge) return Shuns;
-            if (rival.AtWar) return "you are at war";
-            return Sol < rival.NextGiftSol ? "they just had something. Again in " + (rival.NextGiftSol - Sol) + " sols" : null;
+            if (rival.AtWar) return "전쟁 중입니다";
+            return Sol < rival.NextGiftSol ? "방금 받았습니다. " + (rival.NextGiftSol - Sol) + "솔 뒤에 다시" : null;
         }
 
         public string ShareDiscovery(string rivalId, Science science)
@@ -34,7 +34,7 @@ namespace Shelter.Logic.Colony
             Rival rival = RivalById(rivalId);
             string refusal = WhyNoGreatGift(rival);
             if (refusal != null) return refusal;
-            if (!CanTeach(rival).Contains(science)) return "they know that already";
+            if (!CanTeach(rival).Contains(science)) return "그들은 이미 알고 있습니다";
             rival.Taught |= 1 << (int)science;
             Warm(rival, KnowledgeWarms);
             RestFromGifts(rival);
@@ -67,7 +67,7 @@ namespace Shelter.Logic.Colony
             CrewMember leaving = CanSpare;
             CrewMember picked = string.IsNullOrEmpty(crewId) ? null : CrewById(crewId);
             if (leaving != null && picked != null && CanMoveAway(picked)) leaving = picked;
-            if (leaving == null) return "you cannot spare anybody";
+            if (leaving == null) return "보낼 사람이 없습니다";
             MoveAway(leaving);
             Warm(rival, PersonWarms);
             RestFromGifts(rival);
@@ -83,14 +83,14 @@ namespace Shelter.Logic.Colony
             if (theirs.Count == 0) return null;
             Science science = theirs[_rng.NextInt(0, theirs.Count)];
             Learn(science);
-            return "shared a discovery with you: " + ScienceName(science).ToLowerInvariant();
+            return "이(가) 발견을 공유했습니다: " + ScienceName(science).ToLowerInvariant();
         }
 
         private string SendsSomebody(Rival rival)
         {
             if (FreeBunks <= Waiting) return null;
             Welcome(1, rival.Name);
-            return "sent one of their own people to live and work with you";
+            return "이(가) 자기 사람 하나를 보내 함께 살고 일하게 했습니다";
         }
     }
 }

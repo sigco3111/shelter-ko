@@ -43,7 +43,7 @@ namespace Shelter.Logic.Crew
                 bool workable = posture == RiskPosture.Press && stormIntensity <= 0.5;
                 if (!workable)
                 {
-                    reason = "dust storm";
+                    reason = "모래 폭풍";
                     return false;
                 }
             }
@@ -51,7 +51,7 @@ namespace Shelter.Logic.Crew
             // A forecast is a reason to finish up, not a reason to be out starting.
             if (stormWarningSols > 0 && posture == RiskPosture.Cautious)
             {
-                reason = "storm forecast";
+                reason = "폭풍 예보";
                 return false;
             }
 
@@ -62,7 +62,7 @@ namespace Shelter.Logic.Crew
                 bool canPressOn = posture == RiskPosture.Press && shelterInReach;
                 if (!canPressOn)
                 {
-                    reason = shelterInReach ? "nightfall" : "nightfall, no shelter in reach";
+                    reason = shelterInReach ? "nightfall" : "해질녘, 닿는 대피소 없음";
                     return false;
                 }
             }
@@ -71,7 +71,7 @@ namespace Shelter.Logic.Crew
             // The player can; that is a decision, and it should feel like one.
             if (doseMSv >= DoseCautionMsv && posture != RiskPosture.Press)
             {
-                reason = "radiation dose";
+                reason = "방사선 피폭";
                 return false;
             }
 

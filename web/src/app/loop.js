@@ -56,7 +56,7 @@ function buildingBadge(world, item) {
   if (!point.on) return null;
   return progress != null
     ? { ...point, kind: 'work', text: percent(progress) }
-    : { ...point, kind: 'down', text: 'Broken' };
+    : { ...point, kind: 'down', text: '고장' };
 }
 
 function wallBadge({ world, raid }) {
@@ -66,7 +66,7 @@ function wallBadge({ world, raid }) {
   if (wall.progress == null && !isBroken) return null;
   const point = world.screen(RING[0], 2.6);
   if (!point.on) return null;
-  const text = wall.progress != null ? percent(wall.progress) : 'Broken';
+  const text = wall.progress != null ? percent(wall.progress) : '고장';
   return { ...point, kind: wall.ok ? 'work' : 'down', text };
 }
 

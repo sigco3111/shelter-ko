@@ -62,9 +62,9 @@ namespace Shelter.Logic.Conflict
         public bool IsAround() { return Men > 0; }
 
         /// <summary>In the middle of a sentence.</summary>
-        public string Called() { return Men == 1 ? Leader : "the " + Name; }
+        public string Called() { return Men == 1 ? Leader : Name; }
 
         /// <summary>At the start of one.</summary>
-        public string Title() { return Men == 1 ? Leader : "The " + Name; }
+        public string Title() { return Men == 1 ? Leader : Name; }
     }
 }

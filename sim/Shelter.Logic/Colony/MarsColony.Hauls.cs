@@ -107,9 +107,9 @@ namespace Shelter.Logic.Colony
             gang.Goods.Clear();
             if (gang.HasRobot) brought.Add(TakeInRobot(gang));
             gang.HasRobot = false;
-            if (materials > 0.0) brought.Add(materials.ToString("F0") + " materials");
-            if (paysCredits && reward > 0.0) brought.Add("a reward of " + reward.ToString("F0") + " credits");
-            return brought.Count == 0 ? "" : " They had: " + string.Join(", ", brought);
+            if (materials > 0.0) brought.Add("자재 " + materials.ToString("F0"));
+            if (paysCredits && reward > 0.0) brought.Add("상금 크레딧 " + reward.ToString("F0"));
+            return brought.Count == 0 ? "" : " 그들이 가진 것: " + string.Join(", ", brought);
         }
 
         /// <summary>People pay more for a gun that somebody famous carried.</summary>
@@ -125,7 +125,7 @@ namespace Shelter.Logic.Colony
             if (Humanoids.Count() + HumanoidsBeingBuilt >= ChargingSpots)
             {
                 RobotParts++;
-                return "a kit of robot parts";
+                return "로봇 부품 한 세트";
             }
             int number = 1 + _crew.Count;
             while (CrewById("h" + number) != null) number++;
@@ -133,7 +133,7 @@ namespace Shelter.Logic.Colony
             robot.From = gang.Name;
             robot.Weapon = 1;
             robot.Learn(Field.Combat, Experience.NeededFor(2));
-            return "a robot called " + robot.Name;
+            return robot.Name + "이라는 로봇";
         }
 
         // ------------------------------------------------------------ carrying it ---
@@ -149,11 +149,11 @@ namespace Shelter.Logic.Colony
         public string GiveGun(string crewId, string item)
         {
             CrewMember member = CrewById(crewId);
-            if (member == null || member.Status == CrewStatus.Dead) return "they are not here";
-            if (RoleOf(member) != StandingOrder.Guard) return "only security carries one";
-            if (IsAway(member)) return "they are away";
-            if (LuxuryOf(item)?.Kind != LuxuryKind.Guns) return "that is not a gun";
-            if (!_luxuries.Remove(item)) return "you do not have it";
+            if (member == null || member.Status == CrewStatus.Dead) return "그들은 여기 없습니다";
+            if (RoleOf(member) != StandingOrder.Guard) return "보안 인원만 지닐 수 있습니다";
+            if (IsAway(member)) return "자리를 비웠습니다";
+            if (LuxuryOf(item)?.Kind != LuxuryKind.Guns) return "총이 아닙니다";
+            if (!_luxuries.Remove(item)) return "가지고 있지 않습니다";
             TakeGun(crewId);
             member.Gun = item;
             return null;
@@ -162,7 +162,7 @@ namespace Shelter.Logic.Colony
         public string TakeGun(string crewId)
         {
             CrewMember member = CrewById(crewId);
-            if (member?.Gun == null) return "they carry nothing of yours";
+            if (member?.Gun == null) return "그들은 당신 것을 지니고 있지 않습니다";
             Keep(member.Gun);
             member.Gun = null;
             return null;
@@ -183,7 +183,7 @@ namespace Shelter.Logic.Colony
         {
             foreach (Luxury gun in TreasureCatalog.Guns.Concat(TreasureCatalog.Jewellery).Where(g => !_everOwned.Contains(g.Id)).Take(10).ToList())
                 Keep(gun.Id);
-            return "Ten more things for the collection";
+            return "소장품이 열 가지 늘었습니다";
         }
     }
 }

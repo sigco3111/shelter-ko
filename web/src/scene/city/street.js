@@ -25,7 +25,7 @@ const SPOTS = {
   bar: { side: 1, along: 1.6, sign: 'BAR', colour: '#ff5a4a' },
   wanted: { side: 1, along: 12.4 },
 };
-const LABELS = { market: 'Market', yard: 'Clunker yard', bar: 'Bar', wanted: 'Wanted' };
+const LABELS = { market: 'Market', yard: '고물 야드', bar: 'Bar', wanted: 'Wanted' };
 
 const planFor = ({ hasMarket, hasBar }) => [
   { kind: 'Home', side: -1, span: [STREET.from, 9], floors: 2 },

@@ -20,8 +20,8 @@ namespace Shelter.Logic.Colony
                     break;
                 case MapSiteKind.Settlement:
                     site.Exploit();
-                    Welcome(3, "an old settlement");
-                    outcome.Found.Add("Three people were still alive there, and they want to join you");
+                    Welcome(3, "옛 정착지");
+                    outcome.Found.Add("그곳에서 세 사람이 살아 있었고, 당신과 함께하고 싶어 합니다");
                     break;
                 case MapSiteKind.Box:
                     site.Exploit();
@@ -29,8 +29,8 @@ namespace Shelter.Logic.Colony
                     break;
                 case MapSiteKind.Wreck:
                     if (_rng.NextDouble() >= .3) break;
-                    Welcome(1, "a wreck");
-                    outcome.Found.Add("Somebody was still alive in the wreck. They want to join you");
+                    Welcome(1, "잔해");
+                    outcome.Found.Add("잔해 속에 살아 있는 사람이 있었습니다. 당신과 함께하고 싶어 합니다");
                     break;
                 default:
                     SpotSomethingOnTheWay(site, outcome);
@@ -42,9 +42,9 @@ namespace Shelter.Logic.Colony
         {
             double lost = Resources.Add(ResourceKind.Materials, BasaltFromACave);
             double cut = BasaltFromACave - lost;
-            outcome.Found.Add("The cave is dry and deep. " + (cut >= 1
-                ? "They cut " + cut.ToString("F0") + " materials from its walls"
-                : "People could live in it"));
+            outcome.Found.Add("동굴은 건조하고 깊습니다. " + (cut >= 1
+                ? "벽에서 자재 " + cut.ToString("F0") + "을(를) 캐냈습니다"
+                : "사람이 살 수 있겠습니다"));
         }
 
         private void SpotSomethingOnTheWay(MapSite site, DeploymentOutcome outcome)
@@ -56,7 +56,7 @@ namespace Shelter.Logic.Colony
                 .FirstOrDefault();
             if (spotted == null) return;
             Chart(spotted);
-            outcome.Found.Add("On the way back they spotted " + Plainly(spotted.Kind));
+            outcome.Found.Add("돌아오는 길에 " + Plainly(spotted.Kind) + "을(를) 발견했습니다");
         }
 
         private void OpenBox(DeploymentOutcome outcome)
@@ -65,18 +65,18 @@ namespace Shelter.Logic.Colony
             {
                 case 0 when WeaponTier < MaxGear:
                     WeaponTier++;
-                    outcome.Found.Add("The box held weapons nobody admits to making. Every guard has one now");
+                    outcome.Found.Add("상자에는 아무도 만들었다고 하지 않는 무기가 있었습니다. 이제 경비 모두가 하나씩 가졌습니다");
                     return;
                 case 1 when ArmourTier < MaxGear:
                     ArmourTier++;
-                    outcome.Found.Add("The box held armoured suits, still sealed. Every guard has one now");
+                    outcome.Found.Add("상자에는 봉인된 장갑복이 있었습니다. 이제 경비 모두가 하나씩 가졌습니다");
                     return;
                 case 2 when ReadOldMaps(outcome):
                     return;
             }
             double lostMaterials = Resources.Add(ResourceKind.Materials, 90.0);
             double lostFuel = Resources.Add(ResourceKind.Fuel, 60.0);
-            outcome.Found.Add("The box was full of spare parts: " + (90.0 - lostMaterials).ToString("F0") + " materials and "
+            outcome.Found.Add("상자에는 예비 부품이 가득했습니다: 자재 " + (90.0 - lostMaterials).ToString("F0") + "과 "
                 + (60.0 - lostFuel).ToString("F0") + " fuel");
         }
 
@@ -90,7 +90,7 @@ namespace Shelter.Logic.Colony
                 .ToList();
             if (marked.Count == 0) return false;
             foreach (MapSite site in marked) Chart(site);
-            outcome.Found.Add("The box held old maps: " + marked.Count + " new places are marked");
+            outcome.Found.Add("상자에 옛 지도가 있었습니다: 새 장소 " + marked.Count + "곳이 표시됩니다");
             return true;
         }
 
@@ -99,17 +99,17 @@ namespace Shelter.Logic.Colony
         {
             switch (kind)
             {
-                case MapSiteKind.IceDeposit: return "ice";
-                case MapSiteKind.OreDeposit: return "ore";
-                case MapSiteKind.RareMetals: return "rare metals";
-                case MapSiteKind.LavaTube: return "a cave";
-                case MapSiteKind.Wreck: return "a wreck";
-                case MapSiteKind.Anomaly: return "something strange";
-                case MapSiteKind.Box: return "a strange box";
-                case MapSiteKind.Settlement: return "a small colony";
-                case MapSiteKind.SignalSource: return "whoever is calling";
-                case MapSiteKind.HighGround: return "a ridge";
-                default: return "supplies";
+                case MapSiteKind.IceDeposit: return "얼음";
+                case MapSiteKind.OreDeposit: return "광석";
+                case MapSiteKind.RareMetals: return "희귀 금속";
+                case MapSiteKind.LavaTube: return "동굴";
+                case MapSiteKind.Wreck: return "잔해";
+                case MapSiteKind.Anomaly: return "이상한 것";
+                case MapSiteKind.Box: return "이상한 상자";
+                case MapSiteKind.Settlement: return "작은 콜로니";
+                case MapSiteKind.SignalSource: return "신호를 보내는 누군가";
+                case MapSiteKind.HighGround: return "능선";
+                default: return "보급품";
             }
         }
     }

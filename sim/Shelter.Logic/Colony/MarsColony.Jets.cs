@@ -22,9 +22,9 @@ namespace Shelter.Logic.Colony
         /// <summary>Null, or why this one cannot have a jetpack.</summary>
         public string WhyNoJetpack(CrewMember member)
         {
-            if (member == null || !member.IsHumanoid || member.Status == CrewStatus.Dead) return "only robots can fly one";
+            if (member == null || !member.IsHumanoid || member.Status == CrewStatus.Dead) return "로봇만 조종할 수 있습니다";
             if (member.HasJetpack) return "it has one";
-            if (!Testing && BestTier(ModuleType.RobotBay) == 0) return "needs a robot bay";
+            if (!Testing && BestTier(ModuleType.RobotBay) == 0) return "로봇 격납고가 필요합니다";
             return Affords(JetpackCost) ? null : "needs " + JetpackCost.ToString("F0") + " materials";
         }
 

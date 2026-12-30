@@ -49,7 +49,7 @@ async function boot() {
     if (import.meta.env.DEV) window.dev = { game, commands, sim, advance: onFrame };
   } catch (error) {
     console.error(error);
-    byId('bootmsg').textContent = `The game could not start: ${error.message}`;
+    byId('bootmsg').textContent = `게임을 시작하지 못했습니다: ${error.message}`;
   }
 }
 

@@ -8,7 +8,7 @@ import { teamCandidates } from './place.js';
 import { oddsText } from './quiet-work.js';
 
 const MOST_HUNTERS = 4;
-const RANKS = ['Small thief', 'Known robber', 'Gang leader', 'Legend'];
+const RANKS = ['좀도둑', '잘 알려진 강도', '갱 두목', '전설'];
 /** How far along the trail is, from 0 to 1. */
 const WARM = 0.35;
 const CLOSE = 0.7;
@@ -16,7 +16,7 @@ const CLOSE = 0.7;
 const HUNTING_TALENTS = new Set([0, 1, 2, 4]);
 
 const nameOf = (state, id) => state.crew.find((c) => c.id === id)?.name;
-const HOW_GOOD = ['Clumsy', 'Sly', 'Good with machines', 'Can hack robots', 'Deadly'];
+const HOW_GOOD = ['서투름', '교활함', '기계에 능함', '로봇을 해킹함', '치명적'];
 
 /** Whoever is best at staying out of sight. */
 export function huntTeam(state, way) {
@@ -43,10 +43,10 @@ export function campBeingWatched(state, gangId, shooterId) {
 }
 
 function sendButton(state, team, fuel) {
-  if (!guards(state).length) return { label: 'Nobody is in security', disabled: true };
-  if (!team.size) return { label: 'Pick someone', disabled: true };
-  if (amountOf(state, 'Fuel') < fuel) return { label: `Need ${Math.ceil(fuel)} fuel`, disabled: true };
-  return { label: 'Storm the camp', disabled: false };
+  if (!guards(state).length) return { label: '보안에 아무도 없습니다', disabled: true };
+  if (!team.size) return { label: '누군가 고르기', disabled: true };
+  if (amountOf(state, 'Fuel') < fuel) return { label: `연료 ${Math.ceil(fuel)} 필요`, disabled: true };
+  return { label: '야영지 습격', disabled: false };
 }
 
 /** What you could add to the price on their heads. */
@@ -87,10 +87,10 @@ function hunterPicker(state, gang, { team, budget }) {
   const chosen = state.crew.find((c) => c.id === id);
   const isTooDear = amountOf(state, 'Materials') < amount;
   const talentsOf = (person) => state.crew.find((c) => c.id === person).talents;
-  let send = { label: `Send ${chosen?.name} with ${amount} materials`, disabled: false };
-  if (isTooDear) send = { label: `Need ${amount} materials`, disabled: true };
+  let send = { label: `${chosen?.name}을(를) 자재 ${amount}와 함께 보내기`, disabled: false };
+  if (isTooDear) send = { label: `자재 ${amount} 필요`, disabled: true };
   if (!chosen)
-    send = { label: guards(state).length ? 'Pick someone' : 'Nobody is in security', disabled: true };
+    send = { label: guards(state).length ? '누군가 고르기' : '보안에 아무도 없습니다', disabled: true };
   return {
     people: teamCandidates(guards(state), {
       chosen: new Set(chosen ? [id] : []),
@@ -107,11 +107,11 @@ function hunterPicker(state, gang, { team, budget }) {
 }
 
 function stepOf({ trail, broke, watching, ending }) {
-  if (watching) return 'Has them in sight';
-  if (ending) return 'On the way home';
-  if (broke) return 'Out of money, and going slowly';
-  if (trail >= CLOSE) return 'Closing in on them';
-  return trail >= WARM ? 'Found somebody who saw them' : 'Listening around';
+  if (watching) return '시야에 잡았습니다';
+  if (ending) return '돌아오는 중';
+  if (broke) return '자금이 바닥나 느리게 갑니다';
+  if (trail >= CLOSE) return '점점 좁혀 가는 중';
+  return trail >= WARM ? '목격자를 찾았습니다' : '주변을 탐문하는 중';
 }
 
 /** How the hunt is going, and the only moments you have a say in it. */
@@ -139,14 +139,14 @@ function manhunt(state, gang) {
 }
 
 /** What people say they own. */
-const belongings = ({ goods, robot }) => [...goods.map((item) => item.name), ...(robot ? ['a robot'] : [])];
+const belongings = ({ goods, robot }) => [...goods.map((item) => item.name), ...(robot ? ['로봇 한 대'] : [])];
 
 const goldFor = ({ luxuries }) =>
   luxuries.owned.filter((o) => o.kind === 'Jewellery').sort((a, b) => a.rarity - b.rarity)[0];
 
 function whoTheyAre({ men, from, leader, known }) {
-  const who = men === 1 ? `Thrown out of ${from}` : `${men} outlaws led by ${leader}`;
-  return known ? who : `${who}. Nobody knows where they are`;
+  const who = men === 1 ? `${from}에서 쫓겨남` : `${leader}이(가) 이끄는 무법자 ${men}명`;
+  return known ? who : `${who}. 어디 있는지 아무도 모릅니다`;
 }
 
 /** What it takes to get back whoever they hold. */
@@ -173,7 +173,7 @@ export function gangScreen(state, gang, choice, huntOdds) {
     loot: gang.loot,
     costYou: gang.costYou,
     huntCost: gang.huntCost,
-    captive: captive && { names: listOf(gang.holds), note: `Joins them in ${sols(gang.joinsIn)}` },
+    captive: captive && { names: listOf(gang.holds), note: `${sols(gang.joinsIn)} 뒤 합류합니다` },
     solsLeft: underWay?.sols,
     canShoot: underWay?.atCamp && [...hunters(state, underWay)],
     hunt: manhunt(state, gang),

@@ -50,7 +50,7 @@ export const raidCommands = (game, commands) => {
       world.home(false);
       if (game.state.over) return;
       const others = events.filter((e) => e !== headline).map((e) => e.text);
-      game.stop(headline?.text || 'The raid is over', others);
+      game.stop(headline?.text || '습격이 끝났습니다', others);
     },
   };
 };

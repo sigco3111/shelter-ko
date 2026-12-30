@@ -69,7 +69,7 @@ namespace Shelter.Logic.Presentation
                     // cannot choose between them or describe which one they mean. The
                     // designation is derived from the site id, so it is stable across
                     // sweeps and across a save/load.
-                    Label = surveyed ? s.Name : "Contact " + Designation(s.Id),
+                    Label = surveyed ? s.Name : "접촉 " + Designation(s.Id),
                     X = s.Kind == MapSiteKind.BaseSpot ? s.X / 100.0 : RingX(s, outermostRing),
                     Y = s.Kind == MapSiteKind.BaseSpot ? s.Y / 100.0 : RingY(s, outermostRing),
                     Ring = s.Ring,
@@ -393,17 +393,17 @@ namespace Shelter.Logic.Presentation
         {
             if (site.RequiresFlight && !colony.Vehicle.CanFly)
             {
-                why = "needs a flight-capable vehicle";
+                why = "비행 가능한 탈것이 필요합니다";
                 return false;
             }
             if (site.Ring > System.Math.Max(colony.EffectiveReach, colony.JetReach) && !colony.IsNearWonBase(site))
             {
-                why = "beyond reach (ring " + site.Ring + " of " + colony.EffectiveReach + ")";
+                why = "사거리 밖 (" + site.Ring + "고리 / 최대 " + colony.EffectiveReach + ")";
                 return false;
             }
             if (site.State == MapSiteState.RivalClaimed)
             {
-                why = "already claimed";
+                why = "이미 차지되었습니다";
                 return false;
             }
             why = null;
@@ -525,13 +525,13 @@ namespace Shelter.Logic.Presentation
         {
             switch (terrain)
             {
-                case TerrainKind.Plain:         return "open plain";
+                case TerrainKind.Plain:         return "평원";
                 case TerrainKind.Highland:      return "highland";
-                case TerrainKind.VolcanicField: return "volcanic field";
-                case TerrainKind.Canyon:        return "canyon floor";
-                case TerrainKind.CraterField:   return "crater field";
-                case TerrainKind.PolarMargin:   return "polar margin";
-                default:                        return "unknown ground";
+                case TerrainKind.VolcanicField: return "화산 지대";
+                case TerrainKind.Canyon:        return "협곡 바닥";
+                case TerrainKind.CraterField:   return "크레이터 지대";
+                case TerrainKind.PolarMargin:   return "극지 경계";
+                default:                        return "미지의 지형";
             }
         }
     }

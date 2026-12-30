@@ -69,7 +69,7 @@ export function label({ name, rarity, engraved }, shape = 1) {
   if (engraved) {
     context.fillStyle = '#b98a35';
     context.font = 'italic 600 34px Georgia, serif';
-    context.fillText('With our respect, Shelter', width / 2, height - 54);
+    context.fillText('존경을 담아, Shelter', width / 2, height - 54);
   }
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;

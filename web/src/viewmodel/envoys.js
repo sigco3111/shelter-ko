@@ -3,9 +3,9 @@ import { asLabel, sols } from './format.js';
 import { whereabouts } from './people.js';
 
 const PURPOSES = {
-  talks: { title: 'Who talks to them?', about: 'Experience gets you a better deal.', go: 'sendDiplomat' },
-  sale: { title: 'Who asks for a price?', about: 'Experience brings the price down.', go: 'askToSell' },
-  move: { title: 'Who moves there?', about: 'They leave for good.', go: 'sendPerson' },
+  talks: { title: '누가 그들과 이야기할까요?', about: '경험이 많을수록 더 좋은 조건을 얻습니다.', go: 'sendDiplomat' },
+  sale: { title: '누가 값을 물어볼까요?', about: '경험이 많을수록 값이 내려갑니다.', go: 'askToSell' },
+  move: { title: '누가 그곳으로 옮길까요?', about: '영구히 떠납니다.', go: 'sendPerson' },
 };
 const IN_SECURITY = 7;
 
@@ -14,18 +14,18 @@ const personCard = (state, person, chosenId) => ({
   name: person.name,
   level: person.experience,
   isChosen: person.id === chosenId,
-  notes: [person.order === IN_SECURITY ? 'In security' : whereabouts(state, person)],
+  notes: [person.order === IN_SECURITY ? '보안 근무' : whereabouts(state, person)],
 });
 
 const lessonScreen = (rival) => ({
-  title: 'What do you tell them?',
-  about: 'You keep it, and they know it too.',
+  title: '무엇을 알려줄까요?',
+  about: '당신이 간직하고, 그들도 그것을 압니다.',
   choices: rival.lessons.map(({ id, name }) => ({
     go: `shareDiscovery|${rival.id}|${id}`,
     title: name,
     note: '',
   })),
-  refusal: rival.giftIn ? `Again in ${sols(rival.giftIn)}` : '',
+  refusal: rival.giftIn ? `${sols(rival.giftIn)} 뒤 다시` : '',
 });
 
 export function envoyScreen(state, rival, { who, person }) {
@@ -41,7 +41,7 @@ export function envoyScreen(state, rival, { who, person }) {
     about,
     people: able.sort((a, b) => b.experience - a.experience).map((c) => personCard(state, c, chosen?.id)),
     send: {
-      label: asLabel(refusal) || (chosen ? `Send ${chosen.name}` : 'Nobody is free right now'),
+      label: asLabel(refusal) || (chosen ? `${chosen.name} 보내기` : '지금은 아무도 시간이 없습니다'),
       go: `${go}|${rival.id}|${chosen?.id}`,
       disabled: Boolean(refusal) || !chosen,
     },

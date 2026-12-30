@@ -54,7 +54,7 @@ namespace Shelter.Logic.Colony
         public MissionForecast Forecast(string rivalId, MissionKind kind, IList<string> crewIds, string building = null)
         {
             Rival target = RivalById(rivalId);
-            if (target == null || target.Beaten) return new MissionForecast { Refusal = "they are gone" };
+            if (target == null || target.Beaten) return new MissionForecast { Refusal = "이미 무너졌습니다" };
 
             List<CrewMember> team = KnownAmong(crewIds);
             MissionForecast forecast = OddsFor(kind, target, team, building);
@@ -65,17 +65,17 @@ namespace Shelter.Logic.Colony
         private string WhyNotSend(MissionKind kind, Rival target, List<CrewMember> team)
         {
             bool isFight = IsFight(kind);
-            if (team.Count == 0) return Guards.Any() ? "pick someone" : "you have nobody in security";
+            if (team.Count == 0) return Guards.Any() ? "누군가 고르세요" : "보안에 아무도 없습니다";
             CrewMember busy = team.FirstOrDefault(c => !CanGoOnMission(c));
-            if (busy != null) return busy.Name + " cannot go right now";
-            if (team.Any(c => RoleOf(c) != StandingOrder.Guard)) return "only security does that";
-            if (kind == MissionKind.Relief && target.DistressUntilSol == 0) return "they do not need help";
-            if (team.Count > LargestTeam(kind)) return LargestTeam(kind) + " people at most";
-            if (kind == MissionKind.Assault && team.Count < 3) return "an attack needs at least three people";
-            if (kind == MissionKind.Rescue && CaptiveOf(target) == null) return "nobody is being held";
-            if (PendingRaid != null) return "the base is under attack";
+            if (busy != null) return busy.Name + "은(는) 지금 갈 수 없습니다";
+            if (team.Any(c => RoleOf(c) != StandingOrder.Guard)) return "보안 인원만 할 수 있습니다";
+            if (kind == MissionKind.Relief && target.DistressUntilSol == 0) return "그들은 도움이 필요 없습니다";
+            if (team.Count > LargestTeam(kind)) return "최대 " + LargestTeam(kind) + "명입니다";
+            if (kind == MissionKind.Assault && team.Count < 3) return "공격에는 최소 세 명이 필요합니다";
+            if (kind == MissionKind.Rescue && CaptiveOf(target) == null) return "붙잡힌 사람이 없습니다";
+            if (PendingRaid != null) return "기지가 공격받고 있습니다";
             double fuel = FuelFor(team.Count, kind);
-            return Resources.Has(ResourceKind.Fuel, fuel) ? null : "needs " + fuel.ToString("F0") + " fuel";
+            return Resources.Has(ResourceKind.Fuel, fuel) ? null : "연료가 " + fuel.ToString("F0") + " 필요합니다";
         }
 
         private static bool CanGoOnMission(CrewMember member)
@@ -182,7 +182,7 @@ namespace Shelter.Logic.Colony
                 bool canTalk = mission.Kind == MissionKind.Talks && team.Count > 0 && !target.Beaten;
                 if (canTalk) FinishTalks(target, team[0], report);
                 else if (team.Count == 0) target.TalksAreAboutSale = false;
-                else if (team.Count > 0) report.AddNews("good", who + " came home from " + target.Name);
+                else if (team.Count > 0) report.AddNews("good", who + "이(가) " + target.Name + "에서 돌아왔습니다");
                 return;
             }
 
@@ -193,7 +193,7 @@ namespace Shelter.Logic.Colony
             LearnFromMission(mission.Kind, team, succeeded, report);
             if (!targetStands)
             {
-                report.AddNews("spy", who + " came back. Nobody was there");
+                report.AddNews("spy", who + "이(가) 돌아왔습니다. 아무도 없었습니다");
                 return;
             }
 
@@ -233,12 +233,12 @@ namespace Shelter.Logic.Colony
                 return;
             }
             // They saw you try, and they still need you.
-            string foe = AttackerOf(friend)?.Name ?? "the attackers";
+            string foe = AttackerOf(friend)?.Name ?? "공격자들";
             friend.BesiegersDown++;
             friend.DistressUntilSol = Sol + DistressSols;
             StandBeside(friend);
             Warm(friend, 8.0);
-            report.AddNews("morehelp", who + " could not drive off " + foe + "." + losses + " " + friend.Name + " asks for more help");
+            report.AddNews("morehelp", who + "이(가) " + foe + "을(를) 몰아내지 못했습니다." + losses + " " + friend.Name + "이(가) 지원을 더 청합니다");
         }
 
         private const double RiskWhenBeaten = .4, RiskWhenBeatenAlone = .65, HelpFromLastTime = .08;
@@ -249,8 +249,8 @@ namespace Shelter.Logic.Colony
             string text = "";
             foreach (CrewMember member in team)
             {
-                if (member.Status == CrewStatus.Dead) text += " " + member.Name + " was killed.";
-                else if (member.IsInjured) text += " " + member.Name + (member.IsHumanoid ? " is damaged." : " is wounded.");
+                if (member.Status == CrewStatus.Dead) text += " " + member.Name + "이(가) 죽었습니다.";
+                else if (member.IsInjured) text += " " + member.Name + (member.IsHumanoid ? "이(가) 파손됐습니다." : "이(가) 다쳤습니다.");
             }
             return text;
         }
@@ -262,14 +262,14 @@ namespace Shelter.Logic.Colony
             RollForWounds(team, succeeded ? .2 : .55, succeeded ? 6 : 10, report);
             if (!succeeded)
             {
-                report.AddNews("fail", target.Name + " drove off " + NamesOf(team));
+                report.AddNews("fail", target.Name + "이(가) " + NamesOf(team) + "을(를) 몰아냈습니다");
                 return;
             }
             Stir(target, 10.0);
             target.Strength = Math.Max(0, target.Strength - 2);
             Resources.Add(ResourceKind.Materials, 60.0);
             target.NextRaidSol = Math.Max(target.NextRaidSol, Sol + 40);
-            report.AddNews("good", NamesOf(team) + " beat " + target.Name + " and took 60 materials");
+            report.AddNews("good", NamesOf(team) + "이(가) " + target.Name + "을(를) 이기고 자재 60을 가져왔습니다");
         }
 
         private void RollForWounds(List<CrewMember> team, double odds, int sols, TickReport report)
@@ -289,33 +289,33 @@ namespace Shelter.Logic.Colony
             switch (kind)
             {
                 case MissionKind.Scout:
-                    report.AddNews("spy", who + " watched " + target.Name + ": " + ObserveWith(team, target));
+                    report.AddNews("spy", who + "이(가) " + target.Name + "을(를) 지켜봤습니다: " + ObserveWith(team, target));
                     break;
                 case MissionKind.Steal:
-                    report.AddNews("spy", who + " stole " + StealFromStores(target, team).ToString("F0")
-                        + " materials from " + target.Name + CopyNotes());
+                    report.AddNews("spy", who + "이(가) " + target.Name + "에서 자재 "
+                        + StealFromStores(target, team).ToString("F0") + "을(를) 훔쳤습니다" + CopyNotes());
                     break;
                 case MissionKind.Rob:
-                    report.AddNews("spy", who + " took " + RobMine(target, team).ToString("F0")
-                        + " materials from " + WithArticle(target.Name) + " mine");
+                    report.AddNews("spy", who + "이(가) " + WithArticle(target.Name) + " 광산에서 자재 "
+                        + RobMine(target, team).ToString("F0") + "을(를) 가져왔습니다");
                     break;
                 case MissionKind.Sabotage:
-                    report.AddNews("spy", who + " wrecked " + Wreck(target, building));
+                    report.AddNews("spy", who + "이(가) " + Wreck(target, building) + "을(를) 망가뜨렸습니다");
                     break;
                 case MissionKind.Accident:
                     KillCommander(target);
-                    report.AddNews("spy", "The " + target.Name + " commander is dead. It looks like an accident");
+                    report.AddNews("spy", target.Name + "의 지휘관이 죽었습니다. 사고처럼 보입니다");
                     break;
                 case MissionKind.Incite:
                     Stir(target, UnrestFrom(team.Max(c => c.LevelIn(Field.Spying))));
-                    report.AddNews("spy", who + " stirred up the people of " + target.Name
-                        + ". They are " + Tempers[TemperOf(target)]);
+                    report.AddNews("spy", who + "이(가) " + target.Name + "의 사람들을 선동했습니다"
+                        + ". 지금 그들의 기분은 " + Tempers[TemperOf(target)]);
                     break;
                 case MissionKind.Rescue:
                     CrewMember held = CaptiveOf(target);
                     if (held == null) break;
                     BringBack(held);
-                    report.AddNews("good", who + " brought " + held.Name + " home");
+                    report.AddNews("good", who + "이(가) " + held.Name + "을(를) 데리고 돌아왔습니다");
                     break;
             }
         }
@@ -331,14 +331,14 @@ namespace Shelter.Logic.Colony
         private string Observe(Rival target)
         {
             target.KnownUntilSol = Sol + 40;
-            if (target.Intel >= Rival.FullIntel) return target.Strength + " soldiers, " + Plans(target);
+            if (target.Intel >= Rival.FullIntel) return "병사 " + target.Strength + "명, " + Plans(target);
             target.Intel++;
             switch (target.Intel)
             {
-                case 1: return target.People + " people live there";
-                case 2: return target.Strength + " soldiers";
+                case 1: return "그곳에는 " + target.People + "명이 삽니다";
+                case 2: return "병사 " + target.Strength + "명";
                 case 3: return string.Join(", ", target.Buildings).ToLowerInvariant();
-                default: return "a weak spot, and " + Plans(target);
+                default: return "약점, 그리고 " + Plans(target);
             }
         }
 
@@ -386,13 +386,13 @@ namespace Shelter.Logic.Colony
             bool isCaught = _rng.NextDouble() * (1.0 - forecast.Odds) < forecast.Caught;
             if (!isCaught)
             {
-                report.AddNews("fail", NamesOf(team) + " got nowhere with " + target.Name);
+                report.AddNews("fail", NamesOf(team) + "은(는) " + target.Name + "에서 아무 성과도 내지 못했습니다");
                 return;
             }
             CrewMember caught = team[_rng.NextInt(0, team.Count)];
             Capture(caught, target);
             Embarrass(target, kind, report);
-            report.AddNews("fail", target.Name + " caught " + caught.Name);
+            report.AddNews("fail", target.Name + "이(가) " + caught.Name + "을(를) 붙잡았습니다");
         }
 
         /// <summary>
@@ -408,7 +408,7 @@ namespace Shelter.Logic.Colony
             if (relationBefore > WarAt) target.Relation = Math.Max(WarAt + 3.0, target.Relation);
             if (target.Treaty == Treaty.None || target.Relation >= 0.0) return;
             BreakOff(target);
-            report.AddNews("raid", target.Name + " has torn up your deal");
+            report.AddNews("raid", target.Name + "이(가) 합의를 깨버렸습니다");
         }
 
         private static double TrustLostWhenCaught(MissionKind kind)

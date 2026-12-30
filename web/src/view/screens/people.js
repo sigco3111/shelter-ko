@@ -4,8 +4,8 @@ import { infoCard } from './cards.js';
 import { candidatesView } from './shared.js';
 
 export const PEOPLE_TABS = [
-  ['', 'Crew'],
-  ['guard', 'Security'],
+  ['', '대원'],
+  ['guard', '보안'],
 ];
 
 function skillMeters(person, skills) {
@@ -24,12 +24,12 @@ function securitySkills(person) {
 const badge = (label) => `<em class="role">${label}</em>`;
 
 const badges = ({ humanoid }, inSecurity) =>
-  when(humanoid, badge('Robot')) + when(inSecurity, badge('Security'));
+  when(humanoid, badge('로봇')) + when(inSecurity, badge('보안'));
 
 /** A person in a list: the whole row opens everything about them. */
 const personRow = (person) =>
   `<button class="person${person.infirm ? ' hurt' : ''}" data-do="open|member|${person.id}">
-    <span class="who"><b>${esc(person.name)}${badges(person, person.inSecurity)}${when(person.isUnassigned, '<em class="role free">Unassigned</em>')}</b><small>${esc(person.isUnassigned ? 'Starts work next sol' : person.status)}</small></span>${icon('right')}
+    <span class="who"><b>${esc(person.name)}${badges(person, person.inSecurity)}${when(person.isUnassigned, '<em class="role free">미배치</em>')}</b><small>${esc(person.isUnassigned ? '다음 솔부터 일합니다' : person.status)}</small></span>${icon('right')}
     ${skillMeters(person, SKILLS)}</button>`;
 
 const approvalView = ({ word, mood, line, share }) =>
@@ -44,26 +44,26 @@ export function crewView({ summary, approval, humanoids, skills, people }) {
 }
 
 const securityRow = (person) =>
-  `<div class="person${person.infirm ? ' hurt' : ''}"><button class="who" data-do="open|member|${person.id}"><b>${esc(person.name)}</b>${when(person.humanoid, `<p>${badge('Robot')}</p>`)}<p>${esc(person.status)}</p></button>${standDownButton(person)}${securitySkills(person)}</div>`;
+  `<div class="person${person.infirm ? ' hurt' : ''}"><button class="who" data-do="open|member|${person.id}"><b>${esc(person.name)}</b>${when(person.humanoid, `<p>${badge('로봇')}</p>`)}<p>${esc(person.status)}</p></button>${standDownButton(person)}${securitySkills(person)}</div>`;
 
 const standDownButton = ({ id, doing }) =>
-  `<button class="off" data-do="standDown|${id}" ${doing === 'Captive' ? 'disabled' : ''}>Stand down</button>`;
+  `<button class="off" data-do="standDown|${id}" ${doing === 'Captive' ? 'disabled' : ''}>근무 해제</button>`;
 
 const prisonersView = ({ count, earns, what }) =>
-  `<div class="ship"><div><b>${count} prisoner${count > 1 ? 's' : ''}</b><p>+${earns} ${what} every sol</p></div></div>`;
+  `<div class="ship"><div><b>포로 ${count}명</b><p>매 솔 ${what} +${earns}</p></div></div>`;
 
 export function securityView(security) {
   const { safety, prisoners, mostGuards, guards, candidates, guns } = security;
   const guardList = each(guards, securityRow);
   return {
-    title: 'Crew',
+    title: '대원',
     body: `${tabBar('crewTab', PEOPLE_TABS, 'guard')}
       <div class="safe"><b>${safety.text}</b><i style="--f:${safety.share}"></i></div>
       ${when(safety.hint, `<p class="hint">${safety.hint}</p>`)}
       ${when(prisoners.count, prisonersView(prisoners))}
-      <h3>Security ${guards.length} of ${mostGuards}</h3>${guardList || '<p class="hint">Nobody yet.</p>'}
+      <h3>보안 ${guards.length}/${mostGuards}</h3>${guardList || '<p class="hint">아직 없습니다.</p>'}
       ${choices([guns])}
-      ${candidates ? candidatesView(candidates, 'Add someone') : ''}`,
+      ${candidates ? candidatesView(candidates, '사람 추가') : ''}`,
   };
 }
 
@@ -79,28 +79,28 @@ const offers = (heading, list, why = '') =>
 const talentView = ({ title, note }) => `<p class="line"><b>${title}</b> ${note}</p>`;
 
 const ACTIONS_BY_ROLE = {
-  captive: () => '<p>They are being held. Somebody in security could break them out.</p>',
+  captive: () => '<p>붙잡혀 있습니다. 보안팀이 구해낼 수 있습니다.</p>',
   security: ({ posts, training, talents, lessons, noLesson }) =>
     [
-      when(posts.length, `<h3>Send them</h3>${choices(posts)}`),
-      when(talents.length, `<h3>Skills</h3>${each(talents, talentView)}`),
-      offers('Gear', training),
-      when(lessons.length, offers(talents.length ? 'Teach them more' : 'Teach them', lessons, noLesson)),
+      when(posts.length, `<h3>보내기</h3>${choices(posts)}`),
+      when(talents.length, `<h3>기술</h3>${each(talents, talentView)}`),
+      offers('장비', training),
+      when(lessons.length, offers(talents.length ? '더 가르치기' : '가르치기', lessons, noLesson)),
     ].join(''),
   worker: ({ home, assignments, training }) =>
     (home ? choices([home]) : '') +
     (assignments
-      ? `<h3>Assigned to</h3>${choices(assignments)}${when(training.length, offers('Gear', training))}`
+      ? `<h3>배치</h3>${choices(assignments)}${when(training.length, offers('장비', training))}`
       : ''),
 };
 
 export function personView(screen) {
-  if (!screen) return { title: 'Gone', body: '' };
+  if (!screen) return { title: '없어짐', body: '' };
   const { person, status, skills, role, inSecurity } = screen;
-  const leaveSecurity = secondary('Stand down', `standDown|${person.id}`);
+  const leaveSecurity = secondary('근무 해제', `standDown|${person.id}`);
   return {
     title: `${esc(person.name)}${badges(person, inSecurity)}<small>${esc(status)}</small>`,
     body: `${skillMeters(person, skills)}${ACTIONS_BY_ROLE[role](screen)}`,
-    foot: `<div class="pair">${primary('Find them', `find|${person.id}`)}${when(role === 'security', leaveSecurity)}</div>`,
+    foot: `<div class="pair">${primary('찾기', `find|${person.id}`)}${when(role === 'security', leaveSecurity)}</div>`,
   };
 }

@@ -15,7 +15,7 @@ namespace Shelter.Logic.Colony
         public const double ReadyToRevolt = 60.0, UnrestFades = 0.4;
         public const int RevoltSols = 5;
 
-        private static readonly string[] Tempers = { "content", "grumbling", "angry", "ready to rise up" };
+        private static readonly string[] Tempers = { "만족", "불만", "분노", "곧 봉기" };
 
         /// <summary>In words: 0 content, 1 grumbling, 2 angry, 3 ready to rise up.</summary>
         public static int TemperOf(Rival rival)
@@ -66,7 +66,7 @@ namespace Shelter.Logic.Colony
             rival.NextRaidSol = Math.Max(rival.NextRaidSol, Sol) + 25;
             Welcome(2, rival.Name);
             report.AddNews("revolt",
-                "The revolt at " + rival.Name + " failed. They lost two soldiers, and two people fled to you");
+                rival.Name + "에서의 반란은 실패했습니다. 병사 둘을 잃고 두 사람이 당신에게 넘어왔습니다");
         }
 
         private void ReplaceLeaders(Rival rival, TickReport report)
@@ -83,7 +83,7 @@ namespace Shelter.Logic.Colony
             if (rival.Treaty == Treaty.None) MakePeace(rival);
 
             foreach (CrewMember captive in LivingCrew.Where(c => HeldBy(c.Id) == rival.Id).ToList()) BringBack(captive);
-            report.AddNews("revolt", "The people of " + rival.Name + " threw out their leaders. The new ones want peace");
+            report.AddNews("revolt", rival.Name + "의 사람들이 지도자들을 쫓아냈습니다. 새 지도자들은 평화를 원합니다");
         }
     }
 }

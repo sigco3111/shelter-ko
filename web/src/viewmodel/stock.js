@@ -3,20 +3,21 @@ import { blueprintKey } from './buildings.js';
 import { perSol, resource } from './colony.js';
 import { luxuriesLink } from './luxuries.js';
 import { shownAmount, sols } from './format.js';
+import { res, season } from '../ko.js';
 
 const ABOUT = {
-  Water: 'A little leaks away every sol.',
-  Food: 'Greenhouses grow it while people work inside.',
-  Power: 'From sunlight. Dust and storms cut it.',
-  Materials: 'Pays for everything you build.',
-  Stone: 'Walls, turrets, towers, shelters and bigger domes need it.',
-  Fuel: 'Trips burn it.',
+  Water: '매 솔 조금씩 새어 나갑니다.',
+  Food: '사람이 안에서 일하는 동안 온실이 길러 냅니다.',
+  Power: '햇빛에서 나옵니다. 먼지와 폭풍이 줄입니다.',
+  Materials: '무엇을 지을 때나 값을 치릅니다.',
+  Stone: '성벽과 포탑, 탑, 대피소, 큰 돔에 듭니다.',
+  Fuel: '이동할 때 연소됩니다.',
 };
 const RUNNING_OUT_SOLS = 12;
 const FULL_SHARE = 0.98;
 const PLACES = 'open|map||places';
 
-const gain = (kind, amount) => `+${amount} ${kind.toLowerCase()} a sol`;
+const gain = (kind, amount) => `+매 솔 ${res(kind)} ${amount}`;
 
 /** A new building of this kind, if there is one that makes the store. */
 function build(state, kind, store, title) {
@@ -36,7 +37,7 @@ function upgrade(state, kind, store, title, note) {
   return {
     go: `open|build|up:${kind}`,
     title,
-    note: note || `${building.makes[store] || 0} → ${more} each`,
+    note: note || `${building.makes[store] || 0} → ${more}`,
   };
 }
 
@@ -47,36 +48,36 @@ function findIce(state) {
     (site) => site.kind === 'Ice' && (site.deposit || (site.reachable && site.state === 'Detected')),
   );
   return ice
-    ? onTheMap('Go to the ice', 'Build an ice mine', `open|map|${ice.id}`)
-    : onTheMap('Look for ice', 'For an ice mine');
+    ? onTheMap('얼음 지대로 가기', '얼음 광산 짓기', `open|map|${ice.id}`)
+    : onTheMap('얼음 찾기', '얼음 광산을 위해');
 }
 
 const WAYS = {
   Power: (state) => [
-    build(state, 'Generator', 'Power', 'Build solar panels'),
-    upgrade(state, 'Generator', 'Power', 'Better solar panels'),
+    build(state, 'Generator', 'Power', '태양광 패널 짓기'),
+    upgrade(state, 'Generator', 'Power', '개량 태양광 패널'),
   ],
   Food: (state) => [
-    build(state, 'Greenhouse', 'Food', 'Build a greenhouse'),
-    upgrade(state, 'Greenhouse', 'Food', 'Better greenhouse'),
+    build(state, 'Greenhouse', 'Food', '온실 짓기'),
+    upgrade(state, 'Greenhouse', 'Food', '개량 온실'),
   ],
   Fuel: (state) => [
-    build(state, 'FuelPlant', 'Fuel', 'Build a fuel plant'),
-    upgrade(state, 'FuelPlant', 'Fuel', 'Better fuel plant'),
+    build(state, 'FuelPlant', 'Fuel', '연료 공장 짓기'),
+    upgrade(state, 'FuelPlant', 'Fuel', '개량 연료 공장'),
   ],
   Materials: (state) => [
-    build(state, 'Quarry', 'Materials', 'Build a quarry'),
-    upgrade(state, 'Quarry', 'Materials', 'Better quarry'),
-    onTheMap('Send a trip', 'Bring some home'),
+    build(state, 'Quarry', 'Materials', '채석장 짓기'),
+    upgrade(state, 'Quarry', 'Materials', '개량 채석장'),
+    onTheMap('탐사대 보내기', '조금 가져오기'),
   ],
   Stone: (state) => [
-    build(state, 'Quarry', 'Stone', 'Build a quarry'),
-    upgrade(state, 'Quarry', 'Stone', 'Better quarry'),
+    build(state, 'Quarry', 'Stone', '채석장 짓기'),
+    upgrade(state, 'Quarry', 'Stone', '개량 채석장'),
   ],
   Water: (state) => [
     findIce(state),
-    build(state, 'Greenhouse', 'Water', 'Build a greenhouse'),
-    upgrade(state, 'LifeSupport', 'Water', 'Better recycler', 'Leaks less'),
+    build(state, 'Greenhouse', 'Water', '온실 짓기'),
+    upgrade(state, 'LifeSupport', 'Water', '개량 재순환기', '새는 양이 적습니다'),
   ],
 };
 
@@ -87,13 +88,13 @@ function moreRoom(state, store) {
   return [
     small && {
       go: `open|module|${small.id}`,
-      title: 'Bigger storage',
-      note: `Your ${small.name.toLowerCase()} becomes a ${small.next.toLowerCase()}`,
+      title: '더 큰 저장고',
+      note: `${small.name}이(가) ${small.next}(으)로 업그레이드됩니다`,
     },
     {
       go: `open|build|${blueprintKey(next)}`,
-      title: 'Build storage',
-      note: `Holds more ${store.toLowerCase()}`,
+      title: '저장고 짓기',
+      note: `${res(store)}을(를) 더 많이 보관합니다`,
     },
   ];
 }
@@ -104,22 +105,22 @@ function stoneLine(state) {
   return stone
     ? {
         go: 'open|stock|Stone',
-        title: `Stone: ${shownAmount(stone.amount)}`,
+        title: `석재: ${shownAmount(stone.amount)}`,
         note: ABOUT.Stone,
       }
-    : { go: 'open|build|Quarry1', title: 'Stone: none', note: 'It comes from a quarry' };
+    : { go: 'open|build|Quarry1', title: '석재: 없음', note: '채석장에서 나옵니다' };
 }
 
 const NEXT_SEASON = { Spring: 'Summer', Summer: 'Autumn', Autumn: 'Winter', Winter: 'Spring' };
 const WHAT_IT_DOES = {
   Spring: '',
-  Summer: ' The sun is strong, but dust storms are likely.',
+  Summer: ' 태양이 강하지만 모래 폭풍이 잦습니다.',
   Autumn: '',
-  Winter: ' The sun is weak, and heating takes more power.',
+  Winter: ' 태양이 약해 난방에 전력이 더 듭니다.',
 };
 
 function seasonLine({ weather: { season, seasonLeft, temp } }) {
-  return `${season}, ${temp}°C outside.${WHAT_IT_DOES[season]} ${NEXT_SEASON[season]} in ${sols(seasonLeft)}.`;
+  return `${season(season)}, 바깥 ${temp}°C.${WHAT_IT_DOES[season]} ${sols(seasonLeft)} 뒤 ${season(NEXT_SEASON[season])}.`;
 }
 
 export function stockScreen(state, name) {

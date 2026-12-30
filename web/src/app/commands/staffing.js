@@ -8,7 +8,7 @@ import { bestPeopleFor, overstaffed } from '../../viewmodel/staffing.js';
 
 const MOST_NEW_FARMERS = 2;
 
-const areOnIt = (names) => `${names.join(' and ')} ${names.length > 1 ? 'are' : 'is'} on it`;
+const areOnIt = (names) => `${names.join(' 그리고 ')}이(가) 맡았습니다`;
 
 /** Fills the empty places in the greenhouses. Answers who went. */
 function staffGreenhouses({ state, world }) {
@@ -50,7 +50,7 @@ export const staffingCommands = (game) => ({
       game.refresh();
       return;
     }
-    if (names.length) game.ui.say('good', names.length > 3 ? 'Everyone is on it' : areOnIt(names));
+    if (names.length) game.ui.say('good', names.length > 3 ? '모두 달려들었습니다' : areOnIt(names));
     game.setSpeed(1);
     game.update();
   },
@@ -61,18 +61,18 @@ export const staffingCommands = (game) => ({
     if (choreFor(game.state) === ORDER.outpost) giveOrder(game, ORDER.outpost, true);
     game.update({ isScreenFresh: true });
     const left = emptyPlaces(game.state);
-    if (left) game.ui.say('note', `${left} still empty. ${whyEmpty(game.state)}`);
-    else game.ui.say('good', 'No place is short of people now');
+    if (left) game.ui.say('note', `${left} 자리가 아직 비었습니다. ${whyEmpty(game.state)}`);
+    else game.ui.say('good', '이제 사람이 모자란 곳이 없습니다');
   },
   /** One more person at one of the mines. */
   workAt(outpostId) {
     const [person] = bestPeopleFor(game.state, ORDER.outpost);
-    const refusal = person ? sim.workAt(person.id, outpostId) : 'Nobody is free right now.';
-    game.attempt(refusal, person && `${person.name} is on the way`);
+    const refusal = person ? sim.workAt(person.id, outpostId) : '지금은 아무도 시간이 없습니다.';
+    game.attempt(refusal, person && `${person.name}이(가) 가는 중입니다`);
   },
   /** Something new at a colony that is ours now. */
   buildAt(outpostId, name) {
-    game.attempt(sim.buildAt(outpostId, name), `${name}: they are building it`);
+    game.attempt(sim.buildAt(outpostId, name), `${name}: 짓고 있습니다`);
   },
   /** Everybody indoors before a flare. Rock keeps radiation out, so a cave is as good as home. */
   comeIn() {
@@ -87,7 +87,7 @@ export const staffingCommands = (game) => ({
     }
     for (const trip of state.trips) if (trip.phase === 'Outbound') sim.recallTrip(trip.site);
     game.carryOn();
-    game.ui.say('good', 'Everyone is coming in');
+    game.ui.say('good', '모두 들어오는 중입니다');
     game.update();
   },
 });

@@ -80,7 +80,7 @@ function mapScreen(state, context) {
     return gangView(gangScreen(state, gang, choice, queries.huntOdds), queries.pictureOf);
   }
   const place = placeById(state, arg);
-  if (!place) return { title: 'Map', body: '<p>Nothing in reach yet.</p>' };
+  if (!place) return { title: '지도', body: '<p>아직 닿는 곳이 없습니다.</p>' };
   if (/Team|Raiders/.test(place.kind)) return travellerView(travellerScreen(place), queries.pictureOf);
   if (place.kind === 'Rival' && !place.won)
     return neighbourScreen(state, rivalById(state, place.id), context);
@@ -92,7 +92,7 @@ function cityPage(state, { part, choice, queries }) {
   const screen = cityScreen(state, part, choice);
   if (screen.kind !== 'wanted') return cityView(screen, queries.clunkerPicture);
   const board = wantedView(wantedList(state));
-  return { ...board, title: 'Wanted', foot: secondary('Back', 'showPart|') };
+  return { ...board, title: '수배자', foot: secondary('뒤로', 'showPart|') };
 }
 
 const CREW_TABS = {

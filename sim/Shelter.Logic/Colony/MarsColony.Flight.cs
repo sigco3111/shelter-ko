@@ -35,7 +35,7 @@ namespace Shelter.Logic.Colony
         /// <summary>Null, or why it stays on the ground.</summary>
         public string TakeOff()
         {
-            if (Flying != null) return "it is already flying";
+            if (Flying != null) return "이미 비행 중입니다";
             string refusal = WhyDronesAreGrounded();
             if (refusal != null) return refusal;
             Resources.Consume(ResourceKind.Power, DronePower);
@@ -74,7 +74,7 @@ namespace Shelter.Logic.Colony
                 if (site.State == MapSiteState.Hidden || isMystery)
                 {
                     Chart(site);
-                    seen.Add(new News(site.Id, "You found " + Plainly(site.Kind)));
+                    seen.Add(new News(site.Id, "발견: " + Plainly(site.Kind)));
                 }
                 LookAtQuietOutpost(site.Id, seen);
             }
@@ -95,7 +95,7 @@ namespace Shelter.Logic.Colony
             if (Sol + 20 > rival.KnownUntilSol)
             {
                 rival.KnownUntilSol = Sol + 30;
-                seen.Add(new News(rival.Id, rival.Name + " has " + rival.Strength + " soldiers, " + Plans(rival)));
+                seen.Add(new News(rival.Id, rival.Name + " 병력 " + rival.Strength + ", " + Plans(rival)));
             }
             bool theyShootBack = !rival.HasAgreement && distance < SightRadius * .75;
             if (theyShootBack) flight.Hull -= dt * .09;
@@ -107,7 +107,7 @@ namespace Shelter.Logic.Colony
             {
                 flight.Hull = 0.0;
                 flight.Down = true;
-                flight.Why = "Shot down";
+                flight.Why = "격추됨";
                 return;
             }
             if (flight.Battery > 0.0) return;
@@ -115,7 +115,7 @@ namespace Shelter.Logic.Colony
             // Over the pad there is always enough left to put it down.
             flight.Down = DistanceFromHome(flight.X, flight.Y) > HomeRadius;
             flight.Battery = flight.Down ? 0.0 : 0.01;
-            flight.Why = flight.Down ? "The battery died" : null;
+            flight.Why = flight.Down ? "배터리가 방전되었습니다" : null;
         }
 
         /// <summary>
@@ -133,7 +133,7 @@ namespace Shelter.Logic.Colony
             int number = 1;
             while (Map.ById("tag" + number) != null) number++;
             int ring = Math.Max(1, Math.Min(6, 1 + (int)Math.Round((distance - .25) / .15)));
-            MapSite spot = new MapSite("tag" + number, "Marked Spot " + number, ring, MapSiteKind.BaseSpot, 1.0,
+            MapSite spot = new MapSite("tag" + number, "표시 지점 " + number, ring, MapSiteKind.BaseSpot, 1.0,
                 Math.Round(x * 100, 1), Math.Round(y * 100, 1), null,
                 rough > .5 ? TerrainKind.Highland : TerrainKind.Plain);
             Map.Add(spot);

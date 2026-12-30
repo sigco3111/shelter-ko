@@ -4,10 +4,10 @@ import { DEFENCES } from '../content/buildings.js';
 import { drawPlacing } from '../view/hud.js';
 
 const INSTRUCTIONS = {
-  Turret: 'Drag it. Green is what it can hit',
-  Watchtower: 'Drag it. Guns inside the circle shoot further',
+  Turret: '끌어다 놓으세요. 초록색이 사거리입니다',
+  Watchtower: '끌어다 놓으세요. 원 안의 포는 더 멀리 쏩니다',
 };
-const DRAG_IT = 'Drag it where you want it';
+const DRAG_IT = '원하는 곳에 끌어다 놓으세요';
 const FIRST_RADIUS = 21;
 const SEARCH_STEPS = 40;
 const SEARCH_ANGLE = 0.08;
@@ -84,7 +84,7 @@ export class Placement {
     const id = idsIn(sim.state()).find((other) => !known.has(other));
     if (id) world.slots[id] = slot;
     this.cancel();
-    ui.say('note', 'Construction started');
+    ui.say('note', '건설을 시작했습니다');
     this.#game.update();
     if (this.#cameFromMenu) ui.showBuildMenu('new');
   }
@@ -96,7 +96,7 @@ export class Placement {
     world.buildings.takeDown(id); // the next look at the state puts it up again where it belongs now
     this.cancel();
     this.#game.update();
-    ui.say('note', 'Moved');
+    ui.say('note', '옮겼습니다');
   }
 
   cancel() {
@@ -112,7 +112,7 @@ export class Placement {
     drawPlacing(
       INSTRUCTIONS[this.kind] || DRAG_IT,
       this.#game.world.ghost?.ok,
-      this.#plan.id ? 'Move here' : 'Build here',
+      this.#plan.id ? '여기로 이동' : '여기 건설',
     );
   }
 

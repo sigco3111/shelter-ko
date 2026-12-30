@@ -9,7 +9,7 @@ export function rivalTabsView(tabs, action) {
   return `<div class="tabs cols">${each(tabs, tab)}</div>`;
 }
 
-const robotMark = ({ humanoid }) => when(humanoid, ` Robot`);
+const robotMark = ({ humanoid }) => when(humanoid, ` 로봇`);
 
 /** People to pick from for a role, one tap each. */
 export function candidatesView({ order, skill, people }, heading = '') {
@@ -29,8 +29,8 @@ export function teamView(candidates, action, most) {
 export function guardPostView(post) {
   if (!post) return '';
   const { outpostId, isGuarded, title, note, hasGuards, someoneIsFree } = post;
-  const send = `<button data-do="ward|${outpostId}|1" ${someoneIsFree ? '' : 'disabled'}>${someoneIsFree ? 'Send someone' : 'Nobody free'}</button>`;
-  let button = hasGuards ? send : '<button data-do="open|crew|guard">Pick someone</button>';
-  if (isGuarded) button = `<button data-do="ward|${outpostId}|0">Bring home</button>`;
+  const send = `<button data-do="ward|${outpostId}|1" ${someoneIsFree ? '' : 'disabled'}>${someoneIsFree ? '누군가 보내기' : '여유 인원 없음'}</button>`;
+  let button = hasGuards ? send : '<button data-do="open|crew|guard">누군가 고르기</button>';
+  if (isGuarded) button = `<button data-do="ward|${outpostId}|0">귀환</button>`;
   return `<div class="ward ${isGuarded ? 'on' : ''}"><span><b>${esc(title)}</b><small>${note}</small></span>${button}</div>`;
 }

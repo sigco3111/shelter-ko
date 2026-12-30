@@ -8,7 +8,7 @@ const REPAIR_COST = 8;
 
 function decidePrisoner({ state }) {
   if (!state.prisoner) return null;
-  return { text: 'You have a prisoner', sub: 'Decide what to do', do: 'open|prisoner' };
+  return { text: '포로가 있습니다', sub: '어떻게 할지 정하세요', do: 'open|prisoner' };
 }
 
 const helpIsOnTheWay = (state, siteId) => state.missions.some((m) => m.rival === siteId);
@@ -18,8 +18,8 @@ function retakeBase({ state, isMuted }) {
   const lost = state.outposts.find(isLost);
   if (!lost || state.crew.filter(canLeave).length < 2) return null;
   return {
-    text: `Take back the ${lost.name.toLowerCase()}`,
-    sub: `${lost.heldBy} holds it`,
+    text: `${lost.name} 되찾기`,
+    sub: `${lost.heldBy}이(가) 점령 중`,
     opt: `lost:${lost.site}`,
     do: `open|map|${lost.site}`,
     bad: true,
@@ -33,8 +33,8 @@ function lookAtQuietBase({ state, power, isCalm }) {
   const quiet = outposts.find(isUnseen);
   if (!quiet || !drones.ready || power < drones.power || !isCalm) return null;
   return {
-    text: 'A base has gone quiet',
-    sub: 'Send the drone to look',
+    text: '기지 하나가 조용해졌습니다',
+    sub: '드론을 보내 살펴보기',
     do: `open|map|${quiet.site}`,
     bad: true,
   };
@@ -48,8 +48,8 @@ function helpNeighbour({ state, fuel }) {
     state.crew.some((c) => c.order === ORDER.guard && canLeave(c) && !c.infirm);
   if (!state.drones.ready && !guardCanGo) return null;
   return {
-    text: `${caller.name} needs help`,
-    sub: `${rivalById(state, caller.attacker)?.name || 'Somebody'} attacks. ${sols(caller.distress)} left`,
+    text: `${caller.name}이(가) 도움을 청합니다`,
+    sub: `${rivalById(state, caller.attacker)?.name || '누군가'}이(가) 공격합니다. ${sols(caller.distress)} 남음`,
     do: `open|map|${caller.id}`,
     bad: true,
   };
@@ -62,8 +62,8 @@ function freeCaptive({ state, materials, agent }) {
   const canPay = materials >= state.ransom;
   if (!canPay && !agent) return null;
   return {
-    text: `Get ${captive.name} back`,
-    sub: canPay ? `They want ${state.ransom} materials` : `Send ${agent.name}`,
+    text: `${captive.name} 구출`,
+    sub: canPay ? `자재 ${state.ransom}을(를) 요구합니다` : `${agent.name} 보내기`,
     do: `open|map|${captor.id}|attack`,
     bad: true,
   };
@@ -76,8 +76,8 @@ function findMaterials({ state, materials, brokenCount, basic }) {
   const place = nearestMaterials(state);
   if (!place || !canSetOut(state, place)) return null;
   return {
-    text: brokenCount ? 'Find materials for repairs' : 'Find more materials',
-    sub: brokenCount ? `${brokenCount} broken` : '',
+    text: brokenCount ? '수리할 자재 찾기' : '자재 더 찾기',
+    sub: brokenCount ? `${brokenCount}개 고장` : '',
     do: `open|map|${place.id}`,
     bad: brokenCount > 2,
   };
@@ -90,10 +90,10 @@ function repairVitals({ state, materials }) {
   const isUnderWay = state.crew.some(
     (c) => (c.doing === 'Maintenance' || c.order === ORDER.repairs) && !c.infirm,
   );
-  if (!isUnderWay) return { text: `Repair: ${broken.name}`, do: 'staff|2', bad: true };
+  if (!isUnderWay) return { text: `수리: ${broken.name}`, do: 'staff|2', bad: true };
   return {
-    text: `Repairing: ${broken.name}`,
-    sub: 'Tap to speed up time',
+    text: `수리 중: ${broken.name}`,
+    sub: '탭해서 시간을 앞당기세요',
     do: 'speed|4',
     wait: true,
   };

@@ -60,8 +60,8 @@ namespace Shelter.Logic.Colony
                 movedIn.Add(Newcomer(NextOrigin()));
             }
             if (movedIn.Count == 0) return;
-            string from = movedIn.Count == 1 && movedIn[0].From != "" ? " from " + movedIn[0].From : "";
-            report.AddNews("join", (movedIn.Count > 2 ? movedIn.Count + " people" : NamesOf(movedIn)) + " moved in" + from);
+            string from = movedIn.Count == 1 && movedIn[0].From != "" ? " (" + movedIn[0].From + " 출신)" : "";
+            report.AddNews("join", (movedIn.Count > 2 ? movedIn.Count + "명" : NamesOf(movedIn)) + "이(가) 들어왔습니다" + from);
         }
 
         private string NextOrigin()

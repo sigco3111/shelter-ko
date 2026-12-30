@@ -32,7 +32,7 @@ namespace Shelter.Logic.Colony
 
         private static readonly string[] CityNames =
         {
-            "Port Lowell", "Redwater", "New Tharsis", "Lantern", "Far Harbour", "Bradbury", "Rust Haven", "Longshadow",
+            "포트 로웰", "레드워터", "뉴 타르시스", "랜턴", "파 하버", "브래드버리", "러스트 헤이븐", "롱섀도",
         };
 
         /// <summary>The city you founded, or null. It is on the map from the first sol of building.</summary>
@@ -56,11 +56,11 @@ namespace Shelter.Logic.Colony
         /// <summary>Null, or why no city can be founded yet.</summary>
         public string WhyNoCity()
         {
-            if (City != null) return "there is one already";
+            if (City != null) return "이미 하나 있습니다";
             int friends = CityFriends.Count();
             if (friends < PartnersNeeded)
-                return friends == 0 ? "needs two colonies you trade with" : "needs one more colony you trade with";
-            return Sol < FirstCitySol && !Testing ? "nobody has the time for it before sol " + FirstCitySol : null;
+                return friends == 0 ? "교역하는 콜로니 두 곳이 필요합니다" : "교역하는 콜로니가 한 곳 더 필요합니다";
+            return Sol < FirstCitySol && !Testing ? "솔 " + FirstCitySol + " 전에는 아무도 시간이 없습니다" : null;
         }
 
         /// <summary>Where it could stand: next door, or halfway to the others. Clear of everything else on the map.</summary>
@@ -113,10 +113,10 @@ namespace Shelter.Logic.Colony
         {
             string refusal = WhyNoCity();
             if (refusal != null) return refusal;
-            if (!CityShares.Contains(share)) return "a quarter, half or three quarters";
+            if (!CityShares.Contains(share)) return "4분의 1, 절반, 4분의 3 중에서 고르세요";
             double materials = CityMaterials * share, stone = CityStone * share;
-            if (!Affords(materials)) return "needs " + materials.ToString("F0") + " materials";
-            if (!HasStone(stone)) return "needs " + stone.ToString("F0") + " stone, which a quarry gives you";
+            if (!Affords(materials)) return "자재가 " + materials.ToString("F0") + " 필요합니다";
+            if (!HasStone(stone)) return "석재가 " + stone.ToString("F0") + " 필요합니다. 채석장에서 얻습니다";
 
             Resources.Consume(ResourceKind.Materials, materials);
             Resources.Consume(ResourceKind.Stone, stone);
@@ -156,16 +156,16 @@ namespace Shelter.Logic.Colony
 
         public string WhyNotBuildInCity(CityPlace place)
         {
-            if (!IsCityOpen) return "the first dome is not ready";
-            if (City.Work != null) return "they are still building something";
+            if (!IsCityOpen) return "첫 돔이 아직 준비되지 않았습니다";
+            if (City.Work != null) return "아직 짓고 있는 것이 있습니다";
             double cost = YourCityCost(place);
-            return Affords(cost) ? null : "needs " + cost.ToString("F0") + " materials";
+            return Affords(cost) ? null : "자재가 " + cost.ToString("F0") + " 필요합니다";
         }
 
         public string BuildInCity(string name)
         {
             CityPlace place = CityOffers.FirstOrDefault(p => p.Name == name);
-            if (place == null) return "it stands there already";
+            if (place == null) return "이미 그곳에 서 있습니다";
             string refusal = WhyNotBuildInCity(place);
             if (refusal != null) return refusal;
             Resources.Consume(ResourceKind.Materials, YourCityCost(place));
@@ -197,7 +197,7 @@ namespace Shelter.Logic.Colony
         private void OpenCity(TickReport report)
         {
             Credits += FirstCredits;
-            report.AddNews("city", City.Name + " is open, and the first people have moved in");
+            report.AddNews("city", City.Name + "이(가) 문을 열었고 첫 사람들이 들어왔습니다");
         }
 
         /// <summary>A colony that is gone leaves its part to whoever took it over, or to the others.</summary>
@@ -216,7 +216,7 @@ namespace Shelter.Logic.Colony
         {
             if (City.Work == null || Sol < City.WorkDueSol) return;
             City.Places.Add(City.Work);
-            string what = City.Work == CityPlace.Rail ? "The train to " + City.Name + " is running" : "The " + City.Work.ToLowerInvariant() + " in " + City.Name + " is open";
+            string what = City.Work == CityPlace.Rail ? City.Name + "행 기차가 다닙니다" : City.Name + "의 " + City.Work + "이(가) 문을 열었습니다";
             report.AddNews("city", what);
             City.Work = null;
         }
@@ -232,7 +232,7 @@ namespace Shelter.Logic.Colony
             }
             City.Shape = Math.Max(.1, Math.Min(1.0, City.Shape + (isPaid ? RepairPerSol : -NeglectPerSol * (.5 + City.Share))));
             if (City.Shape < ShabbyBelow && !City.IsRunDown)
-                report.AddNews("city", "The lights are going out in " + City.Name + ". It is short of materials and power");
+                report.AddNews("city", City.Name + "의 불이 꺼져 갑니다. 자재와 전력이 모자랍니다");
             City.IsRunDown = City.Shape < ShabbyBelow;
         }
 
@@ -285,7 +285,7 @@ namespace Shelter.Logic.Colony
             AdvanceMarket();
             AdvanceYard();
             FindRecruit();
-            return City.Name + " is open, and you have credits";
+            return City.Name + "이(가) 문을 열었고, 크레딧도 있습니다";
         }
     }
 }

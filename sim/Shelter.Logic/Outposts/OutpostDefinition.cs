@@ -126,14 +126,14 @@ namespace Shelter.Logic.Outposts
     {
         /// <summary>Iron oxide is abundant — it is why the planet is red — and smeltable.</summary>
         public static readonly OutpostDefinition OreMine = new OutpostDefinition(
-            "Ore Mine",
+            "광석 광산",
             new Dictionary<ResourceKind, double> { { ResourceKind.Materials, 12 } },
             crewSlots: 2, range: 2, buildCostMaterials: 70,
             capacityAdded: new Dictionary<ResourceKind, double> { { ResourceKind.Materials, 80 } });
 
         /// <summary>Subsurface ice: confirmed by MARSIS/SHARAD radar and Phoenix.</summary>
         public static readonly OutpostDefinition IceMine = new OutpostDefinition(
-            "Ice Mine",
+            "얼음 광산",
             new Dictionary<ResourceKind, double> { { ResourceKind.LifeSupport, 12 } },
             crewSlots: 2, range: 2, buildCostMaterials: 60,
             capacityAdded: new Dictionary<ResourceKind, double> { { ResourceKind.LifeSupport, 120 } });
@@ -144,7 +144,7 @@ namespace Shelter.Logic.Outposts
         /// a property of the network rather than of the vehicle.
         /// </summary>
         public static readonly OutpostDefinition FuelDepot = new OutpostDefinition(
-            "Fuel Depot",
+            "연료 보급소",
             new Dictionary<ResourceKind, double>(),
             crewSlots: 1, range: 3, buildCostMaterials: 75,
             capacityAdded: new Dictionary<ResourceKind, double> { { ResourceKind.Fuel, 120 } },
@@ -152,7 +152,7 @@ namespace Shelter.Logic.Outposts
 
         /// <summary>A mast on high ground. Extends how far a sweep can see.</summary>
         public static readonly OutpostDefinition RelayStation = new OutpostDefinition(
-            "Relay Station",
+            "중계 기지",
             new Dictionary<ResourceKind, double>(),
             crewSlots: 0, range: 3, buildCostMaterials: 45,
             capacityAdded: new Dictionary<ResourceKind, double>(),
@@ -164,7 +164,7 @@ namespace Shelter.Logic.Outposts
         /// Self-contained: it does not need supplying to be worth something.
         /// </summary>
         public static readonly OutpostDefinition Waystation = new OutpostDefinition(
-            "Waystation",
+            "휴게소",
             new Dictionary<ResourceKind, double>(),
             crewSlots: 0, range: 4, buildCostMaterials: 50,
             capacityAdded: new Dictionary<ResourceKind, double> { { ResourceKind.LifeSupport, 40 } },
@@ -176,14 +176,14 @@ namespace Shelter.Logic.Outposts
         /// is basalt, and basalt melts into fibre for suits and slabs for walls.
         /// </summary>
         public static readonly OutpostDefinition CaveColony = new OutpostDefinition(
-            "Cave Colony", new Dictionary<ResourceKind, double> { { ResourceKind.Materials, 3.0 } },
+            "동굴 콜로니", new Dictionary<ResourceKind, double> { { ResourceKind.Materials, 3.0 } },
             crewSlots: 1, range: 2, buildCostMaterials: 85,
             capacityAdded: new Dictionary<ResourceKind, double> { { ResourceKind.Materials, 100 }, { ResourceKind.Food, 60 } },
             bunks: 6);
 
         /// <summary>A second home on ground the player picked out from the air.</summary>
         public static readonly OutpostDefinition SecondColony = new OutpostDefinition(
-            "Second Colony",
+            "제2 콜로니",
             new Dictionary<ResourceKind, double> { { ResourceKind.Food, 4.0 }, { ResourceKind.LifeSupport, 3.0 } },
             crewSlots: 1, range: 2, buildCostMaterials: 95,
             capacityAdded: new Dictionary<ResourceKind, double> { { ResourceKind.Food, 100 }, { ResourceKind.LifeSupport, 100 } },
@@ -194,7 +194,7 @@ namespace Shelter.Logic.Outposts
         /// buildings, one worker in each. See RivalBase.Works.
         /// </summary>
         public static readonly OutpostDefinition CapturedBase = new OutpostDefinition(
-            "Captured Base", new Dictionary<ResourceKind, double> { { ResourceKind.Food, 6.0 }, { ResourceKind.Fuel, 4.0 }, { ResourceKind.Materials, 6.0 } },
+            "점령한 기지", new Dictionary<ResourceKind, double> { { ResourceKind.Food, 6.0 }, { ResourceKind.Fuel, 4.0 }, { ResourceKind.Materials, 6.0 } },
             crewSlots: 4, range: 4, buildCostMaterials: 1,
             capacityAdded: new Dictionary<ResourceKind, double> { { ResourceKind.Materials, 100 }, { ResourceKind.Fuel, 60 } },
             bunks: 6);

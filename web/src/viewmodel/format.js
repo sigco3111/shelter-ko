@@ -1,6 +1,6 @@
 // Numbers and lists, the way the screens say them.
 
-export const sols = (count) => `${count} sol${count === 1 ? '' : 's'}`;
+export const sols = (count) => `${count}솔`;
 
 export const capitalize = (text) => text[0].toUpperCase() + text.slice(1);
 
@@ -14,7 +14,7 @@ export const shortNumber = (value) =>
 export const percent = (share) => `${Math.round(share * 100)}%`;
 
 /** ['a', 'b', 'c'] becomes "a, b and c". */
-export const listOf = (names) => names.join(' and ').replace(/ and (?=.* and )/g, ', ');
+export const listOf = (names) => names.join(' 그리고 ').replace(/ 그리고 (?=.* 그리고 )/g, ', ');
 
 /** A change per sol: "+2.4", "−12" or "0". */
 export function signed(value) {
@@ -26,7 +26,7 @@ export function signed(value) {
 /** A reason from the rules, as a label: no full stop at the end. */
 export const asLabel = (sentence) => (sentence || '').replace(/\.$/, '');
 
-/** "Utopia Planitia — the northern plains" becomes "Utopia Planitia". */
+/** "유토피아 평원 — 북쪽 평원" becomes "Utopia Planitia". */
 export const siteName = (fullName) => fullName.split(' — ')[0];
 
 /** In test mode stores never run out. */

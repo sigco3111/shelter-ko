@@ -3,23 +3,24 @@ import { LUXURIES } from '../content/luxuries.js';
 import { BIDDING_TEXT, LADDER, TRADE_HINTS } from '../content/rivals.js';
 import { amountOf } from './colony.js';
 import { asLabel, sols } from './format.js';
+import { res } from '../ko.js';
 
 /** Below this they do not like you. */
 export const DISLIKE = -8;
 
-const amountText = (amount, what) => `${amount} ${what.toLowerCase()}`;
+const amountText = (amount, what) => `${res(what)} ${amount}`;
 
 /** What they want, as the thing you would do about it. */
 export function termsText({ give, giveAmount, get, getAmount }) {
-  if (!getAmount) return `Pay ${amountText(giveAmount, give)}`;
-  if (!giveAmount) return `Take ${amountText(getAmount, get)}`;
-  return `Give ${amountText(giveAmount, give)}, get ${amountText(getAmount, get)}`;
+  if (!getAmount) return `지불: ${amountText(giveAmount, give)}`;
+  if (!giveAmount) return `받기: ${amountText(getAmount, get)}`;
+  return `주기 ${amountText(giveAmount, give)}, 받기 ${amountText(getAmount, get)}`;
 }
 
 /** What meeting their terms is good for. */
 export function termsOutcome({ war, fault, relation }) {
-  if (war) return 'Ends the war';
-  return fault || relation < DISLIKE ? 'Settles it between you' : 'They will trust you more';
+  if (war) return '전쟁을 끝냅니다';
+  return fault || relation < DISLIKE ? '당신들 사이에서 정리됩니다' : '당신을 더 신뢰하게 됩니다';
 }
 
 function termsChoice(rival) {
@@ -27,19 +28,19 @@ function termsChoice(rival) {
   return {
     go: `acceptTerms|${id}`,
     title: termsText(terms),
-    note: terms.why ? asLabel(terms.why) : `${termsOutcome(rival)}. ${sols(terms.sols)} left`,
+    note: terms.why ? asLabel(terms.why) : `${termsOutcome(rival)}. ${sols(terms.sols)} 남음`,
     disabled: Boolean(terms.why),
   };
 }
 
-const CHANCES = ['They will say no', 'They will probably say no', 'They might agree'];
-const PURPOSES = { you: 'They will name a price', they: 'Ask them to pay for what they did' };
+const CHANCES = ['거절할 것입니다', '아마 거절할 것입니다', '동의할지도 모릅니다'];
+const PURPOSES = { you: '값을 부를 것입니다', they: '그들이 한 일의 값을 요구합니다' };
 
 function diplomatChoice({ noTalks, talks, fault, diplomat }) {
   return {
     go: 'pickWho|talks',
-    title: 'Send a diplomat',
-    note: asLabel(noTalks) || CHANCES[talks] || PURPOSES[fault] || `${diplomat}, or whoever you pick`,
+    title: '외교관 파견',
+    note: asLabel(noTalks) || CHANCES[talks] || PURPOSES[fault] || `${diplomat}, 또는 당신이 고른 사람`,
     disabled: Boolean(noTalks),
   };
 }
@@ -55,13 +56,13 @@ function talksChoice(rival) {
 function tradeChoices({ id, trading, offers, tradeIn }) {
   if (!trading) return [];
   const noteFor = (offer) => {
-    if (tradeIn) return `Next convoy in ${sols(tradeIn)}`;
-    const isNeededAtHome = offer.why?.startsWith('your own');
-    return `For ${amountText(offer.giveAmount, offer.give)}${isNeededAtHome ? '. Your people need it' : ''}`;
+    if (tradeIn) return `다음 수송대 ${sols(tradeIn)} 뒤`;
+    const isNeededAtHome = offer.why?.startsWith('당신 편');
+    return `${amountText(offer.giveAmount, offer.give)} 주고${isNeededAtHome ? '. 대원들에게 필요한 물자입니다' : ''}`;
   };
   return offers.map((offer, index) => ({
     go: `trade|${id}|${index}`,
-    title: `Get ${amountText(offer.getAmount, offer.get)}`,
+    title: `받기 ${amountText(offer.getAmount, offer.get)}`,
     note: noteFor(offer),
     disabled: Boolean(tradeIn || offer.why),
   }));
@@ -75,7 +76,7 @@ function ladderChoice({ id, step, stepWhy, stepCost }) {
       go: `propose|${id}`,
       title: next.title,
       note:
-        asLabel(stepWhy) || [next.note, stepCost && `Costs ${stepCost} materials`].filter(Boolean).join('. '),
+        asLabel(stepWhy) || [next.note, stepCost && `자재 ${stepCost} 소모`].filter(Boolean).join('. '),
       disabled: Boolean(stepWhy),
     },
   ];
@@ -86,8 +87,8 @@ function needChoice(state, { id, need }) {
   return [
     {
       go: `sendNeed|${id}`,
-      title: `Send ${amountText(need.amount, need.what)}`,
-      note: `They asked. ${sols(need.sols)} left`,
+      title: `${amountText(need.amount, need.what)} 보내기`,
+      note: `그들이 요청했습니다. ${sols(need.sols)} 남음`,
       disabled: amountOf(state, need.what) < need.amount,
     },
   ];
@@ -98,13 +99,13 @@ function pleaChoice({ id, plea }) {
   return [
     {
       go: `letThemJoin|${id}`,
-      title: 'Let them join you',
-      note: `They asked. ${sols(plea)} left`,
+      title: '합류시키기',
+      note: `그들이 요청했습니다. ${sols(plea)} 남음`,
     },
   ];
 }
 
-const BID_NAMES = ['A small offer', 'A fair offer', 'A generous offer'];
+const BID_NAMES = ['작은 제안', '적당한 제안', '후한 제안'];
 
 /** They look for somebody to take them in: one offer, of three sizes. */
 function bidChoices(state, { id, bidding }) {
@@ -112,7 +113,7 @@ function bidChoices(state, { id, bidding }) {
   return bidding.sizes.map((size, index) => ({
     go: `bid|${id}|${index}`,
     title: BID_NAMES[index],
-    note: `${size} materials`,
+    note: `자재 ${size}`,
     disabled: amountOf(state, 'Materials') < size,
   }));
 }
@@ -120,22 +121,22 @@ function bidChoices(state, { id, bidding }) {
 /** How the bidding stands, in words. */
 export function biddingText({ bidding }) {
   if (!bidding) return '';
-  if (bidding.yours) return `You offered ${bidding.yours} materials. They choose in ${sols(bidding.sols)}.`;
-  return `They look for a colony to take them in. ${sols(bidding.sols)} left. ${BIDDING_TEXT}`;
+  if (bidding.yours) return `자재 ${bidding.yours}을(를) 제안했습니다. ${sols(bidding.sols)} 뒤에 결정합니다.`;
+  return `받아 줄 콜로니를 찾고 있습니다. ${sols(bidding.sols)} 남음. ${BIDDING_TEXT}`;
 }
 
 function priceNote(state, { price, sols: left }) {
   const { cap } = state.resources.find((r) => r.name === 'Materials');
-  if (price > cap) return `${price} materials. You need more storage first`;
-  return `${price} materials. ${sols(left)} left`;
+  if (price > cap) return `자재 ${price}. 먼저 저장 공간을 늘려야 합니다`;
+  return `자재 ${price}. ${sols(left)} 남음`;
 }
 
 const SURE = 0.7,
   UNSURE = 0.4;
 
 function sellingMood(odds) {
-  if (odds >= SURE) return 'They sound ready to sell';
-  return odds >= UNSURE ? 'They might name a price' : 'They will probably say no';
+  if (odds >= SURE) return '팔 생각인 것 같습니다';
+  return odds >= UNSURE ? '값을 부를지도 모릅니다' : '아마 거절할 것입니다';
 }
 
 /** A whole colony is not bought over the counter: a diplomat asks, they name a price, and you may haggle once. */
@@ -144,24 +145,24 @@ function saleChoices(state, { id, sale }) {
   const { why, odds, price, last } = sale;
   const ask = { go: 'pickWho|sale', disabled: Boolean(why) };
   if (!price)
-    return [{ ...ask, title: 'Ask if they would sell', note: why ? asLabel(why) : sellingMood(odds) }];
+    return [{ ...ask, title: '팔 의향이 있는지 물어보기', note: why ? asLabel(why) : sellingMood(odds) }];
   const buy = {
     go: `buy|${id}`,
-    title: 'Buy their colony',
+    title: '그들의 콜로니 사기',
     note: priceNote(state, sale),
     disabled: amountOf(state, 'Materials') < price,
   };
-  const haggle = { ...ask, title: 'Ask for less', note: why ? asLabel(why) : 'Or they walk away' };
+  const haggle = { ...ask, title: '깎아 달라고 하기', note: why ? asLabel(why) : '아니면 자리를 뜹니다' };
   return last ? [buy] : [buy, haggle];
 }
 
 function giftChoice(state, { id, bought, giftIn }) {
-  let note = `${state.gift} materials`;
-  if (giftIn) note = `Again in ${sols(giftIn)}`;
-  if (bought) note = 'Presents will not get you further';
+  let note = `자재 ${state.gift}`;
+  if (giftIn) note = `${sols(giftIn)} 뒤 다시`;
+  if (bought) note = '선물로는 더 나아가지 못합니다';
   return {
     go: `gift|${id}`,
-    title: 'Send materials',
+    title: '자재 보내기',
     note,
     disabled: Boolean(giftIn || bought) || amountOf(state, 'Materials') < state.gift,
   };
@@ -169,8 +170,8 @@ function giftChoice(state, { id, bought, giftIn }) {
 
 const luxuryChoice = ({ war }) => ({
   go: `work|${LUXURIES}`,
-  title: war ? 'Send a peace pipe' : 'Luxuries',
-  note: war ? 'If you have one' : 'Give, sell, buy or swap',
+  title: war ? '평화의 파이프 보내기' : '사치품',
+  note: war ? '가지고 있다면' : '주고, 팔고, 사고, 바꾸기',
 });
 
 /** What trade is for, or how to use it. */

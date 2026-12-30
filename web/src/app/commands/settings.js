@@ -7,7 +7,7 @@ export const settingsCommands = (game, commands) => {
     mute(topic) {
       (game.meta.muted ||= []).push(topic);
       game.update();
-      ui.say('note', 'You will not be told that again. Settings brings it back');
+      ui.say('note', '다시는 알려주지 않습니다. 설정에서 되살릴 수 있습니다');
     },
     unmute() {
       game.meta.muted = [];
@@ -20,14 +20,14 @@ export const settingsCommands = (game, commands) => {
     testing(value) {
       const isOn = value === '1';
       sim.setTesting(isOn);
-      ui.say('note', `Test mode is ${isOn ? 'on' : 'off'}`);
+      ui.say('note', `테스트 모드 ${isOn ? '켜짐' : '꺼짐'}`);
       game.update({ isScreenFresh: true });
     },
     cheat(what) {
       if (what === 'raid' || what === 'prisoner') ui.close();
       const news = sim.cheat(what);
       if (!news) {
-        ui.say('fail', 'Not now');
+        ui.say('fail', '지금은 안 됨');
         return;
       }
       if (what !== 'raid') ui.say('note', news);
@@ -36,7 +36,7 @@ export const settingsCommands = (game, commands) => {
     },
     addColony() {
       const refusal = sim.inviteColony();
-      if (game.attempt(refusal, 'A new colony is on its way. It lands in 2 sols')) ui.fill({ isFresh: true });
+      if (game.attempt(refusal, '새 콜로니가 오고 있습니다. 2솔 뒤 착륙합니다')) ui.fill({ isFresh: true });
     },
     skipSols(count) {
       game.isPaused = false;

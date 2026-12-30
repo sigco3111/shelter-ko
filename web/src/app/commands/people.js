@@ -25,13 +25,13 @@ function lookAtHome({ world }, person, buildingId) {
 }
 
 function newJobText(name, order) {
-  if (order === ORDER.guard) return `${name} is in security now`;
-  return order === ORDER.auto ? `${name} helps wherever it is needed` : `${name} has a new job`;
+  if (order === ORDER.guard) return `${name}이(가) 이제 보안 담당입니다`;
+  return order === ORDER.auto ? `${name}이(가) 필요한 곳을 돕습니다` : `${name}에게 새 일이 생겼습니다`;
 }
 
 function standDownNews(person) {
-  if (person.watching) return `${person.name} is coming home`;
-  return person.free ? `${person.name} is off duty` : `${person.name} stands down when they are back`;
+  if (person.watching) return `${person.name}이(가) 돌아오는 중입니다`;
+  return person.free ? `${person.name}은(는) 비번입니다` : `${person.name}은(는) 돌아오면 근무를 풉니다`;
 }
 
 /** One guard goes to one of your places, or they all come back from it. */
@@ -44,9 +44,9 @@ function guardOutpost(game, outpostId, isSending) {
   }
   game.update({ isScreenFresh: true });
   const guards = outpostById(game, outpostId)?.guards || [];
-  const sent = guards.find((name) => !outpost.guards.includes(name)) || 'A guard';
-  const news = `${sent} is guarding the ${inText(outpost)}`;
-  game.ui.say('note', isSending ? news : 'They are back at the base');
+  const sent = guards.find((name) => !outpost.guards.includes(name)) || '경비병';
+  const news = `${sent}이(가) ${inText(outpost)}을(를) 지킵니다`;
+  game.ui.say('note', isSending ? news : '기지로 돌아왔습니다');
 }
 
 export const peopleCommands = (game, commands) => {
@@ -65,7 +65,7 @@ export const peopleCommands = (game, commands) => {
     /** Off a mine. They are not sent straight back: somebody else goes. */
     bringHome(id) {
       const { name } = personById(game, id);
-      if (!game.attempt(sim.bringHome(id), `${name} is back at the base`)) return;
+      if (!game.attempt(sim.bringHome(id), `${name}이(가) 기지로 돌아왔습니다`)) return;
       (game.meta.rested ||= {})[id] = game.state.sol + SOLS_AT_HOME;
       game.save();
       ui.fill({ isFresh: true });
@@ -96,7 +96,7 @@ export const peopleCommands = (game, commands) => {
       game.update();
       const { name } = game.state.modules.find((m) => m.id === buildingId);
       const before = left.startsWith('Works') ? `, not ${left.replace('Works ', '')}` : '';
-      ui.say('good', `${personById(game, id).name} works in the ${name.toLowerCase()} now${before}`);
+      ui.say('good', `${personById(game, id).name}이(가) ${name}에서 일합니다${before}`);
     },
     order(id, order) {
       const refusal = sim.order(id, Number(order));
@@ -107,17 +107,17 @@ export const peopleCommands = (game, commands) => {
     /** Better gear, or a lesson. */
     kit(id, what) {
       const { name } = personById(game, id);
-      const news = { gear: `${name} has it on`, jet: `${name} can fly now` };
-      game.attempt(sim.kit(id, what), news[what] || `${name} trained hard`);
+      const news = { gear: `${name}이(가) 착용했습니다`, jet: `${name}이(가) 이제 날 수 있습니다` };
+      game.attempt(sim.kit(id, what), news[what] || `${name}이(가) 열심히 훈련했습니다`);
     },
     ward: (outpostId, isSending) => guardOutpost(game, outpostId, isSending === '1'),
     /** This guard, to that outpost. */
     sendGuard(id, outpostId) {
-      const news = `${personById(game, id).name} is guarding the ${inText(outpostById(game, outpostId))}`;
+      const news = `${personById(game, id).name}이(가) ${inText(outpostById(game, outpostId))}을(를) 지킵니다`;
       game.attempt(sim.sendGuard(id, outpostId), news);
     },
     callHome(id) {
-      game.attempt(sim.callGuardHome(id), `${personById(game, id).name} is back at the base`);
+      game.attempt(sim.callGuardHome(id), `${personById(game, id).name}이(가) 기지로 돌아왔습니다`);
     },
   };
 };

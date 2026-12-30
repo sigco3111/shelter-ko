@@ -6,7 +6,7 @@ const MAGIC = 0x314c4853, // 'SHL1'
 
 export function parseModel(buffer) {
   const [magic, vertexCount, solidIndices, glassIndices] = new Uint32Array(buffer, 0, 4);
-  if (magic !== MAGIC) throw new Error('Not a model file');
+  if (magic !== MAGIC) throw new Error('모델 파일이 아닙니다');
   const scale = new Float32Array(buffer, 16, 1)[0];
   let offset = HEADER_BYTES;
   const take = (ArrayType, length) => {

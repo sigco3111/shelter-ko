@@ -27,13 +27,13 @@ export function luxuryCommands(game, deal) {
     buyLuxury(id, wanted) {
       const { name, cellar } = rivalById(game.state, id);
       const { name: what } = cellar.find((o) => o.id === wanted);
-      dealOnce(id, sim.buyLuxury(id, wanted), `${name} sold you this: ${what}`);
+      dealOnce(id, sim.buyLuxury(id, wanted), `${name}이(가) 이것을 팔았습니다: ${what}`);
     },
     swapLuxury(id, yours, theirs) {
       const { cellar } = rivalById(game.state, id);
       const { name } = cellar.find((o) => o.id === theirs);
       const given = owned(yours).name;
-      dealOnce(id, sim.swapLuxury(id, yours, theirs), `Swapped. ${name} for ${given}`);
+      dealOnce(id, sim.swapLuxury(id, yours, theirs), `교환했습니다. ${given} 대신 ${name}`);
     },
     shareDiscovery(id, scienceId) {
       const { name, lessons } = rivalById(game.state, id);
@@ -41,31 +41,31 @@ export function luxuryCommands(game, deal) {
       deal(
         id,
         sim.shareDiscovery(id, Number(scienceId)),
-        `You taught ${name} about ${lesson.name.toLowerCase()}`,
+        `${name}에게 ${lesson.name}을(를) 가르쳤습니다`,
       );
     },
     sendPerson(id, personId) {
       const leaving = personNamed(game.state, personId);
-      deal(id, sim.sendPerson(id, personId), `${leaving} went to live at ${rivalById(game.state, id).name}`);
+      deal(id, sim.sendPerson(id, personId), `${leaving}이(가) ${rivalById(game.state, id).name}로 살러 갔습니다`);
     },
     sellLuxury(id, item) {
       const { name } = owned(item);
       const { pays, name: colony } = rivalById(game.state, id);
-      dealOnce(id, sim.sellLuxury(id, item), `${colony} paid ${pays[item]} materials for this: ${name}`);
+      dealOnce(id, sim.sellLuxury(id, item), `${colony}이(가) 자재 ${pays[item]}을(를) 냈습니다: ${name}`);
     },
     shareWithPeople(item) {
       const { name } = owned(item);
-      if (game.attempt(sim.shareWithPeople(item), `Your people loved this: ${name}`)) ui.choice.item = '';
+      if (game.attempt(sim.shareWithPeople(item), `대원들이 아주 좋아했습니다: ${name}`)) ui.choice.item = '';
       ui.fill();
     },
     engrave(item) {
       const { name } = owned(item);
-      if (game.attempt(sim.engrave(item), `Engraved: ${name}`)) ui.choice.item = withStar(item);
+      if (game.attempt(sim.engrave(item), `각인했습니다: ${name}`)) ui.choice.item = withStar(item);
       ui.fill();
     },
     makeKeepsake(id) {
       const { name } = game.state.luxuries.makes.find((m) => m.id === id);
-      if (game.attempt(sim.makeKeepsake(id), `Your workshop made this: ${name}`)) ui.choice.item = id;
+      if (game.attempt(sim.makeKeepsake(id), `작업장에서 만들었습니다: ${name}`)) ui.choice.item = id;
       ui.fill();
     },
   };

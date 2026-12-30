@@ -72,11 +72,11 @@ namespace Shelter.Logic.Colony
         /// <summary>Null when it can be started.</summary>
         public string WhyCannotBuildAt(OutpostInstance home, WonWork work)
         {
-            if (home == null || !IsWonBase(home)) return "nothing of yours stands there";
-            if (home.Silent) return "find out what happened there first";
-            if (home.Work != null) return "they are still building something";
+            if (home == null || !IsWonBase(home)) return "그곳에 당신의 시설이 없습니다";
+            if (home.Silent) return "먼저 그곳에 무슨 일이 있었는지 확인하세요";
+            if (home.Work != null) return "아직 짓고 있는 것이 있습니다";
             int cost = CostOf(home, work);
-            return Resources.Has(ResourceKind.Materials, cost) ? null : "needs " + cost + " materials";
+            return Resources.Has(ResourceKind.Materials, cost) ? null : "자재가 " + cost + " 필요합니다";
         }
 
         /// <summary>The people there build it. Null, or why not.</summary>
@@ -84,7 +84,7 @@ namespace Shelter.Logic.Colony
         {
             OutpostInstance home = OutpostById(outpostId);
             WonWork work = home == null ? null : OffersAt(home).FirstOrDefault(w => w.Name == name);
-            if (work == null) return "it stands there already";
+            if (work == null) return "이미 그곳에 서 있습니다";
             string refusal = WhyCannotBuildAt(home, work);
             if (refusal != null) return refusal;
             Resources.Consume(ResourceKind.Materials, CostOf(home, work));
@@ -100,7 +100,7 @@ namespace Shelter.Logic.Colony
             home.Added.Add(home.Work);
             string place = LowerFirst(Called(home));
             report.AddNews("good", home.Work == RivalBase.Rail
-                ? "The rail line to " + place + " is open. People get there in no time"
+                ? place + "으로 가는 철도가 열렸습니다. 사람들이 금방 도착합니다"
                 : "The " + home.Work.ToLowerInvariant() + " at " + place + (home.Work == RivalBase.Homes ? " are ready" : " is ready"));
             home.Work = null;
         }

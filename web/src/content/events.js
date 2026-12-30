@@ -42,9 +42,9 @@ export const EVENTS_BY_WEIGHT = [
 ];
 
 export const LOG_PAGES = [
-  ['', 'All'],
-  ['war', 'Fights'],
-  ['out', 'Colonies'],
-  ['people', 'People'],
-  ['base', 'Base'],
+  ['', '전체'],
+  ['war', '전투'],
+  ['out', '콜로니'],
+  ['people', '사람'],
+  ['base', '기지'],
 ];

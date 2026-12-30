@@ -88,12 +88,12 @@ namespace Shelter.Logic.Colony
         /// <summary>Why nobody can go and talk to them, or null.</summary>
         public string WhyNoDiplomat(Rival rival)
         {
-            if (rival == null || rival.Beaten) return "they are gone";
-            if (_missions.Any(m => m.RivalId == rival.Id && m.Kind == MissionKind.Talks)) return "your diplomat is there now";
+            if (rival == null || rival.Beaten) return "그들은 사라졌습니다";
+            if (_missions.Any(m => m.RivalId == rival.Id && m.Kind == MissionKind.Talks)) return "외교관이 이미 그곳에 있습니다";
             if (rival.Grudge) return Shuns;
             if (Sol < rival.NextOfferSol) return "they will not talk for " + (rival.NextOfferSol - Sol) + " sols";
-            if (PendingRaid != null) return "the base is under attack";
-            if (Diplomat == null) return "nobody can go right now";
+            if (PendingRaid != null) return "기지가 공격받고 있습니다";
+            if (Diplomat == null) return "지금은 아무도 갈 수 없습니다";
             double fuel = FuelFor(1, MissionKind.Talks);
             return Resources.Has(ResourceKind.Fuel, fuel) ? null : "needs " + fuel.ToString("F0") + " fuel";
         }
@@ -127,17 +127,17 @@ namespace Shelter.Logic.Colony
             if (_rng.NextDouble() >= TalksOdds(rival, diplomat))
             {
                 rival.NextOfferSol = Sol + (Testing ? 0 : OfferEverySols);
-                report.AddNews("fail", rival.Name + " sent " + who + " home. " + WhyTheySaidNo(rival));
+                report.AddNews("fail", rival.Name + "이(가) " + who + "을(를) 돌려보냈습니다. " + WhyTheySaidNo(rival));
                 return;
             }
             rival.Terms = TermsOf(rival, HelpFrom(diplomat));
-            report.AddNews("terms", rival.Name + " told " + who + " what they want");
+            report.AddNews("terms", rival.Name + "이(가) " + who + "에게 원하는 것을 말했습니다");
         }
 
         private static string WhyTheySaidNo(Rival rival)
         {
-            if (TheyOweYou(rival)) return "They will not pay for what they did";
-            return rival.Losses < .3 ? "They still think they can win" : "The losses are hurting, but not enough yet";
+            if (TheyOweYou(rival)) return "그들은 자기들이 한 일의 값을 치르지 않을 것입니다";
+            return rival.Losses < .3 ? "아직도 이길 수 있다고 생각합니다" : "손실이 아프지만 아직 충분하지 않습니다";
         }
 
         // ------------------------------------------------------------- terms ---
@@ -184,7 +184,7 @@ namespace Shelter.Logic.Colony
         /// <summary>Why their terms cannot be met today, or null.</summary>
         public string WhyNotAccept(Rival rival)
         {
-            if (rival == null || !HasTerms(rival)) return "that offer is gone";
+            if (rival == null || !HasTerms(rival)) return "그 제안은 사라졌습니다";
             return rival.Terms.GiveAmount > 0.0 ? WhyNotTrade(rival.Terms) : null;
         }
 

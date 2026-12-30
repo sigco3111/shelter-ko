@@ -108,7 +108,7 @@ namespace Shelter.Logic.Colony
         private string CheatPeople()
         {
             for (int i = 0; i < 10; i++) Newcomer();
-            return "Ten people moved in";
+            return "열 명이 들어왔습니다";
         }
 
         private string CheatSkills()
@@ -123,63 +123,63 @@ namespace Shelter.Logic.Colony
                         member.Learn(field, Experience.NeededFor(level + 1) - member.ExperienceIn(field));
                 }
             }
-            return "Everyone went up a level";
+            return "모두 한 단계 올랐습니다";
         }
 
         private string CheatMap()
         {
             foreach (MapSite site in Map.Sites) Chart(site);
             foreach (Rival rival in _rivals) rival.KnownUntilSol = Sol + 400;
-            return "The whole map is open";
+            return "지도 전체가 열렸습니다";
         }
 
         private string CheatEarth()
         {
-            if (!IsCutOff) return "Earth can already hear you";
+            if (!IsCutOff) return "지구가 이미 당신을 듣고 있습니다";
             Phase = MissionPhase.Established;
-            return "Earth is listening";
+            return "지구가 듣고 있습니다";
         }
 
         private string CheatRobots()
         {
             const int more = 3;
             for (int i = 0; i < more; i++) AddHumanoid("h" + (1 + _crew.Count(c => c.IsHumanoid)));
-            return "Three more robots";
+            return "로봇 세 대 추가";
         }
 
         private string CheatScience()
         {
             List<Science> unknown = EveryScience().Where(s => !_known.Contains(s)).ToList();
-            if (unknown.Count == 0) return "Nothing left to learn";
+            if (unknown.Count == 0) return "더 배울 것이 없습니다";
             if (!_finds.Contains(unknown[0])) _finds.Insert(0, unknown[0]);
-            return "The lab has " + FindName(_finds[0]);
+            return "연구소에 " + FindName(_finds[0]) + "이(가) 있습니다";
         }
 
         private string CheatFlare()
         {
             NextFlareSol = Sol + FlareWarningSols + 1;
             FlareLeft = 0;
-            return "A flare is on its way";
+            return "태양 폭발이 오고 있습니다";
         }
 
         private string CheatMeteor()
         {
             NextStrikeSol = Sol + 1;
-            return "A meteor hits next sol";
+            return "다음 솔에 운석이 떨어집니다";
         }
 
         private string CheatQuake()
         {
             NextQuakeSol = Sol + 1;
-            return "A quake hits next sol";
+            return "다음 솔에 지진이 옵니다";
         }
 
         private string CheatQuiet()
         {
             OutpostInstance outpost = _outposts.FirstOrDefault(o => !o.Silent);
-            if (outpost == null) return "You have no second base yet";
+            if (outpost == null) return "아직 두 번째 기지가 없습니다";
             GoQuiet(outpost);
-            return "A base stopped answering";
+            return "기지 하나가 응답을 멈췄습니다";
         }
 
         private string CheatRaid(Rival foe)
@@ -192,14 +192,14 @@ namespace Shelter.Logic.Colony
                 Count = Math.Max(3, Math.Min(LargestRaid, foe.Strength)),
                 Quality = Math.Min(3, Sol / 110),
             };
-            return foe.Name + " is attacking";
+            return foe.Name + "이(가) 공격하고 있습니다";
         }
 
         private string CheatPrisoner(Rival foe)
         {
             if (PrisonerOf != null) return null;
             TakePrisoner(foe);
-            return "You have a prisoner";
+            return "포로가 있습니다";
         }
 
         private string CheatAlly(Rival foe)
@@ -255,7 +255,7 @@ namespace Shelter.Logic.Colony
         private static string CheatRevolt(Rival foe)
         {
             foe.Unrest = 100.0;
-            return "The people of " + foe.Name + " are about to rise up";
+            return foe.Name + "의 사람들이 곧 봉기하려 합니다";
         }
     }
 }

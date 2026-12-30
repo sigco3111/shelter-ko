@@ -10,7 +10,7 @@ import { afford, buildStep, driveTo, upgradeStep, waitFor } from './steps.js';
 const ENOUGH_GREENHOUSES = 3;
 const FIRST_SOLS = 3;
 
-export const sendMiners = { text: 'Send people to run the outpost', do: 'staff|4' };
+export const sendMiners = { text: '전초기지 운영 인력 보내기', do: 'staff|4' };
 
 /** Told to go, but kept in by the weather: asking again changes nothing. */
 export const minersAreKeptIn = (state) =>
@@ -20,8 +20,8 @@ export const isFlareNear = ({ weather }) => Boolean(weather.flare || weather.fla
 
 export const staffGreenhouse = (state) =>
   possibleFarmers(state).length
-    ? { text: 'Put people in the greenhouse', do: 'staff|1' }
-    : waitFor('Waiting for the crops');
+    ? { text: '온실에 사람 배치', do: 'staff|1' }
+    : waitFor('작물 기다리는 중');
 
 function waterProject(state) {
   const isRecycler = (id) => state.modules.some((m) => m.id === id && m.kind === 'LifeSupport');
@@ -32,43 +32,43 @@ function buildIceMine(state) {
   const ice = state.map.find((m) => m.kind === 'Ice' && m.deposit);
   const plan = outpostPlan(state, 'Ice Mine');
   if (!ice || !plan) return null;
-  const step = { text: 'Build an ice mine', do: `open|map|${ice.id}` };
-  return afford(state, plan.cost, 'an ice mine', step);
+  const step = { text: '얼음 광산 건설', do: `open|map|${ice.id}` };
+  return afford(state, plan.cost, '얼음 광산', step);
 }
 
 function betterRecyclerOrIce(state) {
-  const upgrade = () => upgradeStep(state, 'LifeSupport', 'Upgrade the water recycler');
+  const upgrade = () => upgradeStep(state, 'LifeSupport', '물 재순환기 업그레이드');
   const recycler = state.modules.find((m) => m.kind === 'LifeSupport' && m.next);
   if (recycler && resource(state, 'Materials').amount >= recycler.nextCost) return upgrade();
-  const search = driveTo(state, nearestPlace(state, 'Ice', 'Unknown'), 'Look for ice');
-  return search || upgrade() || waitFor('Scanning for ice');
+  const search = driveTo(state, nearestPlace(state, 'Ice', 'Unknown'), '얼음 찾기');
+  return search || upgrade() || waitFor('얼음 탐색 중');
 }
 
 export function moreWater(state) {
   const mine = state.outposts.find((o) => o.makes.Water || o.makes.LifeSupport);
   if (mine && !mine.staff.length) {
     const mustWait = minersAreKeptIn(state) || mine.silent || isFlareNear(state);
-    return mustWait ? waitFor('Waiting for safe weather to mine') : sendMiners;
+    return mustWait ? waitFor('채굴하기 좋은 날씨를 기다리는 중') : sendMiners;
   }
   const project = waterProject(state);
-  if (project) return waitFor(`Building: ${project.name}`, project.sols);
+  if (project) return waitFor(`건설 중: ${project.name}`, project.sols);
   return buildIceMine(state) || betterRecyclerOrIce(state);
 }
 
 export function biggerFarms(state) {
   const greenhouses = buildingsOf(state, 'Greenhouse');
   const halfEmpty = greenhouses.filter((m) => m.staff.length < m.slots);
-  if (halfEmpty.length > 1) return waitFor('Waiting for the crops');
+  if (halfEmpty.length > 1) return waitFor('작물 기다리는 중');
   if (greenhouses.length < ENOUGH_GREENHOUSES)
-    return buildStep(state, 'Greenhouse', 'Build another greenhouse');
-  return upgradeStep(state, 'Greenhouse', 'Upgrade a greenhouse') || waitFor('Waiting for the crops');
+    return buildStep(state, 'Greenhouse', '온실 추가 건설');
+  return upgradeStep(state, 'Greenhouse', '온실 업그레이드') || waitFor('작물 기다리는 중');
 }
 
 export const moreFood = (state) => (couldFarmMore(state) ? staffGreenhouse(state) : biggerFarms(state));
 
 const morePower = (state) => ({
-  ...buildStep(state, 'Generator', 'Build more solar panels'),
-  sub: 'Power is almost gone',
+  ...buildStep(state, 'Generator', '태양광 패널 더 짓기'),
+  sub: '전력이 거의 다 떨어졌습니다',
 });
 
 function isPowerFlat(state) {
@@ -80,7 +80,7 @@ function dirtyPanels(state) {
   if (state.dust <= 0.3 || state.crew.some((c) => c.order === ORDER.repairs)) return null;
   const isFarming = ({ name }) => buildingsOf(state, 'Greenhouse').some((m) => m.staff.includes(name));
   const someoneCould = state.crew.some((c) => c.order === ORDER.auto && c.free && !c.infirm && !isFarming(c));
-  return someoneCould ? { text: 'Clean the solar panels', do: 'staff|2' } : null;
+  return someoneCould ? { text: '태양광 패널 청소', do: 'staff|2' } : null;
 }
 
 function emptyOutposts(state) {
@@ -93,7 +93,7 @@ function emptyOutposts(state) {
 function shortOf(state, name, warnAt, remedy) {
   if (!isRunningThin(state, name, warnAt)) return null;
   const { sols: left } = resource(state, name);
-  return { ...remedy(state), sub: `${name} for ${sols(left)}`, bad: left < 20 };
+  return { ...remedy(state), sub: `${name} ${sols(left)} 동안`, bad: left < 20 };
 }
 
 /** The most pressing need, or nothing when everyone has enough. */

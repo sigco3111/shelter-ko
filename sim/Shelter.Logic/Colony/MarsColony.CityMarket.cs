@@ -40,10 +40,10 @@ namespace Shelter.Logic.Colony
 
         public string BuyInCity(string item)
         {
-            if (!CityHas(CityPlace.Market)) return "there is no market yet";
+            if (!CityHas(CityPlace.Market)) return "아직 시장이 없습니다";
             CityWare ware = City.Wares.FirstOrDefault(w => w.Item == item);
-            if (ware == null) return "somebody else just bought it";
-            if (!PayCredits(ware.Price)) return "needs " + ware.Price.ToString("F0") + " credits";
+            if (ware == null) return "누군가 방금 사 갔습니다";
+            if (!PayCredits(ware.Price)) return ware.Price.ToString("F0") + " 크레딧이 필요합니다";
             City.Wares.Remove(ware);
             Keep(item);
             return null;
@@ -58,8 +58,8 @@ namespace Shelter.Logic.Colony
 
         public string SellInCity(string item)
         {
-            if (!CityHas(CityPlace.Market)) return "there is no market yet";
-            if (!_luxuries.Contains(item)) return "you do not have it";
+            if (!CityHas(CityPlace.Market)) return "아직 시장이 없습니다";
+            if (!_luxuries.Contains(item)) return "가지고 있지 않습니다";
             Credits += CityPays(item);
             _luxuries.Remove(item);
             City.Glut += 1.0;
@@ -73,9 +73,9 @@ namespace Shelter.Logic.Colony
 
         public string SellLoad(ResourceKind kind)
         {
-            if (!CityHas(CityPlace.Market)) return "there is no market yet";
-            if (!LoadPrices.ContainsKey(kind)) return "nobody buys that";
-            if (!Resources.Has(kind, CityLoad)) return "you have less than a load of it";
+            if (!CityHas(CityPlace.Market)) return "아직 시장이 없습니다";
+            if (!LoadPrices.ContainsKey(kind)) return "아무도 사지 않습니다";
+            if (!Resources.Has(kind, CityLoad)) return "한 짐도 되지 않습니다";
             Resources.Consume(kind, CityLoad);
             Credits += CityPaysForLoad(kind);
             City.GoodsGlut += 1.0;

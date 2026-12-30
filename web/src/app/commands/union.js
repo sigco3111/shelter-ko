@@ -6,10 +6,10 @@ import { joinedAlert } from '../../viewmodel/news.js';
 import { deal as dealWith } from './deal.js';
 
 const SIGNED = {
-  Trade: (name) => `${name} trades with you now`,
-  Peace: (name) => `You are at peace with ${name}`,
-  Alliance: (name) => `${name} is your ally now`,
-  Union: (name) => `${name} is part of your colony now, with its base and its people`,
+  Trade: (name) => `${name}이(가) 이제 당신과 교역합니다`,
+  Peace: (name) => `${name}와 평화 상태입니다`,
+  Alliance: (name) => `${name}이(가) 이제 당신의 동맹입니다`,
+  Union: (name) => `${name}이(가) 기지와 사람들과 함께 당신 콜로니의 일부가 되었습니다`,
 };
 
 export const unionCommands = (game, commands) => {
@@ -37,7 +37,7 @@ export const unionCommands = (game, commands) => {
     },
     bid(id, size) {
       const { name, bidding } = rivalById(game.state, id);
-      deal(id, sim.bid(id, Number(size)), `You offered ${bidding?.sizes[size]} materials for ${name}`);
+      deal(id, sim.bid(id, Number(size)), `${name}에게 자재 ${bidding?.sizes[size]}을(를) 제안했습니다`);
     },
     /** The first time for a price, and once more for a lower one. */
     askToSell(id, personId) {
@@ -45,7 +45,7 @@ export const unionCommands = (game, commands) => {
       deal(
         id,
         sim.askToSell(id, personId),
-        `${personNamed(game.state, personId)} is on the way to ${name}. Back in 3 sols`,
+        `${personNamed(game.state, personId)}이(가) ${name}에게 가는 중입니다. 3솔 뒤 귀환`,
       );
     },
     buy(id) {

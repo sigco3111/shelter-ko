@@ -11,7 +11,7 @@ namespace Shelter.Logic.Colony
     /// </summary>
     public sealed partial class MarsColony
     {
-        private const string Shuns = "they want nothing to do with you";
+        private const string Shuns = "당신과 상관하고 싶어 하지 않습니다";
         private const int FirstEnemySol = 48, FirstEnemyInOldGame = 12, SolsOfQuiet = 60, LooksAgain = 25;
         private const double Hatred = -70.0, GrudgeCap = -55.0, WillListen = -45.0;
 
@@ -43,7 +43,7 @@ namespace Shelter.Logic.Colony
                 return;
             }
             TurnAgainstYou(enemy);
-            report.AddNews("turned", enemy.Name + " has turned against you. They want this ground, and no deals");
+            report.AddNews("turned", enemy.Name + "이(가) 등을 돌렸습니다. 이 땅을 원하며 거래할 생각이 없습니다");
         }
 
         /// <summary>Never a friend, and never somebody you have an agreement with.</summary>
@@ -75,7 +75,7 @@ namespace Shelter.Logic.Colony
             if (!rival.Grudge || rival.Losses < EnoughLost) return;
             rival.Grudge = false;
             rival.Relation = System.Math.Max(WillListen, rival.Relation);
-            report.AddNews("talk", rival.Name + " has lost enough. They still hate you, but now they would listen");
+            report.AddNews("talk", rival.Name + "은(는) 충분히 잃었습니다. 아직 증오하지만 이제는 들어줄 것입니다");
         }
     }
 }

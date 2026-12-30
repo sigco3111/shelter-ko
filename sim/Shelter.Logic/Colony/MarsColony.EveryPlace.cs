@@ -153,7 +153,7 @@ namespace Shelter.Logic.Colony
                 if (isPlacedByHand || isPinned) member.SetStandingOrder(StandingOrder.Operations);
             }
             ApplyStandingOrders(new TickReport { Sol = Sol });
-            return WhoIsWhere() == before ? "everybody is already where they are needed most" : null;
+            return WhoIsWhere() == before ? "모두 이미 가장 필요한 곳에 있습니다" : null;
         }
 
         private bool WorksAlone(CrewMember member)

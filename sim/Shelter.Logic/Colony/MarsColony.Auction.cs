@@ -40,7 +40,7 @@ namespace Shelter.Logic.Colony
             if (isSpokenFor || Sol < rival.NextUnionSol || Sol < rival.RevoltUntilSol || !IsDesperate(rival)) return;
             if (_rng.NextDouble() >= DesperateOdds) return;
             OpenBidding(rival);
-            report.AddNews("bids", rival.Name + " cannot go on alone and looks for a colony to take it in");
+            report.AddNews("bids", rival.Name + "은(는) 혼자 버틸 수 없어 받아줄 콜로니를 찾습니다");
         }
 
         private void OpenBidding(Rival rival)
@@ -63,11 +63,11 @@ namespace Shelter.Logic.Colony
         public string Bid(string rivalId, int size)
         {
             Rival rival = RivalById(rivalId);
-            if (rival == null || !IsUpForBids(rival)) return "they are not looking for anybody";
-            if (rival.YourBid > 0.0) return "you have made your offer";
-            if (size < 0 || size >= BidSizes.Length) return "no such offer";
+            if (rival == null || !IsUpForBids(rival)) return "그들은 받아줄 곳을 찾고 있지 않습니다";
+            if (rival.YourBid > 0.0) return "이미 제안했습니다";
+            if (size < 0 || size >= BidSizes.Length) return "그런 제안은 없습니다";
             double amount = BidsFor(rival).ElementAt(size);
-            if (!Resources.Has(ResourceKind.Materials, amount)) return "needs " + amount.ToString("F0") + " materials";
+            if (!Resources.Has(ResourceKind.Materials, amount)) return "자재 " + amount.ToString("F0") + "이(가) 필요합니다";
             Resources.Consume(ResourceKind.Materials, amount);
             rival.YourBid = amount;
             return null;
@@ -99,7 +99,7 @@ namespace Shelter.Logic.Colony
         {
             rival.Strength = 0;
             Absorb(rival, WorkersInPeace, LeftInTrouble);
-            report.AddNews("absorb", rival.Name + " took your offer");
+            report.AddNews("absorb", rival.Name + "이(가) 제안을 받아들였습니다");
         }
 
         private void JoinSomebodyElse(Rival rival, Rival winner, double refund, TickReport report)
@@ -108,7 +108,7 @@ namespace Shelter.Logic.Colony
             rival.Strength = 0;
             LeaveTheMap(rival);
             winner.Strength = Math.Min(MostGuards, winner.Strength + 1);
-            report.AddNews("sold", rival.Name + " joined " + winner.Name + ", who made the best offer"
+            report.AddNews("sold", rival.Name + "이(가) 가장 좋은 제안을 한 " + winner.Name + "에 합류했습니다"
                 + (refund > 0.0 ? ". You have your materials back" : ""));
         }
 
@@ -116,7 +116,7 @@ namespace Shelter.Logic.Colony
         private static void CarryOnAlone(Rival rival, TickReport report)
         {
             rival.Unrest = Math.Min(rival.Unrest, CalmAfterBidding);
-            report.AddNews("talk", "Nobody took " + rival.Name + " in. They carry on alone");
+            report.AddNews("talk", rival.Name + "을(를) 받아준 곳이 없습니다. 혼자 계속합니다");
         }
     }
 }

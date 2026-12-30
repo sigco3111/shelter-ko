@@ -43,8 +43,8 @@ export function withOneChanged(team, id) {
 
 function unavailableReason(person) {
   if (canLeave(person)) return '';
-  if (!person.infirm) return 'Away';
-  return person.humanoid ? 'In repair' : 'Hurt';
+  if (!person.infirm) return '외출 중';
+  return person.humanoid ? '수리 중' : '부상';
 }
 
 /** People to choose from, each with what they would add. */
@@ -72,7 +72,7 @@ function gainForTrip({ team, escort }, teamWorth) {
   return (id) => {
     const other = teamWorth(joinIds(withOneChanged(team, id)), escortIds);
     const differs = (measure) => Math.round(Math.abs(other[measure] - worth[measure]) * 100) > 0;
-    return [differs('haul') && 'Carries more', differs('odds') && 'Safer'].filter(Boolean);
+    return [differs('haul') && '더 많이 운반', differs('odds') && '더 안전'].filter(Boolean);
   };
 }
 
@@ -84,7 +84,7 @@ function teamPicker(state, choice, teamWorth, canHaveEscort) {
       most: state.kit.seats,
       candidates: teamCandidates(
         guards(state).filter((c) => !team.has(c.id)),
-        { chosen: escort, skill: SKILL.combat, gainOf: (id) => (escort.has(id) ? ['Going'] : []) },
+        { chosen: escort, skill: SKILL.combat, gainOf: (id) => (escort.has(id) ? ['탑승'] : []) },
       ),
     };
   const people = canHaveEscort ? state.crew.filter((c) => !escort.has(c.id)) : [...state.crew];
@@ -109,17 +109,17 @@ const namesOf = (state, ...teams) =>
   state.crew.filter((c) => teams.some((team) => team.has(c.id))).map((c) => c.name);
 
 function sendLabel(names) {
-  if (!names.length) return 'Pick someone';
-  return `Send ${names.length > 3 ? `${names.length} people` : listOf(names)}`;
+  if (!names.length) return '누군가 고르기';
+  return `${names.length > 3 ? `${names.length}명` : listOf(names)} 보내기`;
 }
 
 /** Why nobody can go there at all, or nothing. */
 function outOfReach(state, place) {
-  if (place.state === 'RivalClaimed') return 'Someone else got here first';
+  if (place.state === 'RivalClaimed') return '다른 누군가가 먼저 왔습니다';
   if (place.reachable) return '';
-  if (state.vehicle.tier >= 2) return 'Too far';
-  if (/fl[iy]/i.test(place.why || '')) return 'Only a hopper can land here';
-  return `Too far for the ${state.vehicle.name.toLowerCase()}`;
+  if (state.vehicle.tier >= 2) return '너무 멉니다';
+  if (/fl[iy]/i.test(place.why || '')) return '호퍼만 여기 내릴 수 있습니다';
+  return `${state.vehicle.name.toLowerCase()}(으)로는 너무 멉니다`;
 }
 
 const HOPPER_TIER = 2;
@@ -129,28 +129,28 @@ function wayToReach(state, place) {
   const { vehicle, projects } = state;
   if (place.state === 'RivalClaimed' || vehicle.tier >= HOPPER_TIER) return null;
   const comingUp = projects.find((p) => p.job === 'Vehicle' || p.kind === 'VehicleBay');
-  if (comingUp) return { note: `Being built: ${comingUp.name}` };
+  if (comingUp) return { note: `건설 중: ${comingUp.name}` };
   if (!hasWorking(state, 'VehicleBay'))
     return {
-      label: 'Build a vehicle bay',
+      label: '차량고 짓기',
       go: 'open|build|VehicleBay1',
-      note: 'A hopper gets there. It is built in a vehicle bay.',
+      note: '호퍼면 갈 수 있습니다. 차량고에서 만듭니다.',
     };
   const bay = state.modules.find((m) => m.kind === 'VehicleBay' && m.ok);
-  return { label: 'Build the hopper', go: `open|module|${bay.id}`, note: 'A hopper gets there.' };
+  return { label: '호퍼 건조', go: `open|module|${bay.id}`, note: '호퍼면 갈 수 있습니다.' };
 }
 
 /** How they would go, on the button's second line. */
 const WAYS = {
-  Walk: { text: 'On foot' },
-  Jet: { text: 'By jetpack' },
-  Rover: { text: 'In the rover' },
-  Hopper: { text: 'In the hopper' },
-  Rail: { text: 'By rail' },
+  Walk: { text: '도보' },
+  Jet: { text: '제트팩' },
+  Rover: { text: '로버' },
+  Hopper: { text: '호퍼' },
+  Rail: { text: '철도' },
 };
 
 function launchLabel(state, choice, { why }) {
-  if (!state.crew.some(canLeave)) return { label: 'Nobody is free to go', disabled: true };
+  if (!state.crew.some(canLeave)) return { label: '아무도 갈 수 없습니다', disabled: true };
   if (why) return { label: asLabel(why), disabled: true };
   return {
     label: sendLabel(choice.team.size ? namesOf(state, choice.team, choice.escort) : []),
@@ -181,9 +181,9 @@ function droneLook(state, place) {
 }
 
 function droneLabel({ drones }, siteId) {
-  if (drones.out[siteId] != null) return 'The drone is on its way';
-  if (!drones.pads) return 'Needs a drone pad';
-  return drones.ready ? 'Send the drone to look' : 'No drone ready';
+  if (drones.out[siteId] != null) return '드론이 가는 중입니다';
+  if (!drones.pads) return '드론 패드가 필요합니다';
+  return drones.ready ? '드론을 보내 살펴보기' : '준비된 드론 없음';
 }
 
 /** A base that has stopped answering: go and look, or go and fight. */
@@ -198,7 +198,7 @@ function rescuePlan(state, outpost, choice) {
     raidersSeen,
     fuel: state.helpFuel,
     send: {
-      label: missingFuel > 0 ? `Need ${Math.ceil(missingFuel)} more fuel` : sendLabel(names),
+      label: missingFuel > 0 ? `연료가 ${Math.ceil(missingFuel)} 더 필요합니다` : sendLabel(names),
       disabled: !names.length || missingFuel > 0,
     },
     drone: {
@@ -213,7 +213,7 @@ function rescuePlan(state, outpost, choice) {
 function offerText({ name, makes, slots }) {
   const [output, ...others] = perWorker({ makes, slots });
   if (!output || others.length || !/Mine/.test(name)) return OUTPOST_TEXT[name];
-  return `${output.amount} ${output.kind.toLowerCase()} every sol for each worker, up to ${slots}`;
+  return `일꾼 한 명당 매 솔 ${output.amount} ${output.kind.toLowerCase()}, 최대 ${slots}명`;
 }
 
 function outpostOffers(state, place) {
@@ -226,10 +226,10 @@ function outpostOffers(state, place) {
 
 /** Who runs a place that was taken from you. */
 function describeHolders({ heldBy, raiders, theirWorker }) {
-  const guardsThere = raiders ? `${raiders} guard${raiders > 1 ? 's' : ''}` : 'no guards';
+  const guardsThere = raiders ? `${raiders}명이 지킵니다` : '경비 없음';
   return theirWorker
-    ? { alarm: `${heldBy} took it.`, text: `One worker, ${guardsThere}. They keep what it makes` }
-    : { alarm: `${heldBy} took it.`, text: `${guardsThere} and no worker, so it makes nothing` };
+    ? { alarm: `${heldBy}이(가) 차지했습니다.`, text: `일꾼 하나, ${guardsThere}. 생산물은 그들이 가집니다` }
+    : { alarm: `${heldBy}이(가) 차지했습니다.`, text: `${guardsThere}만 있고 일꾼이 없어 아무것도 생산하지 못합니다` };
 }
 
 /** A mine that could do better with one more pair of hands. */
@@ -240,14 +240,14 @@ function roomForMore(outpost) {
 
 /** The words under the name. `alarm` comes first and in red. */
 function describe(place, outpost, project) {
-  if (project) return { text: `${project.name}, being built` };
-  if (place.state === 'Surveyed') return { text: 'You have been here. Build something?' };
-  if (place.state !== 'Exploited') return { text: PLACE_TEXT[place.kind] };
-  if (!outpost) return { text: 'Your outpost' };
+  if (project) return { text: `${project.name}, 건설 중` };
+  if (place.state === '조사됨') return { text: '여기 와 본 적이 있습니다. 무언가 지을까요?' };
+  if (place.state !== '개발됨') return { text: PLACE_TEXT[place.kind] };
+  if (!outpost) return { text: '당신의 전초기지' };
   if (outpost.heldBy) return describeHolders(outpost);
-  if (outpost.silent) return { alarm: 'No contact.', text: 'It could be the radio, or an attack' };
-  if (isIdle(outpost)) return { alarm: 'Nobody works here.', text: 'It makes nothing until somebody does' };
-  if (outpost.buildings) return { text: `${workersAt(outpost)} at work`, output: leftOver(outpost) };
+  if (outpost.silent) return { alarm: '교신 없음.', text: '무전 문제일 수도, 공격일 수도 있습니다' };
+  if (isIdle(outpost)) return { alarm: '여기서 일하는 사람이 없습니다.', text: '누군가 일하기 전까지는 아무것도 생산하지 못합니다' };
+  if (outpost.buildings) return { text: `${workersAt(outpost)}명 작업 중`, output: leftOver(outpost) };
   const staff = outpost.staff.length ? `. ${listOf(outpost.staff)} at work` : '';
   return { text: `${outpost.name}${staff}${roomForMore(outpost)}`, output: outputOf(outpost) };
 }
@@ -259,11 +259,11 @@ function actionFor(state, place, outpost, choice, queries) {
   const project = buildingAt(state, place.id);
   if (project) return { type: 'building', solsLeft: project.sols };
   const trip = tripTo(state, place.id);
-  if (trip) return { type: 'underWay', isOutbound: trip.phase === 'Outbound', solsLeft: trip.sols };
-  const reason = place.state === 'Exploited' ? '' : outOfReach(state, place);
+  if (trip) return { type: 'underWay', isOutbound: trip.phase === '출발함', solsLeft: trip.sols };
+  const reason = place.state === '개발됨' ? '' : outOfReach(state, place);
   if (reason)
     return { type: 'blocked', reason, way: wayToReach(state, place), drone: droneLook(state, place) };
-  if (place.state === 'Detected')
+  if (place.state === '탐지됨')
     return {
       type: 'trip',
       plan: tripPlan(state, place, choice, queries),
@@ -274,13 +274,13 @@ function actionFor(state, place, outpost, choice, queries) {
 
 function headingOf(place, outpost) {
   if (outpost?.buildings)
-    return { title: outpost.name, name: 'Part of your colony', base: outpost.buildings };
+    return { title: outpost.name, name: '당신 콜로니의 일부', base: outpost.buildings };
   return { title: PLACE_NAMES[place.kind], name: place.name };
 }
 
 /** A place somebody could go to, or already lives at. */
 export function placeScreen(state, place, choice, queries) {
-  const isOurs = place.state === 'Exploited';
+  const isOurs = place.state === '개발됨';
   const outpost = isOurs ? outpostAt(state, place.id) : null;
   const action = actionFor(state, place, outpost, choice, queries);
   const canGo = action.type === 'trip';
@@ -310,15 +310,15 @@ export function travellerScreen(place) {
       title: 'Raiders',
       name,
       picture: 'RaidRover',
-      text: left ? `Here in ${sols(left)}` : 'Almost here',
+      text: left ? `${sols(left)} 뒤 도착` : '거의 다 왔습니다',
       isThreat: true,
     };
-  const arrival = kind === 'TeamDrone' ? `Reports back in ${sols(left)}` : `${sols(left)} to go`;
+  const arrival = kind === 'TeamDrone' ? `${sols(left)} 뒤 보고` : `${sols(left)} 남음`;
   return {
     title: PLACE_NAMES[kind],
     name,
     picture: { TeamFly: 'Hopper', TeamDrone: 'Drone' }[kind] || 'Rover',
-    text: left ? arrival : 'Almost there',
+    text: left ? arrival : '거의 다 왔습니다',
     isThreat: false,
   };
 }
@@ -326,16 +326,16 @@ export function travellerScreen(place) {
 export const placeById = (state, id) => placesOnMap(state).find((place) => place.id === id);
 
 function placeStatus(state, place) {
-  if (tripTo(state, place.id)) return { status: 'Team there' };
-  if (place.outposts.length) return { status: 'Build here' };
-  return place.state === 'Surveyed' ? { status: 'Visited' } : { fuel: place.fuel, isWalk: place.walk };
+  if (tripTo(state, place.id)) return { status: '팀 도착' };
+  if (place.outposts.length) return { status: '여기 짓기' };
+  return place.state === '조사됨' ? { status: '방문함' } : { fuel: place.fuel, isWalk: place.walk };
 }
 
 /** Places somebody could go or build, nearest first within each kind. */
 export function destinations(state) {
   const visible = visiblePlaces(state);
   const reachable = visible
-    .filter((p) => p.reachable && p.state !== 'Exploited' && !NOT_A_DESTINATION.test(p.kind))
+    .filter((p) => p.reachable && p.state !== '개발됨' && !NOT_A_DESTINATION.test(p.kind))
     .sort((a, b) => a.fuel - b.fuel);
   const toRow = (place) => ({
     id: place.id,
@@ -347,13 +347,13 @@ export function destinations(state) {
   const buildable = reachable.filter((p) => p.outposts.length);
   const unvisited = reachable.filter((p) => !p.outposts.length);
   const byKind = MAP_FILTERS.slice(1).map((filter) => ({
-    title: filter[0] === 'Bases' ? 'Marked' : filter[1],
+    title: filter[0] === 'Bases' ? '표시됨' : filter[1],
     places: unvisited.filter((p) => kindsIn(filter).includes(p.kind)).map(toRow),
   }));
   return {
-    groups: [{ title: 'Ready to build on', places: buildable.map(toRow) }, ...byKind].filter(
+    groups: [{ title: '건설 가능', places: buildable.map(toRow) }, ...byKind].filter(
       (group) => group.places.length,
     ),
-    tooFar: visible.filter((p) => !p.reachable && p.state === 'Detected').length,
+    tooFar: visible.filter((p) => !p.reachable && p.state === '탐지됨').length,
   };
 }

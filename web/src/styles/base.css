@@ -1,3 +1,17 @@
+@font-face {
+  font-family: 'Noto Sans KR';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/nsk-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Noto Sans KR';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/nsk-700.woff2') format('woff2');
+}
 /* The page, the bars, buttons and windows */
 :root {
   color-scheme: dark;
@@ -35,6 +49,7 @@ body {
   color: var(--ink);
   font:
     500 16px/1.4 'Saira Semi Condensed',
+    'Noto Sans KR',
     'Arial Narrow',
     sans-serif;
   -webkit-tap-highlight-color: transparent;

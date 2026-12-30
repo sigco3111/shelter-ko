@@ -57,11 +57,11 @@ namespace Shelter.Logic.Colony
         /// <summary>One more colony for a game that is under way (asked for, 2026-12-23). Null, or why not.</summary>
         public string InviteColony()
         {
-            if (Neighbours >= MostNeighbours) return "there is no room for more colonies around here";
+            if (Neighbours >= MostNeighbours) return "이 근처에는 더 세울 콜로니 자리가 없습니다";
             List<ColonyProfile> unused = ColonyRoster.Others.Concat(ColonyRoster.Latecomers)
                 .Where(p => _rivals.Concat(_strangers).All(r => r.Id != p.Id))
                 .ToList();
-            if (unused.Count == 0) return "every colony there is has landed already";
+            if (unused.Count == 0) return "세울 만한 곳에는 이미 모두 착륙했습니다";
             Settle(unused[_rng.NextInt(0, unused.Count)], Sol + SolsUntilInvitedLand, lands: true);
             ElectLeaders(_rng);
             StockCellars(_rng);

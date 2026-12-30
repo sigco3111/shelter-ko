@@ -15,8 +15,8 @@ const carriers = (state, { item }) =>
     .sort((a, b) => b.levels[SKILL.combat] - a.levels[SKILL.combat])
     .map((person) => ({
       go: `giveGun|${person.id}|${item}`,
-      title: `Give it to ${person.name}`,
-      note: person.gun ? `Instead of ${person.gun.name}` : 'They carry it on duty',
+      title: `${person.name}에게 주기`,
+      note: person.gun ? `${person.gun.name} 대신` : '근무할 때 가지고 다닙니다',
     }));
 
 const withFamily = (item) => ({
@@ -39,7 +39,7 @@ export function gunsScreen(state, picked) {
   if (holder)
     return {
       detail: withFamily(holder.gun),
-      takeBack: { label: `Take it back from ${holder.name}`, go: `takeGun|${holder.id}` },
+      takeBack: { label: `${holder.name}에게서 회수`, go: `takeGun|${holder.id}` },
     };
   return {
     progress: `${state.luxuries.gunsFound} of ${Object.keys(GUNS).length} found`,
@@ -56,14 +56,14 @@ export function gunOffer(state, { gun, humanoid, weapon }) {
   return [
     {
       go: gun ? `open|guns|${gun.item}` : 'open|guns',
-      title: gun ? gun.name : 'A gun from the wall',
-      note: gun ? familyOf(gun).name : 'Give them one you collected',
+      title: gun ? gun.name : '벽에 걸린 총',
+      note: gun ? familyOf(gun).name : '모아 둔 총 중 하나를 줍니다',
     },
   ];
 }
 
 export const gunsLink = ({ luxuries, crew }) => ({
   go: 'open|guns',
-  title: 'Guns you collected',
-  note: `You have ${luxuries.owned.filter(isGun).length + crew.filter((c) => c.gun).length}`,
+  title: '모아 둔 총',
+  note: `보유 ${luxuries.owned.filter(isGun).length + crew.filter((c) => c.gun).length}`,
 });

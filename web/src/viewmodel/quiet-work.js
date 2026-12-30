@@ -11,9 +11,9 @@ const SMALL_RISK = 0.1;
 const WELL_SCOUTED = 2;
 
 export function oddsText(odds) {
-  if (odds >= 0.75) return { text: 'Should work', mood: 'good' };
-  if (odds >= 0.5) return { text: 'Could go either way', mood: 'even' };
-  return { text: odds >= 0.25 ? 'Long shot' : 'Almost hopeless', mood: 'bad' };
+  if (odds >= 0.75) return { text: '될 것 같습니다', mood: 'good' };
+  if (odds >= 0.5) return { text: '반반입니다', mood: 'even' };
+  return { text: odds >= 0.25 ? '가망이 적습니다' : '거의 가망 없습니다', mood: 'bad' };
 }
 
 /** Everything one of your people could do there without being seen, with the odds of your best one. */
@@ -50,8 +50,8 @@ export function agentCandidates(state, rival, kind, chosen, forecast) {
 
 export function quietRisk(rival, kind, caught) {
   const advice =
-    kind !== MISSION.scout && (rival.intel || 0) < WELL_SCOUTED ? ' Scout them first, it helps.' : '';
-  if (caught > HIGH_RISK) return `Very dangerous. They will probably be caught.${advice}`;
-  if (caught > SOME_RISK) return `Dangerous. They may well be caught.${advice}`;
-  return caught > SMALL_RISK ? `Some risk of being caught.${advice}` : 'Hardly any risk.';
+    kind !== MISSION.scout && (rival.intel || 0) < WELL_SCOUTED ? ' 먼저 정찰하면 도움이 됩니다.' : '';
+  if (caught > HIGH_RISK) return `매우 위험합니다. 아마 붙잡힐 것입니다.${advice}`;
+  if (caught > SOME_RISK) return `위험합니다. 붙잡힐 가능성이 큽니다.${advice}`;
+  return caught > SMALL_RISK ? `붙잡힐 위험이 조금 있습니다.${advice}` : '위험이 거의 없습니다.';
 }

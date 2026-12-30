@@ -10,20 +10,20 @@ export const TOP_LEVEL = 5;
 
 /** Name and icon, in the order the rules number them. */
 export const SKILLS = [
-  ['Building', 'wrench'],
-  ['Farming', 'Food'],
-  ['Scouting', 'map'],
-  ['Combat', 'aim'],
-  ['Spying', 'eye'],
+  ['건설', 'wrench'],
+  ['농사', 'Food'],
+  ['정찰', 'map'],
+  ['전투', 'aim'],
+  ['첩보', 'eye'],
 ];
 
 /** What somebody in security can be taught, by the number the rules use: key, name, what it does. */
 export const TALENTS = [
-  ['Tracking', 'Tracking', 'Finds hidden outlaw camps'],
-  ['Evasion', 'Evasion', 'Gets away when spotted'],
-  ['Surveillance', 'Surveillance', 'Learns twice as much on a visit'],
-  ['ElectronicWarfare', 'Electronic warfare', 'Blinds turrets. Nobody can hack your robots'],
-  ['JiuJitsu', 'Close combat', 'Takes people alive and gets hurt less'],
+  ['Tracking', '추적', '숨은 무법자 야영지를 찾아냅니다'],
+  ['Evasion', '회피', '발각되면 빠져나갑니다'],
+  ['Surveillance', '감시', '방문할 때 두 배로 배웁니다'],
+  ['ElectronicWarfare', '전자전', '포탑을 눈멀게 합니다. 아무도 당신 로봇을 해킹할 수 없습니다'],
+  ['JiuJitsu', '근접 전투', '사람을 사로잡고 덜 다칩니다'],
 ];
 export const MOST_TALENTS = 3;
 
@@ -32,16 +32,16 @@ export const SKILL_FOR_BUILDING = { Greenhouse: 1, Workshop: 0 };
 
 /** Weapon and armour together, worst first. */
 export const GEAR_NAMES = [
-  'Standard rifle and suit',
-  'Scoped rifle, chest plates',
-  'Heavy rifle, full plates',
-  'Shoulder cannon, power frame',
+  '기본 소총과 슈트',
+  '조준경 소총, 가슴 장갑',
+  '중소총, 전신 장갑',
+  '어깨 기관포, 동력 프레임',
 ];
 
 /** The same for a robot, which starts with nothing. */
 export const ROBOT_GEAR_NAMES = [
-  'No gun, bare frame',
-  'Rifle, gold armour',
-  'Heavy rifle, full gold armour',
-  'Arm cannon, laser eyes, all black',
+  '무기 없음, 맨 몸체',
+  '소총, 금장 갑옷',
+  '중소총, 전신 금장 갑옷',
+  '팔 기관포, 레이저 눈, 올 블랙',
 ];

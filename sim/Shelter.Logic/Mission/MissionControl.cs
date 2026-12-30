@@ -39,30 +39,29 @@ namespace Shelter.Logic.Mission
             {
                 return new[]
                 {
-                    new Objective("power", "Raise the array",
-                        "Nothing else runs without it. The descent stage batteries will " +
-                        "not last the week.",
+                    new Objective("power", "태양광 패널 세우기",
+                        "이것 없이는 아무것도 돌아가지 않습니다. 하강 단계의 전지는 " +
+                        "일주일도 못 갑니다.",
                         c => HasWorking(c, ModuleType.Generator), "build"),
 
-                    new Objective("water", "Close the water loop",
-                        "Every drop you brought is every drop you have. The reclaimer " +
-                        "does not make water — it stops you losing it.",
+                    new Objective("water", "물 순환 고리 완성",
+                        "가져온 물이 전부입니다. 재순환기는 물을 만드는 것이 아니라 " +
+                        "잃지 않게 막아 줍니다.",
                         c => HasWorking(c, ModuleType.LifeSupport), "build"),
 
-                    new Objective("food", "Get something growing",
-                        "Rations are finite and the next ship is a long way off. " +
-                        "Somebody has to be in the bay for anything to grow.",
+                    new Objective("food", "작물 기르기",
+                        "식량은 한정되어 있고 다음 배는 아주 멉니다. " +
+                        "무언가 자라려면 누군가 온실에 있어야 합니다.",
                         c => HasWorkingAndStaffed(c, ModuleType.Greenhouse), "crew"),
 
-                    new Objective("site", "Find high ground",
-                        "The dish at the base cannot see Earth over the horizon without a " +
-                        "relay mast on high ground. There is a ridge on the map. Send " +
-                        "somebody to survey it.",
+                    new Objective("site", "높은 곳 찾기",
+                        "기지의 안테나는 높은 곳에 중계 기둥이 없으면 지평선 너머 지구를 " +
+                        "볼 수 없습니다. 지도에 능선이 있습니다. 누군가를 보내 조사하세요.",
                         c => c.HasTransmissionSite, "map"),
 
-                    new Objective("comms", "Get a signal home",
-                        "Build a Comms Array. Until it is up, nobody on Earth knows whether the landing " +
-                        "was survived. Nothing is coming, because nobody knows to send it.",
+                    new Objective("comms", "지구와 교신",
+                        "통신 안테나를 지으세요. 완성되기 전까지 지구에서는 이 착륙이 " +
+                        "성공했는지 알 수 없습니다. 아무도 보낼 줄 모르니 아무것도 오지 않습니다.",
                         c => HasWorking(c, ModuleType.CommsArray), "build"),
                 };
             }
@@ -79,34 +78,36 @@ namespace Shelter.Logic.Mission
             {
                 return new[]
                 {
-                    new Objective("ice", "Secure a source of water",
-                        "The loop always leaks. Find ice on the map, build an Ice Mine on it, and " +
-                        "give two people Outpost duty. Upgrading the reclaimer to halve the leak also counts.",
+                    new Objective("ice", "물 공급원 확보",
+                        "순환은 언제나 샙니다. 지도에서 얼음을 찾아 그 위에 얼음 광산을 짓고 " +
+                        "두 사람에게 전초기지 근무를 주세요. 재순환기를 업그레이드해 누수를 " +
+                        "반으로 줄여도 됩니다.",
                         c => c.Outposts.Any(o => o.StaffingFraction > 0.0
                                  && o.Definition.ProductionPerSol.ContainsKey(ResourceKind.LifeSupport))
                              || c.WaterRecoveryRate >= WaterRecovery.Tier2, "map"),
 
-                    new Objective("robots", "Build your second robot",
-                        "A robot bay is where they are built and charged. They need power, and nothing else.",
+                    new Objective("robots", "두 번째 로봇 만들기",
+                        "로봇 격납고에서 로봇을 만들고 충전합니다. 로봇에게 필요한 것은 전력뿐입니다.",
                         c => c.Humanoids.Count() >= 2, "build"),
 
-                    new Objective("bay", "Build a vehicle bay",
-                        "The rover only goes so far. Anything better has to be assembled under cover.",
+                    new Objective("bay", "차량고 짓기",
+                        "로버로는 한계가 있습니다. 더 좋은 것은 지붕 아래에서 조립해야 합니다.",
                         c => c.HasOperationalVehicleBay || c.Vehicle.CanFly, "build"),
 
-                    new Objective("hopper", "Build a hopper",
-                        "It flies. Canyon floors and far rings open up, for a lot more fuel. " +
-                        "Find it at the bottom of the Build list once the bay is running.",
+                    new Objective("hopper", "호퍼 건조",
+                        "날아갑니다. 연료를 훨씬 많이 쓰는 대신 협곡 바닥과 먼 고리가 열립니다. " +
+                        "차량고가 돌아가면 건설 목록 맨 아래에서 찾을 수 있습니다.",
                         c => c.Vehicle.CanFly, "build"),
 
-                    new Objective("twelve", "Twelve strong",
-                        "People and robots together. Every pod from Earth has the parts for one more robot.",
+                    new Objective("twelve", "열두 명",
+                        "사람과 로봇을 합쳐서. 지구에서 오는 포드마다 로봇 한 대 분량의 부품이 " +
+                        "들어 있습니다.",
                         c => c.LivingCrew.Count() >= 12, "crew"),
 
-                    new Objective("signal", "Find who is transmitting",
-                        "Something at the far edge of the map has been calling since before you " +
-                        "landed. Upgrade the Comms Array to hear where it is, then fly the hopper " +
-                        "there. It takes 132 fuel, close to a full tank.",
+                    new Objective("signal", "송신자를 찾아내기",
+                        "지도 저 끝에서 당신이 내리기 전부터 무언가가 신호를 보내고 있습니다. " +
+                        "통신 안테나를 업그레이드해 위치를 듣고, 호퍼로 그곳까지 날아가세요. " +
+                        "연료가 132 드는데, 거의 한 탱크 분량입니다.",
                         SignalFound, "map"),
                 };
             }

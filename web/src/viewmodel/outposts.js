@@ -13,8 +13,8 @@ export function guardPost(state, outpost) {
   return {
     outpostId: outpost.id,
     isGuarded,
-    title: isGuarded ? `${listOf(outpost.guards)} on guard` : 'Nobody on guard',
-    note: isGuarded ? 'Spies and raiders think twice' : 'Workers cannot stop thieves or raiders',
+    title: isGuarded ? `${listOf(outpost.guards)} 경비 중` : '경비 없음',
+    note: isGuarded ? '첩자와 약탈자가 망설입니다' : '일꾼은 도둑이나 약탈자를 막지 못합니다',
     hasGuards: ours.length > 0,
     someoneIsFree: ours.some((c) => c.free && !c.infirm),
   };
@@ -22,7 +22,7 @@ export function guardPost(state, outpost) {
 
 const amounts = (makes, share) =>
   Object.entries(makes).map(([kind, amount]) => ({
-    kind: kind === 'LifeSupport' ? 'Water' : kind,
+    kind: kind === 'LifeSupport' ? '물' : kind,
     amount: Math.round(amount * share * 10) / 10,
   }));
 
@@ -61,22 +61,22 @@ export const perWorker = ({ makes, slots, buildings }) =>
 /** Nobody is there to do the work, so nothing comes of it. */
 export const isIdle = (outpost) => outpost.slots > 0 && !workersAt(outpost);
 
-/** Its name inside a sentence: "ice mine", "old Vostok base". */
+/** Its name inside a sentence: "얼음 광산", "옛 보스토크 기지". */
 export const inText = ({ name, buildings }) => (buildings ? name.replace(/^Old/, 'old') : name.toLowerCase());
 
 const standingOutposts = (state) => state.outposts.filter((o) => o.site);
 
 /** Names of yours, and how many of the people who lived there before. */
 function whoWorksAt({ staff, locals }) {
-  const theirs = locals ? [`${locals} of their people`] : [];
+  const theirs = locals ? [`그들 중 ${locals}명`] : [];
   return listOf([...staff, ...theirs]);
 }
 
 function staffStatus(outpost) {
-  if (outpost.heldBy) return { status: `Held by ${outpost.heldBy}`, isBad: true };
-  if (outpost.silent) return { status: 'No contact', isBad: true };
+  if (outpost.heldBy) return { status: `${outpost.heldBy}이(가) 점령`, isBad: true };
+  if (outpost.silent) return { status: '교신 없음', isBad: true };
   if (!outpost.slots && !outpost.buildings) return { status: OUTPOST_TEXT[outpost.name] || '', isBad: false };
-  if (isIdle(outpost)) return { status: 'Nobody works here', isBad: true };
+  if (isIdle(outpost)) return { status: '여기서 일하는 사람이 없습니다', isBad: true };
   return { status: whoWorksAt(outpost), isBad: false };
 }
 
@@ -92,7 +92,7 @@ export const ownPlaces = (state) =>
 function buildingRow({ name, kind, perSol, works, down }) {
   const [product] = kind ? asProducts([{ kind, perSol }]) : [];
   let trouble = '';
-  if (!works) trouble = down ? 'Damaged in the fighting' : 'Nobody works here';
+  if (!works) trouble = down ? '전투로 파손됨' : '여기서 일하는 사람이 없습니다';
   return { name: name, product, does: TARGETS[name].forYou, trouble };
 }
 
@@ -105,7 +105,7 @@ function worksAt({ id, offers, work, workLeft, workSols, rail }) {
     offers: offers.map(({ name, cost, sols: takes, why }) => ({
       go: `buildAt|${id}|${name}`,
       title: name,
-      note: `${(why || TARGETS[name].forYou).replace(/\.$/, '')}. ${cost} materials, ${sols(takes)}`,
+      note: `${(why || TARGETS[name].forYou).replace(/\.$/, '')}. 자재 ${cost}, ${sols(takes)}`,
       disabled: Boolean(why),
     })),
   };
@@ -119,9 +119,9 @@ export function visitScreen(state, siteId) {
   const nextPlace = others[(others.indexOf(outpost) + 1) % others.length];
   const worksSomewhere = (person) => state.outposts.some((o) => o.staff.includes(person.name));
   const onTheWay = state.crew.find((c) => c.order === ORDER.outpost && !worksSomewhere(c));
-  let staff = 'Nobody here';
+  let staff = '아무도 없음';
   if (workersAt(outpost)) staff = whoWorksAt(outpost);
-  else if (onTheWay) staff = `${onTheWay.name} is on the way`;
+  else if (onTheWay) staff = `${onTheWay.name}이(가) 오는 중입니다`;
   const needsStaff = outpost.slots > outpost.staff.length && !onTheWay;
   return {
     name: outpost.name,
@@ -154,7 +154,7 @@ function cityRail({ city }) {
 
 export const railLines = (state) => [
   ...state.outposts
-    .filter((o) => o.rail || o.work === 'Rail line')
+    .filter((o) => o.rail || o.work === '철도')
     .map((o) => ({ id: o.site, share: o.rail ? 1 : 1 - o.workLeft / o.workSols })),
   ...cityRail(state),
 ];

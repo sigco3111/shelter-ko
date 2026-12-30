@@ -42,7 +42,7 @@ namespace Shelter.Logic.Colony
             {
                 gang.AttackSol = Sol + SolsOfWarning;
                 gang.IsKnown = true;
-                report.AddNews("raid", gang.Title() + " are coming in " + SolsOfWarning + " sols, " + gang.Men + " of them");
+                report.AddNews("raid", gang.Title() + "이(가) " + SolsOfWarning + "솔 뒤 옵니다. " + gang.Men + "명입니다");
                 return true;
             }
             if (!HoldsSomebody(gang) && _rng.NextDouble() < TakesSomebody && KidnapWorker(gang, report)) return true;
@@ -68,7 +68,7 @@ namespace Shelter.Logic.Colony
         {
             string name = gang.Called();
             gang.Men = Math.Max(0, gang.Men - down);
-            if (gang.Men <= 1) Disband(gang, "That was the end of " + name, report);
+            if (gang.Men <= 1) Disband(gang, name + "의 끝이었습니다", report);
         }
 
         // ------------------------------------------------------ outside the walls ---
@@ -84,7 +84,7 @@ namespace Shelter.Logic.Colony
             CrewMember victim = AliveAmong(place.AssignedCrewIds)[0];
             DetachFromCurrentOutpost(victim);
             Hold(victim, gang);
-            report.AddNews("kidnap", gang.Title() + " took " + victim.Name + " from " + LowerFirst(Called(place)));
+            report.AddNews("kidnap", gang.Title() + "이(가) " + Called(place) + "에서 " + victim.Name + "을(를) 데려갔습니다");
             return true;
         }
 
@@ -109,7 +109,7 @@ namespace Shelter.Logic.Colony
                 _crew.Remove(captive);
                 if (captive.Gun != null) gang.Goods.Add(captive.Gun);
                 gang.Men = Math.Min(LargestGang, gang.Men + 1);
-                report.AddNews("fail", captive.Name + (captive.IsHumanoid ? " works for " : " gave up waiting and joined ") + gang.Called());
+                report.AddNews("fail", captive.Name + (captive.IsHumanoid ? "은(는) 이제 " : "은(는) 기다리다 지쳐 ") + gang.Called() + (captive.IsHumanoid ? "을(를) 위해 일합니다" : "에 합류했습니다"));
             }
         }
 
@@ -132,7 +132,7 @@ namespace Shelter.Logic.Colony
             if (robot != null && gang.Skill >= HackerSkill && !HomeKnows(Talent.ElectronicWarfare) && !HoldsSomebody(gang) && _rng.NextDouble() < HacksRobot)
             {
                 Hold(robot, gang);
-                report.AddNews("kidnap", gang.Title() + " hacked " + robot.Name + " and walked off with it");
+                report.AddNews("kidnap", gang.Title() + "이(가) " + robot.Name + "을(를) 해킹해 데려갔습니다");
                 return;
             }
             bool isOpen = BestTier(ModuleType.Wall) == 0;
@@ -142,9 +142,9 @@ namespace Shelter.Logic.Colony
             {
                 BreakDown(target, report);
                 gang.CostYou += target.Definition.RepairCostMaterials;
-                what = " got past the guards and smashed the " + target.Definition.DisplayName.ToLowerInvariant();
+                what = " 경비를 뚫고 " + target.Definition.DisplayName + "을(를) 부쉈습니다";
             }
-            else what = " sneaked in and took " + TakeSupplies(gang);
+            else what = " 몰래 들어와 " + TakeSupplies(gang) + "을(를) 가져갔습니다";
             report.AddNews("theft", gang.Title() + what + FollowTracks(gang));
         }
 
@@ -173,7 +173,7 @@ namespace Shelter.Logic.Colony
         {
             if (gang.IsKnown || (!HomeKnows(Talent.Tracking) && _rng.NextDouble() >= LeavesTracks)) return "";
             gang.IsKnown = true;
-            return ". Their tracks lead to a camp";
+            return ". 발자국이 야영지로 이어집니다";
         }
 
         private void GetCaught(Gang gang, TickReport report)
@@ -182,7 +182,7 @@ namespace Shelter.Logic.Colony
             string name = gang.Called();
             if (guard == null)
             {
-                report.AddNews("good", gang.Title() + " tried to get in, and ran");
+                report.AddNews("good", gang.Title() + "이(가) 들어오려다 달아났습니다");
                 return;
             }
             Teach(guard, Field.Combat, Experience.PerMission, report);

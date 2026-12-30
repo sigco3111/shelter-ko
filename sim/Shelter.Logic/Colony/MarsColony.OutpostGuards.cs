@@ -34,7 +34,7 @@ namespace Shelter.Logic.Colony
             if (refusal != null) return refusal;
 
             CrewMember best = Defenders().Where(c => !IsOutThere(c)).OrderByDescending(c => c.LevelIn(Field.Combat)).FirstOrDefault();
-            if (best == null) return Guards.Any() ? "no guard is free" : "you have no guards";
+            if (best == null) return Guards.Any() ? "보낼 경비가 없습니다" : "경비가 없습니다";
             return StationGuard(best, outpostId);
         }
 
@@ -52,8 +52,8 @@ namespace Shelter.Logic.Colony
         public string CallGuardHome(string crewId)
         {
             CrewMember guard = CrewById(crewId);
-            if (guard == null || guard.Status == CrewStatus.Dead) return "they are not here";
-            if (guard.Watching == null || IsAway(guard)) return "they are not guarding an outpost";
+            if (guard == null || guard.Status == CrewStatus.Dead) return "그들은 여기 없습니다";
+            if (guard.Watching == null || IsAway(guard)) return "그들은 전초기지를 지키고 있지 않습니다";
             guard.Watching = null;
             return null;
         }
@@ -62,32 +62,32 @@ namespace Shelter.Logic.Colony
         public string LeaveOutpost(string outpostId)
         {
             List<CrewMember> guards = LivingCrew.Where(c => c.Watching == outpostId).ToList();
-            if (guards.Count == 0) return "nobody is on guard there";
+            if (guards.Count == 0) return "그곳에 경비가 없습니다";
             foreach (CrewMember guard in guards) guard.Watching = null;
             return null;
         }
 
         private static string WhyCannotGuard(CrewMember member, string outpostId)
         {
-            if (member == null || member.Status == CrewStatus.Dead) return "they are not here";
-            if (RoleOf(member) != StandingOrder.Guard) return "only guards do that";
-            if (member.Assignment == AssignmentKind.Captive) return "they are being held";
-            if (IsAway(member)) return "they are out on a job";
-            if (!member.IsAvailable) return member.IsInjured ? "they are hurt" : "they are too ill to go";
-            return member.Watching == outpostId ? "they are already there" : null;
+            if (member == null || member.Status == CrewStatus.Dead) return "그들은 여기 없습니다";
+            if (RoleOf(member) != StandingOrder.Guard) return "경비만 할 수 있습니다";
+            if (member.Assignment == AssignmentKind.Captive) return "붙잡혀 있습니다";
+            if (IsAway(member)) return "일하러 나가 있습니다";
+            if (!member.IsAvailable) return member.IsInjured ? "다쳤습니다" : "너무 아파서 갈 수 없습니다";
+            return member.Watching == outpostId ? "이미 그곳에 있습니다" : null;
         }
 
         private string WhyNoRoomForGuardAt(string outpostId)
         {
             OutpostInstance outpost = OutpostById(outpostId);
-            if (outpost == null) return "nothing stands there";
-            if (outpost.Silent) return "find out what happened there first";
-            return LivingCrew.Count(c => c.Watching == outpostId) >= GuardsPerOutpost ? "two guards is plenty there" : null;
+            if (outpost == null) return "그곳에는 아무것도 없습니다";
+            if (outpost.Silent) return "먼저 그곳에 무슨 일이 있었는지 확인하세요";
+            return LivingCrew.Count(c => c.Watching == outpostId) >= GuardsPerOutpost ? "경비 두 명이면 충분합니다" : null;
         }
 
         private string StationGuard(CrewMember guard, string outpostId)
         {
-            if (PendingRaid != null) return "the base is under attack";
+            if (PendingRaid != null) return "기지가 공격받고 있습니다";
             guard.Watching = outpostId;
             DetachFromCurrentModule(guard);
             guard.AssignTo(AssignmentKind.Security);

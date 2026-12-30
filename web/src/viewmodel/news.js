@@ -42,11 +42,11 @@ export function linkFor(event, state, tripSite) {
 
 export function revoltAlert(event, state) {
   const rival = state.rivals.find((r) => event.text.includes(r.name));
-  const text = event.text.replace(/^The revolt at \w+ failed\. /, 'It failed. ');
+  const text = event.text.replace(/^The revolt at \w+ failed\. /, '실패했습니다. ');
   return {
-    title: `Revolt at ${rival.name}`,
+    title: `${rival.name}의 반란`,
     lines: [`${text}.`],
-    buttons: { action: { label: 'See it', go: `look|${rival.id}` } },
+    buttons: { action: { label: '보기', go: `look|${rival.id}` } },
   };
 }
 
@@ -54,20 +54,20 @@ export function deathAlert(events) {
   if (/killed/.test(events[0].text))
     return {
       title: `${listOf(events.map((e) => e.text.split(' — ')[0]))} died`,
-      lines: ['Killed in the fighting.'],
+      lines: ['전투 중 사망.'],
     };
   const wasWater = /life support/.test(events[0].text);
   return {
     title: `${listOf(events.map((e) => e.text.split(' — ')[0]))} died`,
-    lines: [wasWater ? 'The water ran too low.' : 'There was not enough food.'],
-    buttons: { action: { label: 'See why', go: `see|stock|${wasWater ? 'Water' : 'Food'}` } },
+    lines: [wasWater ? '물이 너무 줄었습니다.' : '식량이 부족했습니다.'],
+    buttons: { action: { label: '이유 보기', go: `see|stock|${wasWater ? 'Water' : 'Food'}` } },
   };
 }
 
 /** Somebody out there found the colony. They say why they are pleased, or not. */
 const FIRST_STEPS = {
-  true: 'Send a diplomat to hear what they would trade.',
-  false: 'Keep an eye on them.',
+  true: '외교관을 보내 무엇을 거래할지 들어보세요.',
+  false: '지켜보세요.',
 };
 
 export function helloAlert(event, state) {
@@ -78,10 +78,10 @@ export function helloAlert(event, state) {
   return {
     title: greeting,
     lines: [
-      gift ? `They sent ${gift}.` : rest.map((line) => `${line}.`).join(' '),
-      rival.grudge ? 'They will attack before long, so have people in security.' : FIRST_STEPS[isFriend],
+      gift ? `보낸 것: ${gift}.` : rest.map((line) => `${line}.`).join(' '),
+      rival.grudge ? '곧 공격해 올 것입니다. 보안 인력을 배치하세요.' : FIRST_STEPS[isFriend],
     ],
-    buttons: { action: { label: 'See them', go: `look|${rival.id}` } },
+    buttons: { action: { label: '보기', go: `look|${rival.id}` } },
   };
 }
 
@@ -91,8 +91,8 @@ export function turnedAlert(event, state) {
   const [title, rest] = event.text.split('. ');
   return {
     title,
-    lines: [`${rest}. They will attack before long, so have people in security.`],
-    buttons: { action: { label: 'See them', go: `look|${rival.id}` } },
+    lines: [`${rest}. 곧 공격해 올 것입니다. 보안 인력을 배치하세요.`],
+    buttons: { action: { label: '보기', go: `look|${rival.id}` } },
   };
 }
 
@@ -100,9 +100,9 @@ export function turnedAlert(event, state) {
 export function cityAlert(event, state) {
   if (!/ is open, and the first people/.test(event.text)) return null;
   return {
-    title: `${state.city.name} is open`,
-    lines: ['The first people have moved in. They pay in credits there.'],
-    buttons: { action: { label: 'See it', go: 'see|city' }, dismiss: { label: 'Later' } },
+    title: `${state.city.name}이(가) 문을 열었습니다`,
+    lines: ['처음 사람들이 들어왔습니다. 그곳에서 크레딧으로 값을 치릅니다.'],
+    buttons: { action: { label: '보기', go: 'see|city' }, dismiss: { label: '나중에' } },
   };
 }
 
@@ -112,15 +112,15 @@ export function absorbedAlert(event, state) {
   return {
     title: event.text,
     lines: [ABSORBED_TEXT],
-    buttons: { action: { label: 'See it', go: `look|${rival.id}` } },
+    buttons: { action: { label: '보기', go: `look|${rival.id}` } },
   };
 }
 
 /** Bought, or talked into it. */
 export const joinedAlert = (name, id) => ({
-  title: `${name} is yours`,
+  title: `${name}은(는) 이제 당신 것입니다`,
   lines: [JOINED_TEXT],
-  buttons: { action: { label: 'See it', go: `look|${id}` } },
+  buttons: { action: { label: '보기', go: `look|${id}` } },
 });
 
 /** A colony in trouble wants to become part of yours. The offer stands for a while. */
@@ -128,21 +128,21 @@ export function pleaAlert(event, state) {
   const rival = state.rivals.find((r) => event.text.includes(r.name));
   if (!rival?.plea) return null;
   return {
-    title: `${rival.name} wants to join you`,
+    title: `${rival.name}이(가) 함께하고 싶어 합니다`,
     lines: [PLEA_TEXT],
-    buttons: { action: { label: 'Let them in', go: `letThemJoin|${rival.id}` }, dismiss: { label: 'Later' } },
+    buttons: { action: { label: '들여보내기', go: `letThemJoin|${rival.id}` }, dismiss: { label: '나중에' } },
   };
 }
 
 /** A friend is under attack: by whom, and how strong they are. */
 export function helpAlert(event, state) {
-  const friend = state.rivals.find((r) => r.distress != null && event.text.includes(`${r.name}. They ask`));
+  const friend = state.rivals.find((r) => r.distress != null && event.text.includes(`도움을 청`));
   if (!friend) return null;
   const { name, soldiers } = attackerFacts(state, friend);
   return {
-    title: `${friend.name} asks for help`,
-    lines: [`${name} is attacking them. ${soldiers}`, `Help within ${sols(friend.distress)}.`],
-    buttons: { action: { label: 'See them', go: `see|map|${friend.id}` }, dismiss: { label: 'Not now' } },
+    title: `${friend.name}이(가) 도움을 청합니다`,
+    lines: [`${name}이(가) 그들을 공격하고 있습니다. ${soldiers}`, `${sols(friend.distress)} 안에 도와주세요.`],
+    buttons: { action: { label: '보기', go: `see|map|${friend.id}` }, dismiss: { label: '지금은 안 함' } },
   };
 }
 
@@ -152,11 +152,11 @@ export function campAlert(event, state) {
   const gang = hunt && state.gangs.find((g) => g.id === hunt.rival);
   if (!gang) return null;
   return {
-    title: 'They found the camp',
+    title: '소굴을 찾았습니다',
     lines: [`${event.text}. Nobody has seen them yet.`],
     buttons: {
-      action: { label: 'Take the shot yourself', go: `shootout|${gang.id}` },
-      dismiss: { label: 'Let the team do it' },
+      action: { label: '직접 쏘기', go: `shootout|${gang.id}` },
+      dismiss: { label: '팀에게 맡기기' },
     },
   };
 }
@@ -170,10 +170,10 @@ export function foundAlert(event, state) {
   if (!gang?.hunt.watching) return null;
   return {
     title: event.text,
-    lines: [`They keep watch for ${sols(gang.hunt.watching)}. Then they try an arrest.`],
+    lines: [`${sols(gang.hunt.watching)} 동안 지켜본 뒤 체포를 시도합니다.`],
     buttons: {
-      action: { label: 'Decide', go: `see|map|${gang.id}` },
-      dismiss: { label: 'Leave it to them' },
+      action: { label: '결정하기', go: `see|map|${gang.id}` },
+      dismiss: { label: '그들에게 맡기기' },
     },
   };
 }
@@ -183,21 +183,21 @@ export function brokeAlert(event, state) {
   if (!gang) return null;
   const [more] = state.huntBudgets;
   return {
-    title: 'Your hunter needs money',
+    title: '추적자에게 자금이 필요합니다',
     lines: [
       `${event.text}. Without it they go on slowly.`,
-      `They have cost you ${gang.costYou}. The hunt has cost ${gang.huntCost}.`,
+      `지금까지 입은 피해 ${gang.costYou}, 추적 비용 ${gang.huntCost}.`,
     ],
     buttons: {
-      action: { label: `Send ${more} materials`, go: `addToHunt|${gang.id}|${more}` },
-      dismiss: { label: 'Later' },
+      action: { label: `자재 ${more} 보내기`, go: `addToHunt|${gang.id}|${more}` },
+      dismiss: { label: '나중에' },
     },
   };
 }
 
 /** What an outlaw left behind, on show. */
 export function haulAlert(event, state) {
-  const [how, had = ''] = event.text.split(' They had: ');
+  const [how, had = ''] = event.text.split(' 가지고 있던 것: ');
   const [title, ...rest] = how.split('. ');
   const names = had.split(', ');
   const items = state.luxuries.owned.filter((item) => names.includes(item.name)).slice(-MOST_SHOWN);
@@ -205,11 +205,11 @@ export function haulAlert(event, state) {
   const hasGun = items.some(isGun);
   return {
     title: title.replace(/\.$/, ''),
-    lines: [rest.join('. '), others.length ? `Also: ${others.join(', ')}.` : ''],
+    lines: [rest.join('. '), others.length ? `그 밖에: ${others.join(', ')}.` : ''],
     buttons: {
       items,
-      ...(hasGun && { action: { label: 'See the guns', go: 'see|guns' } }),
-      dismiss: { label: 'Good' },
+      ...(hasGun && { action: { label: '총 보기', go: 'see|guns' } }),
+      dismiss: { label: '좋습니다' },
     },
   };
 }
@@ -220,28 +220,28 @@ export function kidnapAlert(event, state) {
   if (!gang) return null;
   const [victim] = gang.holds;
   return {
-    title: `${victim} was taken`,
+    title: `${victim}이(가) 끌려갔습니다`,
     lines: [
       `${event.text}.`,
-      `They want ${state.ransom} materials. In ${sols(gang.joinsIn)} ${victim} joins them.`,
+      `자재 ${state.ransom}을(를) 요구합니다. ${sols(gang.joinsIn)} 뒤에는 ${victim}이(가) 그들과 합류합니다.`,
     ],
-    buttons: { action: { label: 'See their camp', go: `see|map|${gang.id}` }, dismiss: { label: 'Not now' } },
+    buttons: { action: { label: '소굴 보기', go: `see|map|${gang.id}` }, dismiss: { label: '지금은 안 함' } },
   };
 }
 
 /** Our people could not drive them off: who was hurt, and a way to send more. */
 export function moreHelpAlert(event, state) {
-  const friend = state.rivals.find((r) => event.text.includes(`${r.name} asks for more help`));
+  const friend = state.rivals.find((r) => event.text.includes(`${r.name}이(가) 도움을 더 청합니다`));
   if (friend?.distress == null) return null;
   const [failed, ...rest] = event.text.split('. ');
   return {
-    title: `${friend.name} needs more help`,
+    title: `${friend.name}에게 도움이 더 필요합니다`,
     lines: [
       `${failed}.`,
       ...rest.slice(0, -1).map((line) => `${line}.`),
-      `They hold out for ${sols(friend.distress)}.`,
+      `${sols(friend.distress)} 동안 버팁니다.`,
     ],
-    buttons: { action: { label: 'Send more', go: `see|map|${friend.id}` }, dismiss: { label: 'Not now' } },
+    buttons: { action: { label: '더 보내기', go: `see|map|${friend.id}` }, dismiss: { label: '지금은 안 함' } },
   };
 }
 
@@ -251,8 +251,8 @@ export function reliefAlert(event) {
   return {
     title: saved,
     lines: [
-      losses.length ? `${losses.join('. ')}.` : 'Nobody was hurt.',
-      'They will find a way to thank you.',
+      losses.length ? `${losses.join('. ')}.` : '다친 사람은 없습니다.',
+      '그들은 어떻게든 감사할 방법을 찾을 것입니다.',
     ],
   };
 }
@@ -262,7 +262,7 @@ export function thanksAlert(event, state) {
   const rival = state.rivals.find((r) => event.text.startsWith(r.name));
   const item = itemInNews(event, state);
   return {
-    title: `${leaderName(rival)} says thank you`,
+    title: `${leaderName(rival)}이(가) 고맙다고 합니다`,
     lines: [`${event.text}.`, item && storyOf(item)],
     buttons: { item },
   };
@@ -274,8 +274,8 @@ export function treasureAlert(event, state) {
   if (!item) return null;
   return {
     title: item.name,
-    lines: ['Your team brought this home.', storyOf(item)],
-    buttons: { item, dismiss: { label: 'Keep it' } },
+    lines: ['팀이 이것을 가져왔습니다.', storyOf(item)],
+    buttons: { item, dismiss: { label: '가지기' } },
   };
 }
 
@@ -283,8 +283,8 @@ const FAILED = /got nowhere with|caught | drove off /,
   REFUSED = /will not sell|will not talk/;
 
 function titleOf({ kind, text }, name) {
-  if (kind !== 'fail') return `Report from ${name}`;
-  return REFUSED.test(text) ? `${name} says no` : `It went wrong at ${name}`;
+  if (kind !== 'fail') return `${name} 보고`;
+  return REFUSED.test(text) ? `${name}: 거절` : `${name}에서 일이 틀어졌습니다`;
 }
 
 /** Somebody you sent, or a drone, is back from another colony: what came of it, and what is known there now. */
@@ -292,15 +292,15 @@ export function spyAlert(event, state) {
   const rival = state.rivals.find((r) => !r.beaten && event.text.includes(r.name));
   if (!rival || (event.kind === 'fail' && !FAILED.test(event.text) && !REFUSED.test(event.text))) return null;
   const known = [
-    rival.people && `${rival.people} people`,
-    rival.strength != null && `${rival.strength} soldiers`,
+    rival.people && `${rival.people}명`,
+    rival.strength != null && `병력 ${rival.strength}`,
   ].filter(Boolean);
   return {
     title: titleOf(event, rival.name),
-    lines: [`${event.text}.`, known.length > 0 && `They have ${listOf(known)}.`].filter(Boolean),
+    lines: [`${event.text}.`, known.length > 0 && `보유: ${listOf(known)}.`].filter(Boolean),
     buttons: {
-      action: { label: 'All we know', go: `see|map|${rival.id}|about` },
-      dismiss: { label: 'Good' },
+      action: { label: '알려진 것 전부', go: `see|map|${rival.id}|about` },
+      dismiss: { label: '좋습니다' },
     },
   };
 }
@@ -312,17 +312,17 @@ export function priceAlert(event, state) {
   const { price, last, sols: left } = rival.sale;
   const canPay = state.resources.find((r) => r.name === 'Materials').amount >= price;
   return {
-    title: `${rival.name} would sell`,
+    title: `${rival.name}이(가) 팔려고 합니다`,
     lines: [
-      `${price} materials for the whole colony: its buildings, its people and what they own.`,
-      last ? `It is their last price. ${sols(left)} left.` : 'You can pay, or ask for less.',
+      `콜로니 전체 값은 자재 ${price}: 건물, 사람, 그들이 가진 것 전부입니다.`,
+      last ? `마지막 가격입니다. ${sols(left)} 남았습니다.` : '값을 치르거나, 깎아 달라고 할 수 있습니다.',
     ],
     buttons: {
       action:
         canPay && last
-          ? { label: 'Buy it', go: `buy|${rival.id}` }
-          : { label: 'See the offer', go: `see|map|${rival.id}|talk` },
-      dismiss: { label: 'Later' },
+          ? { label: '사기', go: `buy|${rival.id}` }
+          : { label: '제안 보기', go: `see|map|${rival.id}|talk` },
+      dismiss: { label: '나중에' },
     },
   };
 }
@@ -332,11 +332,11 @@ export function biddingAlert(event, state) {
   const rival = state.rivals.find((r) => event.text.startsWith(r.name));
   if (!rival?.bidding) return null;
   return {
-    title: `${rival.name} looks for a new home`,
-    lines: ['They cannot go on alone.', BIDDING_TEXT],
+    title: `${rival.name}이(가) 새 보금자리를 찾습니다`,
+    lines: ['혼자서는 버틸 수 없습니다.', BIDDING_TEXT],
     buttons: {
-      action: { label: 'Make an offer', go: `see|map|${rival.id}|talk` },
-      dismiss: { label: 'Leave it' },
+      action: { label: '제안하기', go: `see|map|${rival.id}|talk` },
+      dismiss: { label: '그냥 두기' },
     },
   };
 }
@@ -347,13 +347,13 @@ export function termsAlert(event, state) {
   if (!rival?.terms) return null;
   const { terms } = rival;
   return {
-    title: `${rival.name} names its terms`,
+    title: `${rival.name}이(가) 조건을 내겁니다`,
     lines: [`${termsText(terms)}.`, terms.why ? `${asLabel(terms.why)}.` : `${termsOutcome(rival)}.`],
     buttons: {
       action: terms.why
-        ? { label: 'See them', go: `see|map|${rival.id}|talk` }
-        : { label: 'Agree', go: `acceptTerms|${rival.id}` },
-      dismiss: { label: 'Later' },
+        ? { label: '보기', go: `see|map|${rival.id}|talk` }
+        : { label: '동의', go: `acceptTerms|${rival.id}` },
+      dismiss: { label: '나중에' },
     },
   };
 }
@@ -361,14 +361,14 @@ export function termsAlert(event, state) {
 /** The thing that would fix it is being built already: finish it sooner. */
 function rushAlert(stock, { name, sols: solsLeft, offer }) {
   return {
-    title: `${stock.name} is running out`,
+    title: `${stock.name}이(가) 바닥나고 있습니다`,
     lines: [
-      `${sols(stock.sols)} left.`,
-      `${name} is ${solsLeft == null ? 'not getting built' : `ready in ${sols(solsLeft)}`}.`,
+      `${sols(stock.sols)} 남았습니다.`,
+      `${name}: ${solsLeft == null ? '건설 중 아님' : `${sols(solsLeft)} 뒤 완공`}`,
     ],
     buttons: {
-      action: { label: `Rush it, ${offer.cost} materials`, go: offer.go },
-      dismiss: { label: 'Wait' },
+      action: { label: `서두르기, 자재 ${offer.cost}`, go: offer.go },
+      dismiss: { label: '기다리기' },
     },
   };
 }
@@ -381,8 +381,8 @@ export function shortageAlert(stock, remedy, underWay) {
     title: `${stock.name} is running out`,
     lines: [`${sols(stock.sols)} left.`, remedy ? `${remedy.text}.` : ''],
     buttons: canOpenRemedy
-      ? { action: { label: 'Do it', go: remedy.do.replace(/^open/, 'see') }, dismiss: { label: 'Later' } }
-      : { action: { label: 'See why', go: `see|stock|${stock.name}` } },
+      ? { action: { label: '실행', go: remedy.do.replace(/^open/, 'see') }, dismiss: { label: '나중에' } }
+      : { action: { label: '이유 보기', go: `see|stock|${stock.name}` } },
   };
 }
 
@@ -391,26 +391,26 @@ export function outpostAlert({ text }, state) {
   const said = text.toLowerCase();
   const isLost = /took over|driven off/.test(said);
   const outpost = state.outposts.find((o) => said.includes(o.name.toLowerCase()) && (!isLost || o.heldBy));
-  const name = outpost ? `the ${inText(outpost)}` : 'your base';
+  const name = outpost ? `${inText(outpost)}` : '당신의 기지';
   const lines = [`${text}.`];
   if (isLost && outpost) {
-    lines.push('They keep what it makes until you take it back.');
-    const action = { label: 'Send help', go: `see|map|${outpost.site}` };
-    return { title: `You lost ${name}`, lines, buttons: { action, dismiss: { label: 'Later' } } };
+    lines.push('되찾을 때까지 그들이 만든 것을 가집니다.');
+    const action = { label: '지원 보내기', go: `see|map|${outpost.site}` };
+    return { title: `${name}을(를) 잃었습니다`, lines, buttons: { action, dismiss: { label: '나중에' } } };
   }
   if (/caught one/.test(said)) {
-    const action = { label: 'See the prisoner', go: 'see|prisoner' };
-    return { title: `You have ${name} back`, lines, buttons: { action, dismiss: { label: 'Later' } } };
+    const action = { label: '포로 보기', go: 'see|prisoner' };
+    return { title: `${name}을(를) 되찾았습니다`, lines, buttons: { action, dismiss: { label: '나중에' } } };
   }
-  return { title: /took back|yours again/.test(said) ? `You have ${name} back` : `News from ${name}`, lines };
+  return { title: /took back|yours again/.test(said) ? `${name}을(를) 되찾았습니다` : `${name} 소식`, lines };
 }
 
 /** Who moved in, where they came from and what they can do. */
 export function newcomersAlert(people) {
   const [first] = people;
   return {
-    title: people.length > 1 ? `${people.length} people moved in` : `${first.name} moved in`,
-    lines: ['Tap somebody to see more.'],
+    title: people.length > 1 ? `${people.length}명이 이사 왔습니다` : `${first.name}이(가) 이사 왔습니다`,
+    lines: ['사람을 눌러 자세히 보세요.'],
     buttons: { people },
   };
 }
@@ -418,42 +418,42 @@ export function newcomersAlert(people) {
 export function breakthroughAlert(id, state) {
   const [text, link] = BREAKTHROUGHS[id];
   return {
-    title: `Breakthrough: ${state.science.names[id].toLowerCase()}`,
+    title: `돌파구: ${state.science.names[id]}`,
     lines: [`${text}.`],
-    buttons: link && { action: { label: link[0], go: link[1] }, dismiss: { label: 'Later' } },
+    buttons: link && { action: { label: link[0], go: link[1] }, dismiss: { label: '나중에' } },
   };
 }
 
 export const flareAlert = (state) => ({
-  title: `A solar flare hits in ${sols(state.weather.flareIn)}`,
-  lines: ['Anyone outside takes heavy radiation. Rock keeps it out.'],
+  title: `${sols(state.weather.flareIn)} 뒤 태양 플레어가 닥칩니다`,
+  lines: ['바깥에 있으면 방사선을 크게 받습니다. 바위가 막아줍니다.'],
   buttons: {
-    action: { label: 'Bring everyone in', go: 'comeIn' },
-    dismiss: { label: 'Take the risk' },
+    action: { label: '모두 안으로', go: 'comeIn' },
+    dismiss: { label: '위험 감수' },
   },
 });
 
 export const CONTACT_ALERT = {
-  title: 'Earth is listening',
+  title: '지구가 듣고 있습니다',
   lines: [
-    'They thought you were dead. Now they send a supply pod every so often, with parts for one more robot in each.',
+    '당신이 죽은 줄 알았습니다. 이제 가끔 보급 포드를 보내며, 매번 로봇 하나 분의 부품을 함께 보냅니다.',
   ],
-  buttons: { action: { label: 'What next', go: 'see|goals' } },
+  buttons: { action: { label: '다음 할 일', go: 'see|goals' } },
 };
 
 /** The end of the struggle with the neighbours. */
 export function settledAlert({ rivals, outposts }) {
   const friends = rivals.filter((r) => !r.beaten).map((r) => r.name);
   const gone = rivals.filter((r) => outposts.some((o) => o.site === r.id)).map((r) => r.name);
-  const standing = `${listOf(friends)} stand${friends.length > 1 ? '' : 's'} with you. Nobody is left to fear.`;
+  const standing = `${listOf(friends)}이(가) 당신 편입니다. 이제 두려울 사람이 없습니다.`;
   return {
-    title: 'Mars is yours',
+    title: '화성은 당신 것입니다',
     lines: [
       friends.length && gone.length
-        ? `${listOf(gone)} ${gone.length > 1 ? 'are' : 'is'} part of your colony.`
+        ? `${listOf(gone)}도 당신 콜로니의 일부입니다.`
         : '',
-      friends.length ? standing : 'No other colony is left.',
-      'You can keep building.',
+      friends.length ? standing : '다른 콜로니는 남아 있지 않습니다.',
+      '계속 지을 수 있습니다.',
     ],
   };
 }

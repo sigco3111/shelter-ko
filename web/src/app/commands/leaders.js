@@ -34,7 +34,7 @@ export const leaderCommands = (game) => {
 
   function takeAtWord(id) {
     ui.choice.missionKind = null;
-    game.attempt(sim.takeAtWord(id), `You are at war with ${rivalById(game.state, id).name}`);
+    game.attempt(sim.takeAtWord(id), `${rivalById(game.state, id).name}와 전쟁 중입니다`);
   }
 
   return { openAudience, speak, takeAtWord };

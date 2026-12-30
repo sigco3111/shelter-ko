@@ -33,12 +33,12 @@ namespace Shelter.Logic.Colony
         {
             get
             {
-                if (IsRunningOut(ResourceKind.LifeSupport)) yield return Complaint("There is not enough water", 40.0);
-                if (IsRunningOut(ResourceKind.Food)) yield return Complaint("There is not enough food", 35.0);
-                if (Sol - LastDeathSol < GrievingSols) yield return Complaint("They miss somebody who died", 25.0);
-                if (FreeBunks < 0) yield return Complaint("There are not enough beds", 20.0);
-                if (Resources.AmountOf(ResourceKind.Power) <= 0.0) yield return Complaint("The power is out", 20.0);
-                if (LivingCrew.Any(c => HeldBy(c.Id) != null)) yield return Complaint("One of them is held prisoner", 10.0);
+                if (IsRunningOut(ResourceKind.LifeSupport)) yield return Complaint("물이 모자랍니다", 40.0);
+                if (IsRunningOut(ResourceKind.Food)) yield return Complaint("식량이 모자랍니다", 35.0);
+                if (Sol - LastDeathSol < GrievingSols) yield return Complaint("죽은 사람을 그리워합니다", 25.0);
+                if (FreeBunks < 0) yield return Complaint("침상이 모자랍니다", 20.0);
+                if (Resources.AmountOf(ResourceKind.Power) <= 0.0) yield return Complaint("전력이 끊겼습니다", 20.0);
+                if (LivingCrew.Any(c => HeldBy(c.Id) != null)) yield return Complaint("한 명이 포로로 잡혀 있습니다", 10.0);
             }
         }
 
@@ -62,7 +62,7 @@ namespace Shelter.Logic.Colony
             double before = Approval;
             Approval += Math.Max(-Drift, Math.Min(Drift, goal - Approval)) * (Approval > Content ? .3 : 1.0);
             if (before > Unhappy && Approval <= Unhappy)
-                report.AddNews("fail", "Your people are unhappy with you. " + Complaints.Select(c => c.Key).FirstOrDefault());
+                report.AddNews("fail", "사람들이 당신에게 불만이 있습니다. " + Complaints.Select(c => c.Key).FirstOrDefault());
             if (Approval < Leaving && _rng.NextDouble() < WalkOutOdds) WalkOut(report);
         }
 
@@ -78,7 +78,7 @@ namespace Shelter.Logic.Colony
             CrewMember leaving = People.FirstOrDefault(c => CanDefend(c) && RoleOf(c) != StandingOrder.Guard);
             if (leaving == null) return;
             MoveAway(leaving);
-            report.AddNews("fail", leaving.Name + " was unhappy here and left for " + elsewhere.Name);
+            report.AddNews("fail", leaving.Name + "은(는) 여기서 불만을 품고 " + elsewhere.Name + "으로 떠났습니다");
         }
 
         /// <summary>Not to another colony, but to live by stealing. They know your base.</summary>
@@ -89,7 +89,7 @@ namespace Shelter.Logic.Colony
             Gang gang = Gangs.OrderBy(g => g.Men).FirstOrDefault(g => g.Men < LargestGang) ?? TurnUp(0);
             gang.Men++;
             MoveAway(leaving);
-            report.AddNews("fail", leaving.Name + " was unhappy here and lives as an outlaw now");
+            report.AddNews("fail", leaving.Name + "은(는) 여기서 불만을 품고 지금은 무법자로 살고 있습니다");
         }
 
         /// <summary>Gone for good, alive and well somewhere else.</summary>
@@ -103,9 +103,9 @@ namespace Shelter.Logic.Colony
         /// <summary>Opens a bottle or a box for everybody. A keepsake cannot be shared out.</summary>
         public string ShareWithPeople(string item)
         {
-            if (LuxuryOf(item)?.Kind >= LuxuryKind.Keepsakes) return "there is only one of it";
-            if (Sol < NextTreatSol) return "you just had a party. Again in " + (NextTreatSol - Sol) + " sols";
-            if (!_luxuries.Remove(item)) return "you do not have it";
+            if (LuxuryOf(item)?.Kind >= LuxuryKind.Keepsakes) return "하나뿐인 물건입니다";
+            if (Sol < NextTreatSol) return "방금 파티를 했습니다. " + (NextTreatSol - Sol) + "솔 뒤에 다시";
+            if (!_luxuries.Remove(item)) return "가지고 있지 않습니다";
             Approval = Math.Min(100.0, Approval + Math.Min(MostShared, 7.0 * RarityWorth[LuxuryOf(item).Rarity]));
             NextTreatSol = Sol + (Testing ? 0 : SolsBetweenTreats);
             return null;

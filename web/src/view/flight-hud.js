@@ -17,15 +17,15 @@ const nameView = ({ id, place: { name, mood } }) =>
 
 function flightView(named) {
   return `<section class="fly"><div class="flynames">${each(named, nameView)}</div>
-    <div class="gaugebar"><span class="Power">Battery<i id="flybat"></i></span><span class="hull" id="flyhull" hidden>Hull<i></i></span><span id="flyhome"><svg class="needle" viewBox="0 0 24 24"><path d="M12 3l6 16-6-4-6 4z"/></svg><b></b></span></div>
+    <div class="gaugebar"><span class="Power">배터리<i id="flybat"></i></span><span class="hull" id="flyhull" hidden>선체<i></i></span><span id="flyhome"><svg class="needle" viewBox="0 0 24 24"><path d="M12 3l6 16-6-4-6 4z"/></svg><b></b></span></div>
     <div class="stick" id="stick"><i></i></div>
-    <div class="guns" id="flyguns" hidden><button id="flygun">Gun</button><button id="flyfire" data-do="fireMissile"><span></span></button></div>
-    <div class="flykeys"><button data-do="view" aria-label="Change view">View</button><button data-do="tag">Mark</button><button data-do="flyHome" id="flygo">Return home</button><button id="boost">Fast</button></div>
-    <p class="flyhint" id="flyhint">${isTouchScreen() ? 'Push the stick to fly' : 'W A S D to fly, Shift to go fast, G and F to shoot'}</p></section>`;
+    <div class="guns" id="flyguns" hidden><button id="flygun">기관포</button><button id="flyfire" data-do="fireMissile"><span></span></button></div>
+    <div class="flykeys"><button data-do="view" aria-label="시점 변경">시점</button><button data-do="tag">표시</button><button data-do="flyHome" id="flygo">귀환</button><button id="boost">가속</button></div>
+    <p class="flyhint" id="flyhint">${isTouchScreen() ? '스틱을 밀어 비행' : 'W A S D 비행, Shift 가속, G와 F 발사'}</p></section>`;
 }
 
 export function openFlightHud(flight) {
-  const home = { id: 'home', at: [0, 0], place: { name: 'Home', kind: 'Home', mood: 'friend' } };
+  const home = { id: 'home', at: [0, 0], place: { name: '기지', kind: 'Home', mood: 'friend' } };
   flight.named.push(home);
   $('#over').innerHTML = flightView(flight.named);
   connectStick(flight);
@@ -35,13 +35,13 @@ export function openFlightHud(flight) {
 
 /** Written on the flying screen when there is somewhere to go. */
 export function showFlightTarget(name) {
-  const takeOver = isTouchScreen() ? 'Push the stick' : 'Press W A S D';
-  $('#flyhint').textContent = `It flies to ${name} by itself. ${takeOver} to take over`;
+  const takeOver = isTouchScreen() ? '스틱을 미세요' : 'W A S D를 누르세요';
+  $('#flyhint').textContent = `${name}까지 스스로 날아갑니다. 직접 조종하려면 ${takeOver}`;
 }
 
 function distanceText(flight, target) {
-  if (flight.short && flight.range > NEARLY_HOME) return 'Turn back now';
-  if (!target) return `Home ${wholeNumber(flight.range)} m`;
+  if (flight.short && flight.range > NEARLY_HOME) return '지금 돌아가세요';
+  if (!target) return `기지 ${wholeNumber(flight.range)} m`;
   return `${target.name} ${wholeNumber(Math.hypot(target.x - flight.x, target.z - flight.z))} m`;
 }
 
@@ -57,11 +57,11 @@ export function drawFlightGauges(flight) {
   $('#flyhome').classList.toggle('aim', Boolean(target));
   $('.needle').style.transform = `rotate(${target ? flight.toward(target) : flight.bearing}rad)`;
   $('#flygo').setAttribute('aria-pressed', flight.home);
-  $('#flygo').lastChild.textContent = flight.home ? 'Going home' : 'Return home';
+  $('#flygo').lastChild.textContent = flight.home ? '귀환 중' : '귀환';
   const { state } = flight;
   $('#flyguns').hidden = !state.armed;
   $('#flyfire').disabled = !state.missiles;
-  $('#flyfire span').textContent = state.missiles ? `Missile ${state.missiles}` : 'No missiles';
+  $('#flyfire span').textContent = state.missiles ? `미사일 ${state.missiles}` : '미사일 없음';
   drawFlightHint(flight);
 }
 
@@ -87,11 +87,11 @@ export function drawFlightNames(flight) {
 /** What to know before you shoot here. */
 function warningOver({ below, fight, isArmed }) {
   if (!isArmed || !below) return '';
-  if (fight) return 'Attackers wear red. Put the ring on them';
+  if (fight) return '공격자는 빨간색입니다. 조준 고리를 맞추세요';
   if (below.place.shielded)
-    return `Their shield stops everything. Wreck the reactor of ${below.place.name} first`;
-  if (below.place.ready) return `${below.place.name} is ready for you. Nothing gets through`;
-  return below.place.mood === 'foe' ? '' : `Shooting at ${below.place.name} breaks every deal`;
+    return `방어막이 모든 것을 막습니다. 먼저 ${below.place.name}의 원자로를 부수세요`;
+  if (below.place.ready) return `${below.place.name}이(가) 준비됐습니다. 아무것도 통하지 않습니다`;
+  return below.place.mood === 'foe' ? '' : `${below.place.name}을(를) 쏘면 모든 합의가 깨집니다`;
 }
 
 /** Over a colony it says who is who. Otherwise it is gone once somebody takes the stick. */

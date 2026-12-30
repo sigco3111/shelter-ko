@@ -31,12 +31,12 @@ export const shootoutCommands = (game) => {
     const haul = events.find((event) => event.kind === 'haul');
     if (hasWon && haul) showHaul(haul);
     else if (isHurt)
-      game.stop(`${shooter.name} was hit`, [
+      game.stop(`${shooter.name}이(가) 맞았습니다`, [
         gang.hunt
-          ? 'They got away, and are on the way home.'
-          : 'The team pulled back. They are bringing them home.',
+          ? '그들은 달아났고, 돌아오는 중입니다.'
+          : '팀이 물러났습니다. 그들을 데리고 돌아옵니다.',
       ]);
-    else ui.say('note', gang.hunt ? `${gang.leader} got away` : 'The team pulled back');
+    else ui.say('note', gang.hunt ? `${gang.leader}이(가) 달아났습니다` : '팀이 물러났습니다');
   }
 
   /** What they had on them, piece by piece. */

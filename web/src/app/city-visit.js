@@ -70,7 +70,7 @@ export class TableVisit {
     } catch (error) {
       console.error(error);
       this.leave();
-      this.#game.ui.say('fail', 'The table did not load. Try again');
+      this.#game.ui.say('fail', '테이블을 불러오지 못했습니다. 다시 시도하세요');
     } finally {
       this.#isOnTheWay = false;
       uncover();

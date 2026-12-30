@@ -48,14 +48,14 @@ namespace Shelter.Logic.Colony
 
         private string Greeting(Rival rival)
         {
-            if (rival.Grudge) return rival.Name + (rival.Lands ? " has landed" : " has found you") + ". They hate you already, and want no deals";
+            if (rival.Grudge) return rival.Name + (rival.Lands ? "이(가) 착륙했습니다" : "이(가) 당신을 찾아냈습니다") + ". 이미 당신을 증오하며 거래할 생각이 없습니다";
             if (rival.Lands) return LandingNews(rival);
-            if (rival.Relation < 0.0) return rival.Name + " has found you. They say this ground is theirs";
-            if (rival.Nature != Nature.Kind) return rival.Name + " has found you. They want to see what you do";
+            if (rival.Relation < 0.0) return rival.Name + "이(가) 당신을 찾아냈습니다. 이 땅은 자기들 것이라고 합니다";
+            if (rival.Nature != Nature.Kind) return rival.Name + "이(가) 당신을 찾아냈습니다. 당신이 무엇을 하는지 지켜보려 합니다";
             double fitted = HelloGift - Resources.Add(ResourceKind.Materials, HelloGift);
             return fitted >= 1.0
-                ? rival.Name + " says hello, and sent " + fitted.ToString("F0") + " materials as a present"
-                : rival.Name + " says hello";
+                ? rival.Name + "이(가) 인사를 하며 자재 " + fitted.ToString("F0") + "을(를) 선물로 보냈습니다"
+                : rival.Name + "이(가) 인사를 합니다";
         }
 
         /// <summary>For test mode: everybody who is here finds you now.</summary>

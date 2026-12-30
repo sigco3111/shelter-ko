@@ -81,7 +81,7 @@ namespace Shelter.Logic.Colony
             else Warm(colony, TrustPerDefender);
             if (!Flying.Surprised.Contains(colony.Id))
             {
-                if (!isFirst && !string.IsNullOrEmpty(building)) news.Add(new News("fail", HasShield(colony) ? "The shield stopped it" : "They shot your missile down"));
+                if (!isFirst && !string.IsNullOrEmpty(building)) news.Add(new News("fail", HasShield(colony) ? "방어막이 막았습니다" : "미사일이 격추되었습니다"));
                 return;
             }
 
@@ -90,16 +90,16 @@ namespace Shelter.Logic.Colony
             {
                 colony.InTheOpen -= lost;
                 colony.Strength = Math.Max(1, colony.Strength - lost);
-                news.Add(new News("raid", colony.Name + " has " + colony.Strength + " soldiers left"
+                news.Add(new News("raid", colony.Name + "에 병사가 " + colony.Strength + "명 남았습니다"
                     + (colony.InTheOpen == 0 ? ". They are all in cover now" : "")));
             }
             if (string.IsNullOrEmpty(building) || IsDown(colony, building)) return;
             if (building == RivalBase.Dome)
             {
                 colony.Down[building] = WreckRepairSols;
-                news.Add(new News("raid", "You hit the dome of " + colony.Name));
+                news.Add(new News("raid", colony.Name + "의 돔을 맞혔습니다"));
             }
-            else news.Add(new News("raid", "You wrecked " + Wreck(colony, building)));
+            else news.Add(new News("raid", Wreck(colony, building) + "을(를) 부쉈습니다"));
         }
 
         /// <summary>The strongest have a shield, as long as their reactor runs. Nothing from a drone gets through.</summary>
@@ -115,12 +115,12 @@ namespace Shelter.Logic.Colony
             news.AddRange(report.News);
             if (HasShield(colony))
             {
-                news.Add(new News("fail", "The shield of " + colony.Name + " stopped it. It runs on their reactor"));
+                news.Add(new News("fail", colony.Name + "의 방패가 막았습니다. 그들의 원자로로 작동합니다"));
                 return;
             }
             if (IsReadyForDrones(colony))
             {
-                news.Add(new News("fail", colony.Name + " was ready for you. Nothing gets through"));
+                news.Add(new News("fail", colony.Name + "이(가) 대비하고 있었습니다. 아무것도 통하지 않습니다"));
                 return;
             }
             Flying.Surprised.Add(colony.Id);
@@ -136,12 +136,12 @@ namespace Shelter.Logic.Colony
             if (defenders > 0)
             {
                 Warm(friend, TrustPerDefender * defenders);
-                news.Add(new News("fail", "You hit " + friend.Name + "'s own people"));
+                news.Add(new News("fail", friend.Name + "의 자기 사람을 맞혔습니다"));
             }
             if (string.IsNullOrEmpty(building)) return;
             Warm(friend, TrustPerBuilding);
             friend.Down[building] = WreckRepairSols;
-            news.Add(new News("fail", "You hit the " + building.ToLowerInvariant() + " of " + friend.Name));
+            news.Add(new News("fail", friend.Name + "의 " + building + "을(를) 맞혔습니다"));
         }
 
         /// <summary>Whoever is left may lose their nerve, and the last one always does.</summary>
@@ -152,7 +152,7 @@ namespace Shelter.Logic.Colony
             bool areScared = left <= 1 || (left * 2 <= before + friend.BesiegersDown - hit && _rng.NextDouble() < NerveLost);
             if (!areScared)
             {
-                news.Add(new News("raid", hit + " down, " + left + " left"));
+                news.Add(new News("raid", hit + " 격추, " + left + " 남음"));
                 return;
             }
             TickReport report = new TickReport();

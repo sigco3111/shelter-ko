@@ -57,16 +57,16 @@ namespace Shelter.Logic.Colony
         {
             switch (science)
             {
-                case Science.Fusion: return "heavy water in old ice";
-                case Science.Magnets: return "rare metals";
-                case Science.Salts: return "strange salts";
-                case Science.Glass: return "glassy cave rock";
-                case Science.Steel: return "meteorite iron";
-                case Science.Biology: return "signs of ancient life";
-                case Science.Heat: return "warm rock deep down";
-                case Science.Concrete: return "a bed of clay";
-                case Science.LostTech: return "parts of an old probe";
-                default: return "something nobody can explain";
+                case Science.Fusion: return "옛 얼음 속 중수";
+                case Science.Magnets: return "희귀 금속";
+                case Science.Salts: return "기묘한 염류";
+                case Science.Glass: return "유리질 동굴 암석";
+                case Science.Steel: return "운석 철";
+                case Science.Biology: return "고대 생명의 흔적";
+                case Science.Heat: return "깊은 곳의 따뜻한 암반";
+                case Science.Concrete: return "점토층";
+                case Science.LostTech: return "옛 탐사선의 부품";
+                default: return "아무도 설명하지 못하는 것";
             }
         }
 
@@ -74,16 +74,16 @@ namespace Shelter.Logic.Colony
         {
             switch (science)
             {
-                case Science.Fusion: return "Fusion";
-                case Science.Magnets: return "Strong magnets";
-                case Science.Salts: return "Salt chemistry";
-                case Science.Glass: return "Radiation glass";
-                case Science.Steel: return "Mars steel";
-                case Science.Biology: return "Mars biology";
-                case Science.Heat: return "Heat wells";
-                case Science.Concrete: return "Mars concrete";
-                case Science.LostTech: return "Lost technology";
-                default: return "Unknown science";
+                case Science.Fusion: return "핵융합";
+                case Science.Magnets: return "강력한 자석";
+                case Science.Salts: return "염 화학";
+                case Science.Glass: return "방사선 유리";
+                case Science.Steel: return "화성 강철";
+                case Science.Biology: return "화성 생물학";
+                case Science.Heat: return "지열정";
+                case Science.Concrete: return "화성 콘크리트";
+                case Science.LostTech: return "잃어버린 기술";
+                default: return "미지의 과학";
             }
         }
 
@@ -120,7 +120,7 @@ namespace Shelter.Logic.Colony
             }
             EmptyTrips = 0;
             Science find = PickUpOneOf(here);
-            outcome.Found.Add("They brought back " + FindName(find)
+            outcome.Found.Add("가져온 것: " + FindName(find)
                 + (BestTier(ModuleType.Laboratory) > 0 ? " for the lab" : ". A lab could study it"));
         }
 
@@ -152,7 +152,7 @@ namespace Shelter.Logic.Colony
             if (BestTier(ModuleType.Quarry) == 0) return;
             List<Science> buried = new[] { Science.Concrete, Science.Steel, Science.Heat }.Where(IsMissing).ToList();
             if (buried.Count == 0 || _rng.NextDouble() >= QuarryOdds) return;
-            report.AddNews("found", "The quarry dug up " + FindName(PickUpOneOf(buried)));
+            report.AddNews("found", "채석장에서 " + FindName(PickUpOneOf(buried)) + "을(를) 캐냈습니다");
         }
 
         // ------------------------------------------------------------- the lab ---

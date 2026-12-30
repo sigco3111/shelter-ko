@@ -34,13 +34,13 @@ namespace Shelter.Logic.Colony
         {
             Gang gang = GangById(gangId);
             CrewMember hunter = CrewById(crewId);
-            if (gang == null || !gang.IsAround()) return "nobody is there any more";
-            if (hunter == null) return "pick someone";
-            if (RoleOf(hunter) != StandingOrder.Guard) return "only security does that";
+            if (gang == null || !gang.IsAround()) return "이제 아무도 없습니다";
+            if (hunter == null) return "누군가 고르세요";
+            if (RoleOf(hunter) != StandingOrder.Guard) return "보안 인원만 할 수 있습니다";
             if (!hunter.CanEva || !CanDefend(hunter)) return hunter.Name + " cannot go right now";
-            if (_missions.Any(m => m.RivalId == gangId)) return "somebody is after them already";
-            if (budget <= 0.0) return "they need something to spend";
-            if (!Affords(budget)) return "needs " + budget.ToString("F0") + " materials";
+            if (_missions.Any(m => m.RivalId == gangId)) return "이미 누군가 쫓고 있습니다";
+            if (budget <= 0.0) return "쓸 자금이 필요합니다";
+            if (!Affords(budget)) return "자재가 " + budget.ToString("F0") + " 필요합니다";
             Resources.Consume(ResourceKind.Materials, budget);
             LeavePostFor(hunter, AssignmentKind.Mission);
             _missions.Add(new Operation
@@ -57,8 +57,8 @@ namespace Shelter.Logic.Colony
         public string AddToHunt(string gangId, double amount)
         {
             Operation hunt = ManhuntFor(gangId);
-            if (hunt == null) return "nobody is after them";
-            if (!Affords(amount)) return "needs " + amount.ToString("F0") + " materials";
+            if (hunt == null) return "아무도 쫓고 있지 않습니다";
+            if (!Affords(amount)) return "자재가 " + amount.ToString("F0") + " 필요합니다";
             Resources.Consume(ResourceKind.Materials, amount);
             hunt.Pursuit.Budget += amount;
             hunt.Pursuit.IsBroke = false;
@@ -69,7 +69,7 @@ namespace Shelter.Logic.Colony
         public string CallHunterHome(string gangId)
         {
             Operation hunt = ManhuntFor(gangId);
-            if (hunt == null) return "nobody is after them";
+            if (hunt == null) return "아무도 쫓고 있지 않습니다";
             hunt.IsAtCamp = false;
             hunt.Pursuit.Verdict = Verdict.None;
             hunt.ReturnSol = Sol + 1;
@@ -80,7 +80,7 @@ namespace Shelter.Logic.Colony
         public string EndManhunt(string gangId, Verdict verdict)
         {
             Operation hunt = ManhuntFor(gangId);
-            if (hunt == null || !hunt.IsAtCamp || hunt.Won != null) return "nobody has them in sight";
+            if (hunt == null || !hunt.IsAtCamp || hunt.Won != null) return "아직 시야에 없습니다";
             hunt.Pursuit.Verdict = verdict;
             hunt.ReturnSol = Sol + 1;
             return null;
@@ -150,7 +150,7 @@ namespace Shelter.Logic.Colony
             bool isLie = _rng.NextDouble() < IsALie, seesThrough = _rng.NextDouble() < hunter.LevelIn(Field.Spying) * .2;
             if (isLie && seesThrough) return;
             if (!Spend(hunt, gang, hunter, price, report)) return;
-            if (isLie) report.AddNews("lead", hunter.Name + " paid " + price.ToString("F0") + " for a secret. It was a lie");
+            if (isLie) report.AddNews("lead", hunter.Name + "이(가) 정보에 " + price.ToString("F0") + "을(를) 썼습니다. 거짓이었습니다");
             else pursuit.Trail += .08 + _rng.NextDouble() * .1;
         }
 
@@ -162,7 +162,7 @@ namespace Shelter.Logic.Colony
             if (pursuit.Spent + amount > pursuit.Budget)
             {
                 pursuit.IsBroke = true;
-                report.AddNews("broke", hunter.Name + " is out of money and still after " + gang.Called());
+                report.AddNews("broke", hunter.Name + "은(는) 자금이 바닥났지만 여전히 " + gang.Called() + "을(를) 쫓고 있습니다");
                 return false;
             }
             pursuit.Spent += amount;
@@ -181,12 +181,12 @@ namespace Shelter.Logic.Colony
             {
                 _missions.Remove(hunt);
                 Hold(hunter, gang);
-                report.AddNews("kidnap", gang.Title() + " noticed " + hunter.Name + " and took them");
+                report.AddNews("kidnap", gang.Title() + "이(가) " + hunter.Name + "을(를) 알아채고 잡아갔습니다");
                 return true;
             }
             hunt.Pursuit.Trail = Math.Min(hunt.Pursuit.Trail, AfterSlippingAway);
             PitchCamp(gang);
-            report.AddNews("lead", gang.Title() + " noticed " + hunter.Name + " and moved on");
+            report.AddNews("lead", gang.Title() + "이(가) " + hunter.Name + "을(를) 알아채고 자리를 옮겼습니다");
             return true;
         }
 
@@ -200,14 +200,14 @@ namespace Shelter.Logic.Colony
                 gang.IsKnown = true;
                 hunt.IsAtCamp = true;
                 pursuit.InSightUntilSol = Sol + SolsInSight;
-                report.AddNews("sighted", hunter.Name + " has " + gang.Leader + " in sight");
+                report.AddNews("sighted", hunter.Name + "이(가) " + gang.Leader + "을(를) 시야에 두었습니다");
             }
             else if (Passed(KnowsTheCamp) && !gang.IsKnown)
             {
                 gang.IsKnown = true;
                 report.AddNews("lead", hunter.Name + " knows where " + gang.Called() + (gang.Men == 1 ? " sleeps" : " sleep"));
             }
-            else if (Passed(FirstLead)) report.AddNews("lead", hunter.Name + " found somebody who saw " + gang.Leader);
+            else if (Passed(FirstLead)) report.AddNews("lead", hunter.Name + "이(가) " + gang.Leader + "을(를) 본 사람을 찾았습니다");
         }
 
         // ------------------------------------------------------------- how it ends ---
@@ -225,18 +225,18 @@ namespace Shelter.Logic.Colony
                 // the shootout is over, and what they had is already yours
                 Teach(hunter, Field.Combat, Experience.PerFight, report);
                 Teach(hunter, Field.Spying, Experience.PerMission, report);
-                report.AddNews("good", hunter.Name + " came home");
+                report.AddNews("good", hunter.Name + "이(가) 돌아왔습니다");
                 return;
             }
             if (gang == null || !gang.IsAround())
             {
-                report.AddNews("spy", hunter.Name + " came home. Somebody else got there first");
+                report.AddNews("spy", hunter.Name + "이(가) 돌아왔습니다. 다른 누군가가 먼저 닿았습니다");
                 return;
             }
             bool isOver = hunt.Won != null || pursuit.Verdict != Verdict.None;
             if (!isOver)
             {
-                report.AddNews("spy", hunter.Name + " gave up on " + gang.Called() + " and came home");
+                report.AddNews("spy", hunter.Name + "이(가) " + gang.Called() + "을(를) 포기하고 돌아왔습니다");
                 return;
             }
             // whoever pulled the trigger in person was not making an arrest
@@ -255,7 +255,7 @@ namespace Shelter.Logic.Colony
             BreakUp(gang, new List<CrewMember> { hunter }, how, isAlive, report);
             if (!isAlive || PrisonerOf != null) return;
             TakePrisoner(WhoIs(gang.Id));
-            report.AddNews("prisoner", gang.Leader + " is in your cell");
+            report.AddNews("prisoner", gang.Leader + "이(가) 당신의 감방에 있습니다");
         }
 
         private void GetAway(Gang gang, CrewMember hunter, bool wasInPerson, TickReport report)
@@ -263,14 +263,14 @@ namespace Shelter.Logic.Colony
             // in person the shootout has already said who was hurt
             if (!wasInPerson) RollForWounds(new List<CrewMember> { hunter }, .4, SolsOfRestAfterDefeat, report);
             PitchCamp(gang);
-            report.AddNews("fail", gang.Leader + " got away from " + hunter.Name + "." + LossesAmong(new List<CrewMember> { hunter }));
+            report.AddNews("fail", gang.Leader + "이(가) " + hunter.Name + "에게서 달아났습니다." + LossesAmong(new List<CrewMember> { hunter }));
         }
 
         /// <summary>For test mode: whoever is being hunted is found next sol.</summary>
         private string CheatFound()
         {
             foreach (Operation hunt in Manhunts) hunt.Pursuit.Trail = 1.0;
-            return "The trail is hot";
+            return "추적이 뜨겁습니다";
         }
     }
 }

@@ -5,9 +5,9 @@ import { percent, sols } from './format.js';
 import { inShort, numbered, outpostRow, byNeed, workRow } from './jobs.js';
 import { isIdle, workersAt } from './outposts.js';
 
-export const HOME = 'Home base';
+export const HOME = '본 기지';
 
-const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const plural = (count, word) => `${word} ${count}개`;
 
 /** Whether it is a colony with buildings of its own, and not a mine or a relay. */
 const isColony = (outpost) => Boolean(outpost.buildings);
@@ -19,7 +19,7 @@ const emptyMines = (state) => state.outposts.filter((o) => o.site && !o.silent &
 function placeName(state, siteId) {
   if (!siteId) return HOME;
   const outpost = state.outposts.find((o) => o.site === siteId);
-  return outpost ? outpost.name : 'Out on the map';
+  return outpost ? outpost.name : '지도 밖 원정 중';
 }
 
 const progress = (share, left) => ({ share, percent: percent(share), left });
@@ -28,12 +28,12 @@ const progress = (share, left) => ({ share, percent: percent(share), left });
 function underWay(state) {
   const isMoving = state.fabrication > 0;
   const home = state.projects.map((project) => ({
-    name: project.job === 'Upgrade' ? `${project.name}, upgrade` : project.name,
+    name: project.job === 'Upgrade' ? `${project.name}, 업그레이드` : project.name,
     where: placeName(state, project.site),
     go: project.site ? `open|map|${project.site}` : 'open|build',
     ...progress(
       project.progress,
-      project.sols != null && (isMoving || project.rushed) ? sols(project.sols) : 'Waiting for a builder',
+      project.sols != null && (isMoving || project.rushed) ? sols(project.sols) : '건설 인력 대기 중',
     ),
   }));
   const away = state.outposts
@@ -49,12 +49,12 @@ function underWay(state) {
 
 const MOST_KINDS = 9;
 
-/** The home base has dozens: what there is most of, and how many more. Everything is under "Who works where". */
+/** The home base has dozens: what there is most of, and how many more. Everything is under "누가 어디서 일하는지". */
 function shortList(names) {
   if (names.length <= MOST_KINDS + 1) return names;
   const count = (name) => Number(/×(\d+)$/.exec(name)?.[1] || 1);
   const most = [...names].sort((a, b) => count(b) - count(a)).slice(0, MOST_KINDS);
-  return [...most, `${names.length - MOST_KINDS} more kinds`];
+  return [...most, `${names.length - MOST_KINDS}가지 더`];
 }
 
 function homeCard(state, work) {
@@ -62,8 +62,8 @@ function homeCard(state, work) {
   return {
     go: 'estateTab|work',
     name: HOME,
-    note: `${plural(state.crew.length, 'person').replace('persons', 'people')} and robots`,
-    trouble: empty ? `${empty} empty` : '',
+    note: `${state.crew.length}명과 로봇`,
+    trouble: empty ? `빈자리 ${empty}` : '',
     buildings: shortList(inShort(state.modules.filter((m) => m.kind !== 'Wall').map((m) => m.name))),
     building: work.filter((job) => job.where === HOME).length,
   };
@@ -72,15 +72,15 @@ function homeCard(state, work) {
 function colonyCard(outpost, work) {
   const broken = outpost.buildings.filter((b) => b.down).length;
   const isUnguarded = !outpost.silent && !outpost.guards.length;
-  let trouble = isUnguarded ? 'No guard' : '';
-  if (broken) trouble = `${broken} damaged`;
-  if (outpost.silent) trouble = 'No contact';
+  let trouble = isUnguarded ? '경비 없음' : '';
+  if (broken) trouble = `파손 ${broken}`;
+  if (outpost.silent) trouble = '교신 없음';
   return {
     go: `${outpost.silent ? 'open|map' : 'visit'}|${outpost.site}`,
     name: outpost.name,
-    note: `${workersAt(outpost)} at work`,
+    note: `${workersAt(outpost)}명 작업 중`,
     trouble,
-    buildings: inShort([...outpost.buildings.map((b) => b.name), ...(outpost.rail ? ['Rail line'] : [])]),
+    buildings: inShort([...outpost.buildings.map((b) => b.name), ...(outpost.rail ? ['철도'] : [])]),
     building: work.filter((job) => job.where === outpost.name).length,
   };
 }
@@ -88,13 +88,13 @@ function colonyCard(outpost, work) {
 function cityCard({ city, credits }) {
   const go = 'open|city';
   if (!city.founded)
-    return { go, name: 'Found a city', note: city.whyNot || 'Together with your partners', buildings: [] };
-  const note = city.open ? `${city.people} people · ${credits} credits` : `Opens in ${sols(city.opensIn)}`;
+    return { go, name: '도시 건설', note: city.whyNot || '동업자들과 함께', buildings: [] };
+  const note = city.open ? `${city.people}명 · 크레딧 ${credits}` : `${sols(city.opensIn)} 뒤 개장`;
   return {
     go,
     name: city.name,
     note,
-    trouble: city.runDown ? 'Run down' : '',
+    trouble: city.runDown ? '황폐함' : '',
     buildings: city.places,
     building: city.work ? 1 : 0,
   };
@@ -140,23 +140,23 @@ export function whyEmpty(state) {
   const empty = emptyPlaces(state);
   const eaters = state.crew.filter((c) => !c.humanoid).length;
   if (amountOf(state, 'Food') < eaters * ENOUGH_FOOD_SOLS)
-    return 'Everybody has a job. Food comes first, so these fill once more is in store.';
-  return `Everybody has a job. You need ${empty === 1 ? 'one more person' : 'more people'}.`;
+    return '모두 일자리가 있습니다. 식량이 우선이라, 더 쌓이면 이 자리가 채워집니다.';
+  return `모두 일자리가 있습니다. ${empty === 1 ? '한 명' : '더 많은 사람'}이 필요합니다.`;
 }
 
 function staffing(state) {
   const empty = emptyPlaces(state);
   if (!empty) {
     const isLabWaiting = state.modules.some((m) => m.kind === 'Laboratory' && !m.staff.length);
-    const labs = 'The lab fills when there is something to study.';
+    const labs = '연구할 것이 생기면 연구소가 채워집니다.';
     return {
-      title: 'No place is short of people',
-      text: isLabWaiting ? labs : 'People go where they are needed by themselves.',
+      title: '사람이 모자란 곳이 없습니다',
+      text: isLabWaiting ? labs : '대원들은 필요한 곳으로 스스로 갑니다.',
     };
   }
   const canFill = state.crew.some(isPinned);
-  const text = canFill ? 'Some people are fixed to one job. This lets them move.' : whyEmpty(state);
-  return { title: `${plural(empty, 'place')} with nobody`, text, isShort: true, canFill };
+  const text = canFill ? '한 가지 일에 고정된 사람이 있습니다. 이걸 풀면 옮길 수 있습니다.' : whyEmpty(state);
+  return { title: `사람이 없는 자리 ${empty}곳`, text, isShort: true, canFill };
 }
 
 export function estateScreen(state, tab) {

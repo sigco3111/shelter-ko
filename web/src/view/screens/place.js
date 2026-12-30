@@ -3,13 +3,13 @@ import { blocked, each, esc, placeIcon, primary, tabBar, tag, when } from '../ht
 import { guardPostView, teamView } from './shared.js';
 
 const under = (...parts) => (parts.some(Boolean) ? `<div class="under">${parts.join('')}</div>` : '');
-const fuelTag = (amount) => tag('Fuel', wholeNumber(amount), { kind: 'Fuel', label: 'fuel' });
-const teamButton = (isPicking) => `<button data-do="pickTeam">${isPicking ? 'Done' : 'Change'}</button>`;
+const fuelTag = (amount) => tag('Fuel', wholeNumber(amount), { kind: 'Fuel', label: '연료' });
+const teamButton = (isPicking) => `<button data-do="pickTeam">${isPicking ? '완료' : '변경'}</button>`;
 
 const outputView = (output = []) =>
   when(
     output.length,
-    `<p class="line">${each(output, ({ kind, amount }) => tag(kind, `${amount < 0 ? '−' : '+'}${Math.abs(amount)}`, { kind }))} a sol</p>`,
+    `<p class="line">${each(output, ({ kind, amount }) => tag(kind, `${amount < 0 ? '−' : '+'}${Math.abs(amount)}`, { kind }))} 매 솔</p>`,
   );
 
 function headerView({ id, base, picture, title, name, text, alarm, isFilmed, output }, queries) {
@@ -18,18 +18,18 @@ function headerView({ id, base, picture, title, name, text, alarm, isFilmed, out
   const words = [
     when(alarm, `<b class="bad">${alarm}</b>`),
     text || '',
-    when(isFilmed, '<b class="good">Filmed, so safer</b>'),
+    when(isFilmed, '<b class="good">촬영됨, 더 안전</b>'),
   ];
   return `<div class="spot">${image}<div><h2>${title}<small>${esc(name)}</small></h2><p>${words.filter(Boolean).join(' ')}</p>${outputView(output)}</div></div>`;
 }
 
 function pickerView({ isPickingGuards, most, candidates }, seats) {
   const tabs = [
-    ['', `Crew ${seats?.team}`],
-    ['guard', `Security ${seats?.escort}`],
+    ['', `대원 ${seats?.team}`],
+    ['guard', `보안 ${seats?.escort}`],
   ];
   const note =
-    '<p class="hint">Guards fight off ambushes and fewer people get hurt. They learn to fight better.</p>';
+    '<p class="hint">경비병이 매복을 막아 다치는 사람이 줄어듭니다. 전투도 더 배웁니다.</p>';
   return [
     seats ? tabBar('seat', tabs, isPickingGuards ? 'guard' : '') : '',
     teamView(candidates, isPickingGuards ? 'escorts' : 'toggle', most),
@@ -40,7 +40,7 @@ function pickerView({ isPickingGuards, most, candidates }, seats) {
 function droneView(drone, siteId) {
   if (!drone) return '';
   if (drone.solsLeft != null) return `<span class="sub">Drone: ${sols(drone.solsLeft)}</span>`;
-  return `<button data-do="fly|${siteId}" ${drone.isReady ? '' : 'disabled'}>Send a drone</button>`;
+  return `<button data-do="fly|${siteId}" ${drone.isReady ? '' : 'disabled'}>드론 보내기</button>`;
 }
 
 function tripView({ action, id, isPicking }) {
@@ -50,8 +50,8 @@ function tripView({ action, id, isPicking }) {
     under(
       plan.way ? `<span>${plan.way.text}, ${plan.way.sols}</span>` : '',
       when(plan.fuel > 0, fuelTag(plan.fuel)),
-      when(plan.isGuarded, `<span class="good">Guarded</span>`),
-      when(plan.storesAreFull, '<span class="warn">Stores full</span>'),
+      when(plan.isGuarded, `<span class="good">경비 중</span>`),
+      when(plan.storesAreFull, '<span class="warn">저장고 가득 참</span>'),
       when(plan.canChangeTeam, teamButton(isPicking)),
     ),
     under(droneView(drone, id)),
@@ -59,7 +59,7 @@ function tripView({ action, id, isPicking }) {
 }
 
 function rescueView({ action, id, isPicking }) {
-  if (action.solsLeft != null) return blocked(`Help: back in ${sols(action.solsLeft)}`);
+  if (action.solsLeft != null) return blocked(`지원: ${sols(action.solsLeft)} 뒤 복귀`);
   const { outpostId, raidersSeen, fuel, send, drone, canFlyThere } = action;
   const sendButton = `<button class="${raidersSeen ? 'go' : 'quiet'}" data-do="help|${outpostId}" ${send.disabled ? 'disabled' : ''}>${esc(send.label)}</button>`;
   return [
@@ -67,22 +67,22 @@ function rescueView({ action, id, isPicking }) {
     sendButton,
     under(
       fuelTag(fuel),
-      when(canFlyThere, `<button data-do="pilot|${id}">Fly it myself</button>`),
+      when(canFlyThere, `<button data-do="pilot|${id}">직접 조종</button>`),
       teamButton(isPicking),
     ),
   ].join('');
 }
 
 function underWayView({ action: { isOutbound, solsLeft }, id }) {
-  const recall = when(isOutbound, `<button data-do="recallTrip|${id}">Call them back</button>`);
-  return blocked(`${isOutbound ? 'There' : 'Home'} in ${sols(solsLeft)}`) + under(recall);
+  const recall = when(isOutbound, `<button data-do="recallTrip|${id}">불러들이기</button>`);
+  return blocked(`${isOutbound ? '도착' : '귀환'}까지 ${sols(solsLeft)}`) + under(recall);
 }
 
 function offersView({ action: { offers }, id }) {
   const offer = ({ name, cost, slots, bunks, text, disabled }) => {
     const price = [
       tag('Materials', cost, { kind: 'Materials' }),
-      when(slots, tag('crew', slots, { label: 'to run it' })),
+      when(slots, tag('crew', slots, { label: '운영 인원' })),
       when(bunks, tag('bed', bunks, { label: 'bunks' })),
     ].join('');
     return `<button data-do="outpost|${id}|${esc(name)}" ${disabled ? 'disabled' : ''}><b>${esc(name)}</b><small>${text}</small><span class="line">${price}</span></button>`;
@@ -97,14 +97,14 @@ function blockedView({ action: { reason, way, drone }, id }) {
 }
 
 const ACTION_VIEWS = {
-  visit: ({ id }) => primary('Go and see it', `visit|${id}`),
+  visit: ({ id }) => primary('가서 보기', `visit|${id}`),
   rescue: rescueView,
   underWay: underWayView,
   blocked: blockedView,
   trip: tripView,
   build: offersView,
   building: ({ action: { solsLeft } }) =>
-    blocked(solsLeft == null ? 'Waiting for builders' : `Ready in ${sols(solsLeft)}`),
+    blocked(solsLeft == null ? '건설 인력 대기 중' : `${sols(solsLeft)} 뒤 완성`),
 };
 
 export function placeView(place, queries) {
@@ -120,6 +120,6 @@ export function travellerView({ title, name, picture, text, isThreat }, pictureO
   return {
     title: '',
     body: `<div class="spot"><img src="${pictureOf(picture)}" alt=""><div><h2>${title}<small>${esc(name)}</small></h2><p class="${isThreat ? 'bad' : ''}">${text}</p></div></div>`,
-    foot: when(isThreat, primary('Build defences', 'open|build|Turret1')),
+    foot: when(isThreat, primary('방어 시설 건설', 'open|build|Turret1')),
   };
 }

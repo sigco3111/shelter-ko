@@ -40,9 +40,9 @@ export const menuCommands = (game, commands) => {
     },
     land(siteId) {
       game.start(siteId);
-      game.stop('You made it down', [
-        'Seven people and one robot. Keep everyone alive, and call Earth.',
-        'Okonkwo and Vasquez are your security. Rivet, the robot, helps with everything.',
+      game.stop('무사히 내려왔습니다', [
+        '일곱 명의 사람과 로봇 하나. 모두를 살려 두고 지구와 교신하세요.',
+        '오콩크워와 바스케스가 보안을 맡습니다. 로봇 리벳은 모든 일을 돕습니다.',
       ]);
     },
     again() {

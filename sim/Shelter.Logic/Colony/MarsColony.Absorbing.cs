@@ -35,11 +35,11 @@ namespace Shelter.Logic.Colony
 
         private string WhyNotUnite(Rival rival)
         {
-            if (!rival.Stood) return "help them when they are in need first";
-            if (rival.Relation < UnionAt) return "they need to trust you more";
-            if (Sol < rival.NextUnionSol) return "they said no. Ask again in " + (rival.NextUnionSol - Sol) + " sols";
+            if (!rival.Stood) return "먼저 그들이 어려울 때 도와주세요";
+            if (rival.Relation < UnionAt) return "그들이 당신을 더 신뢰해야 합니다";
+            if (Sol < rival.NextUnionSol) return "거절했습니다. " + (rival.NextUnionSol - Sol) + "솔 뒤에 다시 물어보세요";
             double cost = UnionCost(rival);
-            return Resources.Has(ResourceKind.Materials, cost) ? null : "needs " + cost.ToString("F0") + " materials";
+            return Resources.Has(ResourceKind.Materials, cost) ? null : "자재 " + cost.ToString("F0") + "이(가) 필요합니다";
         }
 
         /// <summary>The more they trust you, and the worse things are at home, the sooner they agree.</summary>
@@ -55,7 +55,7 @@ namespace Shelter.Logic.Colony
             if (_rng.NextDouble() >= OddsOfUnion(rival))
             {
                 rival.NextUnionSol = Sol + SolsBetweenUnionTalks;
-                return "they would rather stay on their own for now";
+                return "당분간 혼자 있고 싶어 합니다";
             }
             Resources.Consume(ResourceKind.Materials, UnionCost(rival));
             rival.Strength = 0;
@@ -84,7 +84,7 @@ namespace Shelter.Logic.Colony
             if (odds <= 0.0 || _rng.NextDouble() >= odds) return;
             rival.PleaUntilSol = Sol + PleaSols;
             rival.NextUnionSol = Sol + SolsBetweenPleas;
-            report.AddNews("plea", rival.Name + " asks to join your colony");
+            report.AddNews("plea", rival.Name + "이(가) 당신 콜로니에 합류하고 싶어 합니다");
         }
 
         private double PleaOdds(Rival rival)
@@ -98,7 +98,7 @@ namespace Shelter.Logic.Colony
         public string LetThemJoin(string rivalId)
         {
             Rival rival = RivalById(rivalId);
-            if (rival == null || !WantsToJoin(rival)) return "they are not asking any more";
+            if (rival == null || !WantsToJoin(rival)) return "더 이상 요청하지 않습니다";
             rival.Strength = 0;
             Absorb(rival, WorkersInPeace, LeftInTrouble);
             return null;
@@ -108,7 +108,7 @@ namespace Shelter.Logic.Colony
         private void Fall(Rival rival, TickReport report)
         {
             Absorb(rival, WorkersAfterWar, .5);
-            report.AddNews("absorb", rival.Name + " gave up");
+            report.AddNews("absorb", rival.Name + "이(가) 포기했습니다");
         }
 
         /// <summary>They are no colony of their own any more, so nobody there holds prisoners.</summary>

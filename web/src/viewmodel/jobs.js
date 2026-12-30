@@ -4,21 +4,21 @@ import { inText } from './outposts.js';
 
 /** What it says for a job that is not in a building. Anybody not here and not in a building has none. */
 const JOB_BY_ORDER = {
-  [ORDER.guard]: 'In security',
-  [ORDER.repairs]: 'Does repairs',
-  [ORDER.workshop]: 'Builds in the workshop',
+  [ORDER.guard]: '보안 근무',
+  [ORDER.repairs]: '수리 담당',
+  [ORDER.workshop]: '작업장에서 건설',
 };
 
 /** In words, or empty for somebody with nothing to do. */
 export function jobOf(state, person) {
   const mine = state.outposts.find((o) => o.staff.includes(person.name));
-  if (mine) return `Works at the ${inText(mine)}`;
+  if (mine) return `${inText(mine)}에서 일합니다`;
   if (person.order === ORDER.guard) return JOB_BY_ORDER[ORDER.guard];
   const building = state.modules.find((m) => m.staff.includes(person.name));
-  if (building) return `Works in the ${building.name.toLowerCase()}`;
+  if (building) return `${building.name}에서 일합니다`;
   if (JOB_BY_ORDER[person.order]) return JOB_BY_ORDER[person.order];
   if (person.doing === 'Maintenance') return JOB_BY_ORDER[ORDER.repairs];
-  return person.doing === 'Idle' ? '' : 'Busy';
+  return person.doing === 'Idle' ? '' : '바쁨';
 }
 
 /** Really nothing to do. Whoever is on repairs is busy, even when nobody told them to be. */
@@ -52,14 +52,14 @@ export const numbered = (list) =>
 
 export function workRow({ building, name }, openPlaces) {
   const { id, ok, staff, slots } = building;
-  let note = staff.join(', ') || 'Nobody';
-  if (!ok) note = 'Broken';
-  else if (!openPlaces && staff.length < slots) note = 'Nothing to study right now';
+  let note = staff.join(', ') || '아무도 없음';
+  if (!ok) note = '고장';
+  else if (!openPlaces && staff.length < slots) note = '지금은 연구할 것이 없습니다';
   return {
     go: ok && openPlaces ? `sendInto|${id}` : `open|module|${id}`,
     name,
     note,
-    count: `${staff.length} of ${slots}`,
+    count: `${staff.length}/${slots}`,
     openPlaces,
     isEmpty: ok && openPlaces > 0 && !staff.length,
   };
@@ -68,8 +68,8 @@ export function workRow({ building, name }, openPlaces) {
 export const outpostRow = (outpost) => ({
   go: `${outpost.silent ? 'open|map' : 'visit'}|${outpost.site}`,
   name: outpost.name,
-  note: outpost.silent ? 'Nobody can reach it' : outpost.staff.join(', ') || 'Nobody',
-  count: `${outpost.staff.length} of ${outpost.slots}`,
+  note: outpost.silent ? '아무도 닿을 수 없습니다' : outpost.staff.join(', ') || '아무도 없음',
+  count: `${outpost.staff.length}/${outpost.slots}`,
   isEmpty: !outpost.staff.length && !outpost.silent,
 });
 

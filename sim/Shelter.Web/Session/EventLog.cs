@@ -17,12 +17,12 @@ internal sealed class EventLog
         AddArrivals(colony, report);
         foreach (ResourceKind kind in report.Shortfalls.Keys.Where(wellStocked.Contains))
         {
-            Add("short", Phrases.NameOf(kind) + " is short");
+            Add("short", Phrases.NameOf(kind) + "이(가) 부족합니다");
         }
         AddNewsAndPromotions(report);
         if (report.DroneFound != null)
         {
-            Add("drone", "The drone found " + MarsColony.Plainly(report.DroneFound.Kind) + " at " + report.DroneFound.Name);
+            Add("drone", "드론이 " + report.DroneFound.Name + "에서 " + MarsColony.Plainly(report.DroneFound.Kind) + "을(를) 발견했습니다");
         }
     }
 
@@ -33,15 +33,15 @@ internal sealed class EventLog
         foreach (string found in outcome.Found) Add("found", found);
         if (outcome.WastedForLackOfStorage > 0.5)
         {
-            Add("short", outcome.WastedForLackOfStorage.ToString("F0") + " did not fit in your stores");
+            Add("short", outcome.WastedForLackOfStorage.ToString("F0") + "은(는) 저장고에 들어가지 않았습니다");
         }
-        foreach (string name in outcome.Injured) Add("crew", name + " was hurt on the trip");
+        foreach (string name in outcome.Injured) Add("crew", name + "이(가) 이동 중 다쳤습니다");
         foreach (Promotion promotion in outcome.Promotions) AddPromotion(promotion);
     }
 
     public void AddScan(int contacts)
     {
-        if (contacts > 0) Add("scan", contacts + " new contact" + (contacts > 1 ? "s" : "") + " on the map");
+        if (contacts > 0) Add("scan", "지도에 새 접촉 " + contacts + "곳");
     }
 
     public void AddRaid(TickReport report)
@@ -72,18 +72,18 @@ internal sealed class EventLog
         string ModuleName(string id) => colony.ModuleById(id)?.Definition.DisplayName ?? id;
 
         foreach (string death in report.Deaths) Add("death", death);
-        foreach (string id in report.ModulesFailed) Add("fail", ModuleName(id) + " has broken down");
-        foreach (string id in report.ModulesRepaired) Add("good", ModuleName(id) + " is running again");
+        foreach (string id in report.ModulesFailed) Add("fail", ModuleName(id) + "이(가) 고장 났습니다");
+        foreach (string id in report.ModulesRepaired) Add("good", ModuleName(id) + "이(가) 다시 돌아갑니다");
         foreach (string change in report.CrewStatusChanges) Add("crew", change);
-        if (report.ConstructionCompleted != null) Add("built", report.ConstructionCompleted + " finished");
+        if (report.ConstructionCompleted != null) Add("built", report.ConstructionCompleted + " 완성");
     }
 
     private void AddArrivals(MarsColony colony, TickReport report)
     {
-        if (report.ContactEstablished) Add("contact", "Earth is listening");
-        if (report.SupplyDropLanded != null) Add("drop", report.SupplyDropLanded + " is down on the surface");
-        if (report.RivalClaimed != null) Add("claim", (report.ClaimedBy ?? "Someone else") + " claimed " + report.RivalClaimed);
-        if (report.DustDevilCleaned) Add("good", "A dust devil swept the panels clean");
+        if (report.ContactEstablished) Add("contact", "지구가 듣고 있습니다");
+        if (report.SupplyDropLanded != null) Add("drop", report.SupplyDropLanded + "이(가) 지표에 내려왔습니다");
+        if (report.RivalClaimed != null) Add("claim", (report.ClaimedBy ?? "다른 누군가") + "이(가) " + report.RivalClaimed + "을(를) 차지했습니다");
+        if (report.DustDevilCleaned) Add("good", "회오리 먼지가 패널을 깨끗이 쓸어냈습니다");
     }
 
     private void AddNewsAndPromotions(TickReport report)
@@ -95,7 +95,7 @@ internal sealed class EventLog
     private void AddPromotion(Promotion promotion)
     {
         string field = promotion.Field.ToString().ToLowerInvariant();
-        Add("level", promotion.Name + " is now level " + promotion.Level + " in " + field);
+        Add("level", promotion.Name + "이(가) " + field + "에서 레벨 " + promotion.Level + "이(가) 되었습니다");
     }
 
     private void Add(string kind, string text)

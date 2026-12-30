@@ -24,25 +24,25 @@ function progressOf(place) {
 
 /** What one of your places brings in, or what stops it. */
 function outpostCaption(outpost) {
-  if (outpost.heldBy) return `Held by ${outpost.heldBy}`;
-  if (outpost.silent) return 'No contact';
-  if (isIdle(outpost)) return 'No workers';
+  if (outpost.heldBy) return `${outpost.heldBy}이(가) 점령`;
+  if (outpost.silent) return '교신 없음';
+  if (isIdle(outpost)) return '일꾼 없음';
   const output = outpost.buildings ? [] : outputOf(outpost);
   return output.length === 1 ? `+${output[0].amount}` : '';
 }
 
-const tripCaption = ({ phase, sols: left }) => (phase === 'Outbound' ? sols(left) : `Home ${sols(left)}`);
+const tripCaption = ({ phase, sols: left }) => (phase === 'Outbound' ? sols(left) : `귀환 ${sols(left)}`);
 
 function captionOf(place, { isSelected, isBuilding, outpost, trip }) {
   if (trip) return tripCaption(trip);
-  if (isBuilding) return 'Being built';
+  if (isBuilding) return '건설 중';
   const news = outpost && outpostCaption(outpost);
   if (news) return news;
   if (/Rival|Gang|City/.test(place.kind)) return place.name;
   if (ON_THE_MOVE.test(place.kind)) return PLACE_NAMES[place.kind];
-  if (progressOf(place) === 'ready') return 'Build here';
+  if (progressOf(place) === 'ready') return '여기 짓기';
   if (!isSelected || place.kind === 'Unknown') return '';
-  return place.state === 'Exploited' ? 'Yours' : PLACE_NAMES[place.kind];
+  return place.state === '당신 것' ? '당신 것' : PLACE_NAMES[place.kind];
 }
 
 function classesOf(place, { isSelected, isSilent, isBuilding, outpost }) {
@@ -58,7 +58,7 @@ function classesOf(place, { isSelected, isSilent, isBuilding, outpost }) {
   return [place.kind, place.mood, place.state, progressOf(place), ...flags].filter(Boolean).join(' ');
 }
 
-const UNREST = ['', 'Restless', 'Revolt'];
+const UNREST = ['', '불안', '반란'];
 
 /** What every pin says, by the id of its place. */
 export function pinLabels(state, selectedId, filterKey) {

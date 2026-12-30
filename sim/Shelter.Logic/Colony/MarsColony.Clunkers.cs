@@ -24,7 +24,7 @@ namespace Shelter.Logic.Colony
 
         private static readonly string[] ClunkerNames =
         {
-            "Grumble", "Biscuit", "Old Nine", "Patch", "Squeak", "Lefty", "Gus", "Penny", "Dozer", "Moss", "Tin Lizzie", "Button",
+            "투덜이", "비스킷", "구 번호", "때움", "삐걱", "왼손", "거스", "페니", "도저", "이끼", "양철 리지", "단추",
         };
         private const int Pasts = 10;
 
@@ -85,14 +85,14 @@ namespace Shelter.Logic.Colony
 
         public string WhyNotBuyClunker(Clunker clunker)
         {
-            if (_clunkers.Count >= MostClunkers) return "you have three. More than that and nobody could keep them running";
-            return Credits >= clunker.Price || Testing ? null : "needs " + clunker.Price.ToString("F0") + " credits";
+            if (_clunkers.Count >= MostClunkers) return "세 대까지입니다. 그보다 많으면 아무도 감당하지 못합니다";
+            return Credits >= clunker.Price || Testing ? null : "크레딧이 " + clunker.Price.ToString("F0") + " 필요합니다";
         }
 
         public string BuyClunker(string id)
         {
             Clunker clunker = City?.Yard.FirstOrDefault(c => c.Id == id);
-            if (clunker == null) return "somebody else took it";
+            if (clunker == null) return "다른 사람이 가져갔습니다";
             string refusal = WhyNotBuyClunker(clunker);
             if (refusal != null) return refusal;
             PayCredits(clunker.Price);
@@ -125,15 +125,15 @@ namespace Shelter.Logic.Colony
 
         public string WhyNotFix(Clunker clunker)
         {
-            if (clunker.IsDependable) return "it runs like new";
-            if (BestTier(ModuleType.RobotBay) == 0) return "needs a robot bay";
-            return Affords(FixClunkerCost) ? null : "needs " + FixClunkerCost.ToString("F0") + " materials";
+            if (clunker.IsDependable) return "새것처럼 잘 돕니다";
+            if (BestTier(ModuleType.RobotBay) == 0) return "로봇 격납고가 필요합니다";
+            return Affords(FixClunkerCost) ? null : "자재가 " + FixClunkerCost.ToString("F0") + " 필요합니다";
         }
 
         public string FixClunker(string id)
         {
             Clunker clunker = _clunkers.FirstOrDefault(c => c.Id == id);
-            if (clunker == null) return "it is gone";
+            if (clunker == null) return "사라졌습니다";
             string refusal = WhyNotFix(clunker);
             if (refusal != null) return refusal;
             Resources.Consume(ResourceKind.Materials, FixClunkerCost);
@@ -146,7 +146,7 @@ namespace Shelter.Logic.Colony
         public string BreakUpClunker(string id)
         {
             Clunker clunker = _clunkers.FirstOrDefault(c => c.Id == id);
-            if (clunker == null) return "it is gone";
+            if (clunker == null) return "사라졌습니다";
             _clunkers.Remove(clunker);
             if (HasHalfKit) RobotParts++;
             HasHalfKit = !HasHalfKit;

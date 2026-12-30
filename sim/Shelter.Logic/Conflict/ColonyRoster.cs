@@ -24,22 +24,22 @@ namespace Shelter.Logic.Conflict
         /// <summary>The others: some games have a few of them from the start, and some land later.</summary>
         public static readonly IReadOnlyList<ColonyProfile> Others = new[]
         {
-            Profile("Meridian", Nature.Wary, 3, 10.0),
-            Profile("Baikal", Nature.Proud, 4, -70.0, hates: true),
-            Profile("Solace", Nature.Kind, 2, 20.0),
-            Profile("Kestrel", Nature.Wary, 4, 0.0),
-            Profile("Halcyon", Nature.Kind, 2, 26.0),
-            Profile("Ironwood", Nature.Proud, 4, -18.0),
-            Profile("Cassini", Nature.Wary, 3, 5.0),
+            Profile("메리디언", Nature.Wary, 3, 10.0),
+            Profile("바이칼", Nature.Proud, 4, -70.0, hates: true),
+            Profile("솔레이스", Nature.Kind, 2, 20.0),
+            Profile("케스트럴", Nature.Wary, 4, 0.0),
+            Profile("핼시언", Nature.Kind, 2, 26.0),
+            Profile("아이언우드", Nature.Proud, 4, -18.0),
+            Profile("카시니", Nature.Wary, 3, 5.0),
         };
 
         /// <summary>Only when you ask for more neighbours than a region usually has.</summary>
         public static readonly IReadOnlyList<ColonyProfile> Latecomers = new[]
         {
-            Profile("Harmattan", Nature.Proud, 4, -70.0, hates: true),
-            Profile("Olympia", Nature.Proud, 4, -15.0),
-            Profile("Lakshmi", Nature.Kind, 2, 18.0),
-            Profile("Pacifica", Nature.Kind, 3, 12.0),
+            Profile("하마탄", Nature.Proud, 4, -70.0, hates: true),
+            Profile("올림피아", Nature.Proud, 4, -15.0),
+            Profile("락슈미", Nature.Kind, 2, 18.0),
+            Profile("파시피카", Nature.Kind, 3, 12.0),
         };
 
         private static ColonyProfile Profile(string name, Nature nature, int strength, double relation, bool hates = false)

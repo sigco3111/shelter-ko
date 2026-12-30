@@ -69,9 +69,9 @@ namespace Shelter.Logic.Colony
         private string WhyNotTarget(Rival rival, string building)
         {
             if (string.IsNullOrEmpty(building)) return null;
-            if (rival.Intel < IntelForTargets) return "scout them first";
-            if (building == RivalBase.Dome || BaseOf(rival).All(b => b.Name != building)) return "that is not there";
-            return IsDown(rival, building) ? "it is wrecked already" : null;
+            if (rival.Intel < IntelForTargets) return "먼저 정찰하세요";
+            if (building == RivalBase.Dome || BaseOf(rival).All(b => b.Name != building)) return "그곳에 없습니다";
+            return IsDown(rival, building) ? "이미 망가졌습니다" : null;
         }
 
         /// <summary>What the place itself adds to the odds, or takes away.</summary>
@@ -87,7 +87,7 @@ namespace Shelter.Logic.Colony
         {
             if (string.IsNullOrEmpty(building) || building == RivalBase.Barracks) WreckWeapons(rival);
             else Stir(rival, 6.0);
-            if (string.IsNullOrEmpty(building)) return "weapons at " + rival.Name + ". Their next raid is late, and weaker";
+            if (string.IsNullOrEmpty(building)) return rival.Name + "의 무기. 다음 습격이 늦어지고 약해집니다";
             rival.Down[building] = WreckRepairSols;
             return "the " + building.ToLowerInvariant() + " at " + rival.Name + ". " + Damage(rival, building);
         }
@@ -99,20 +99,20 @@ namespace Shelter.Logic.Colony
                 case RivalBase.Greenhouse:
                     rival.Stores = Math.Max(0.0, rival.Stores - FoodLost);
                     Stir(rival, Hunger);
-                    return "They are short of food, and angry about it";
+                    return "식량이 모자라 사람들이 화가 나 있습니다";
                 case RivalBase.Reactor:
                     rival.NextRaidSol = Math.Max(rival.NextRaidSol, Sol) + DarkSols;
-                    return "They sit in the dark. It is easier to sneak in";
+                    return "어둠 속에 있습니다. 몰래 들어가기 쉽습니다";
                 case RivalBase.Institute:
                     rival.ResearchLost += ResearchLost;
-                    return "Their research is gone, and their weapons fall behind";
+                    return "연구가 사라져 무기가 뒤처집니다";
                 case RivalBase.Turret:
-                    return "An attack is easier now";
+                    return "이제 공격이 더 쉽습니다";
                 case RivalBase.HopperPad:
                     rival.NextRaidSol = Math.Max(rival.NextRaidSol, Sol) + GroundedSols;
-                    return "They cannot fly raiders out for a long time";
+                    return "한동안 약탈자를 보낼 수 없습니다";
                 default:
-                    return "No new soldiers for now, and their next raid is weaker";
+                    return "당분간 새 병력이 없고 다음 습격이 약해집니다";
             }
         }
 

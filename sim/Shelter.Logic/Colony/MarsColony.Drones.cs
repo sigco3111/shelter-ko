@@ -56,22 +56,22 @@ namespace Shelter.Logic.Colony
             bool isQuietOutpost = _outposts.Any(o => o.SiteId == targetId && o.Silent && !o.Seen);
             if (!isQuietOutpost)
             {
-                if (site == null && (rival == null || rival.Beaten)) return "nothing to look at there";
+                if (site == null && (rival == null || rival.Beaten)) return "그곳에는 볼 것이 없습니다";
                 if (site != null && (site.Charted || site.State != MapSiteState.Detected))
                     return "you already know what is there";
             }
-            if (site != null && site.Ring > EffectiveReach + DroneReach) return "too far for a drone";
+            if (site != null && site.Ring > EffectiveReach + DroneReach) return "드론으로는 너무 멉니다";
             return _drones.Any(d => d.TargetId == targetId) ? "a drone is already on its way" : null;
         }
 
         /// <summary>Null, or why no drone can fly now, by itself or by hand.</summary>
         private string WhyDronesAreGrounded()
         {
-            if (!_modules.Any(m => m.Definition.Type == ModuleType.DronePad)) return "needs a drone pad";
-            if (DronesReady == 0) return "no drone is ready";
+            if (!_modules.Any(m => m.Definition.Type == ModuleType.DronePad)) return "드론 패드가 필요합니다";
+            if (DronesReady == 0) return "준비된 드론이 없습니다";
             if (Weather.IsStorming) return "drones cannot fly in a dust storm";
             if (FlareLeft > 0) return "the flare would burn out its radio";
-            if (!Resources.Has(ResourceKind.Power, DronePower)) return "needs " + DronePower.ToString("F0") + " power";
+            if (!Resources.Has(ResourceKind.Power, DronePower)) return "전력이 " + DronePower.ToString("F0") + " 필요합니다";
             return null;
         }
 
@@ -116,17 +116,17 @@ namespace Shelter.Logic.Colony
                 ModuleInstance pad = WorkingModules(ModuleType.DronePad).FirstOrDefault();
                 if (pad != null) BreakDown(pad, report);
                 report.AddNews("fail", helping
-                    ? "Your drone was shot down helping " + rival.Name
-                    : rival.Name + " shot down your drone");
+                    ? rival.Name + "을(를) 도우려다 드론이 격추되었습니다"
+                    : rival.Name + "이(가) 드론을 격추했습니다");
                 return;
             }
             if (helping)
             {
-                Relieve(rival, "Your armed drone", report);
+                Relieve(rival, "무장 드론", report);
                 return;
             }
             rival.KnownUntilSol = Math.Max(rival.KnownUntilSol, Sol + 20);
-            report.AddNews("spy", "The drone filmed " + rival.Name + ": " + rival.Strength + " soldiers, " + Plans(rival));
+            report.AddNews("spy", "드론이 " + rival.Name + "을(를) 촬영했습니다: 병사 " + rival.Strength + "명, " + Plans(rival));
         }
     }
 }

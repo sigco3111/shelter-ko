@@ -47,7 +47,7 @@ namespace Shelter.Logic.Presentation
         private static IEnumerable<LedgerLine> LinesForModules(MarsColony colony, ResourceKind kind, List<ModuleInstance> modules)
         {
             ModuleDefinition definition = modules[0].Definition;
-            string label = definition.DisplayName + (modules.Count > 1 ? " x" + modules.Count : "");
+            string label = definition.DisplayName + (modules.Count > 1 ? " ×" + modules.Count : "");
 
             if (definition.ProductionPerSol.ContainsKey(kind))
                 yield return new LedgerLine(label, MadeBy(colony, kind, modules), WhyNotMore(modules));
@@ -58,7 +58,7 @@ namespace Shelter.Logic.Presentation
             if (kind == ResourceKind.LifeSupport && definition.WaterFootprint > 0.0)
             {
                 double leaked = modules.Count * definition.WaterFootprint * LeakRate(colony);
-                yield return new LedgerLine(label + " (leaks)", -leaked, null);
+                yield return new LedgerLine(label + " (누수)", -leaked, null);
             }
         }
 
@@ -109,14 +109,14 @@ namespace Shelter.Logic.Presentation
         private static string WhyNotMore(List<ModuleInstance> modules)
         {
             int broken = modules.Count(m => !m.IsOperational);
-            if (broken > 0) return broken + " broken down";
+            if (broken > 0) return "고장 " + broken + "곳";
             return EmptyPosts(modules.Count * modules[0].Definition.CrewSlots, modules.Sum(m => m.AssignedCrewIds.Count));
         }
 
         /// <summary>Null when every post is filled.</summary>
         private static string EmptyPosts(int posts, int filled)
         {
-            return posts > filled ? (posts - filled) + " of " + posts + " posts empty" : null;
+            return posts > filled ? "빈자리 " + (posts - filled) + "/" + posts : null;
         }
 
         private static IEnumerable<LedgerLine> LinesForOutposts(MarsColony colony, ResourceKind kind)
@@ -125,7 +125,7 @@ namespace Shelter.Logic.Presentation
             {
                 OutpostDefinition definition = outpost.Definition;
                 double used = colony.UsedAt(outpost, kind);
-                if (used > 0.0) yield return new LedgerLine(colony.TitleOf(outpost) + " (uses)", -used, null);
+                if (used > 0.0) yield return new LedgerLine(colony.TitleOf(outpost) + " (사용)", -used, null);
                 double sun = kind == ResourceKind.Power ? colony.WonSolar(outpost) * LocalConditions(colony, ModuleType.Generator) : 0.0;
                 if (sun > 0.0) yield return new LedgerLine(colony.TitleOf(outpost), sun, null);
                 if (!definition.ProductionPerSol.ContainsKey(kind)) continue;
@@ -139,18 +139,18 @@ namespace Shelter.Logic.Presentation
             int prisoners = colony.Prisoners.Count;
             if (prisoners > 0 && kind == colony.PrisonersDig)
             {
-                string label = prisoners + (prisoners == 1 ? " prisoner" : " prisoners");
+                string label = "포로 " + prisoners + "명";
                 yield return new LedgerLine(label, prisoners * MarsColony.PrisonerWork, null);
             }
 
             int people = colony.People.Count();
             if (kind == ResourceKind.Food)
-                yield return new LedgerLine(people + " people", -people * CrewNeeds.FoodPerSol, null);
+                yield return new LedgerLine("대원 " + people + "명", -people * CrewNeeds.FoodPerSol, null);
             if (kind == ResourceKind.LifeSupport)
             {
                 // The minus goes on the whole number: with nobody left this must be 0, and not "-0" in the JSON.
                 double leaks = -people * CrewNeeds.WaterFootprint * LeakRate(colony);
-                yield return new LedgerLine(people + " people (leaks)", leaks, null);
+                yield return new LedgerLine("대원 " + people + "명 (누수)", leaks, null);
             }
         }
 
@@ -159,12 +159,12 @@ namespace Shelter.Logic.Presentation
             int humanoids = colony.Humanoids.Count();
             if (humanoids > 0)
             {
-                string label = humanoids + (humanoids == 1 ? " robot charging" : " robots charging");
+                string label = "충전 중인 로봇 " + humanoids + "대";
                 yield return new LedgerLine(label, -humanoids * MarsColony.HumanoidPower, null);
             }
-            if (colony.HeatingPower > 0.5) yield return new LedgerLine("Heating", -colony.HeatingPower, null);
+            if (colony.HeatingPower > 0.5) yield return new LedgerLine("난방", -colony.HeatingPower, null);
             if (colony.ConstructionPowerDraw > 0.0)
-                yield return new LedgerLine("Construction", -colony.ConstructionPowerDraw, null);
+                yield return new LedgerLine("건설", -colony.ConstructionPowerDraw, null);
         }
     }
 }

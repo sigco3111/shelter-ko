@@ -270,7 +270,7 @@ export class UI {
   #showNeighbours() {
     const rivals = standingRivals(this.state);
     if (!rivals.length) {
-      this.say('note', this.state.rivals.length ? 'You are alone out here' : 'Nobody has found you yet');
+      this.say('note', this.state.rivals.length ? '이곳에는 당신뿐입니다' : '아직 아무도 당신을 찾지 못했습니다');
       return;
     }
     const worst = [...rivals].sort((a, b) => a.relation - b.relation)[0];
@@ -367,7 +367,7 @@ export class UI {
       const { title, body, foot, className = '' } = renderScreen(this.sheet, this.state, this.#context());
       const sheet = $('#sheet');
       sheet.className = `sheet ${this.sheet} ${className}`;
-      sheet.innerHTML = `<header><h2>${title}</h2><button data-do="shut" aria-label="Close">${icon('close')}</button></header>${this.#nearbyRow()}<div class="body">${body}</div>${foot ? `<footer>${foot}</footer>` : ''}`;
+      sheet.innerHTML = `<header><h2>${title}</h2><button data-do="shut" aria-label="닫기">${icon('close')}</button></header>${this.#nearbyRow()}<div class="body">${body}</div>${foot ? `<footer>${foot}</footer>` : ''}`;
     };
     try {
       if (isFresh) {

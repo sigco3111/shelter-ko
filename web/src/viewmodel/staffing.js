@@ -10,7 +10,7 @@ const SKILL_FOR_ORDER = {
 const worksOutside = (person) => /Outpost/.test(person.doing);
 
 /**
- * People to put back on "where needed". Job by job everybody would end up pinned to something and nobody
+ * People to put back on "필요한 곳". Job by job everybody would end up pinned to something and nobody
  * would farm, so one repairer, one builder and as many as the outposts hold may stay.
  */
 export function overstaffed(state) {
@@ -33,9 +33,9 @@ export function overstaffed(state) {
     });
 }
 
-/** People with nothing special to do come first: "where needed", then repairs, then the workshop. */
+/** People with nothing special to do come first: "필요한 곳", then repairs, then the workshop. */
 function mostAvailable(state, order) {
-  // a robot on "where needed" turns out for a raid anyway
+  // a robot on "필요한 곳" turns out for a raid anyway
   const isSuitable = (c) => order !== ORDER.guard || !c.humanoid;
   const everyone = state.crew.filter((c) => !c.infirm && c.free && c.order !== order && isSuitable(c));
   const flexible = [ORDER.auto, ORDER.repairs, ORDER.workshop]

@@ -20,10 +20,10 @@ export const travelCommands = (game) => {
       game.refresh();
       const trip = tripTo(game.state, siteId);
       world.travel(true, trip.way);
-      ui.say('note', `They will be there in ${sols(trip.sols)}`);
+      ui.say('note', `${sols(trip.sols)} 뒤 도착합니다`);
       game.save();
     },
-    recallTrip: (siteId) => game.attempt(sim.recallTrip(siteId), 'They are turning round'),
+    recallTrip: (siteId) => game.attempt(sim.recallTrip(siteId), '돌아서는 중입니다'),
     /** To a base of ours that raiders hold. */
     help(outpostId) {
       const refusal = sim.sendHelp(outpostId, joinIds(ui.choice.team));
@@ -31,7 +31,7 @@ export const travelCommands = (game) => {
         ui.say('fail', refusal);
         return;
       }
-      ui.say('note', 'Help is on the way');
+      ui.say('note', '지원이 가고 있습니다');
       ui.close();
       game.update();
     },
@@ -43,7 +43,7 @@ export const travelCommands = (game) => {
         return;
       }
       const go = `open|map|fly-${siteId}`;
-      ui.say('note', 'The drone is on its way. It reports back in 2 sols', { go });
+      ui.say('note', '드론이 가고 있습니다. 2솔 뒤 보고합니다', { go });
       game.update();
       if (!world.map.on) ui.close();
     },

@@ -13,7 +13,7 @@ function draw() {
   if (!button) return;
   $('#ui').classList.toggle('folded', isFolded());
   const isAlarm = isFolded() && Boolean(urgent);
-  button.textContent = isFolded() ? urgent || 'Show' : 'Hide';
+  button.textContent = isFolded() ? urgent || '보기' : '숨기기';
   button.classList.toggle('bad', isAlarm);
   button.setAttribute('aria-expanded', !isFolded());
 }

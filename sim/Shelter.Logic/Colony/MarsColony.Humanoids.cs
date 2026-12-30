@@ -15,7 +15,7 @@ namespace Shelter.Logic.Colony
     /// </summary>
     public sealed partial class MarsColony
     {
-        public const string HumanoidProject = "Humanoid robot";
+        public const string HumanoidProject = "인간형 로봇";
 
         /// <summary>Power one humanoid charges with each sol.</summary>
         public const double HumanoidPower = 3.0;
@@ -35,8 +35,8 @@ namespace Shelter.Logic.Colony
 
         private static readonly string[] HumanoidNames =
         {
-            "Rivet", "Bolt", "Copper", "Flint", "Dusty", "Echo", "Piston", "Cobalt",
-            "Juno", "Gasket", "Ember", "Tin", "Sprocket", "Onyx", "Vega", "Rusty",
+            "리벳", "볼트", "코퍼", "플린트", "더스티", "에코", "피스톤", "코발트",
+            "주노", "개스킷", "엠버", "틴", "스프로킷", "오닉스", "베가", "러스티",
         };
 
         /// <summary>Everybody who eats, drinks and needs a bed.</summary>
@@ -66,11 +66,11 @@ namespace Shelter.Logic.Colony
         /// <summary>Null, or why another one cannot be built now.</summary>
         public string WhyNoHumanoid()
         {
-            if (BestTier(ModuleType.RobotBay) == 0) return "needs a working robot bay";
-            if (Humanoids.Count() + HumanoidsBeingBuilt >= ChargingSpots) return "every charger is taken";
+            if (BestTier(ModuleType.RobotBay) == 0) return "작동하는 로봇 격납고가 필요합니다";
+            if (Humanoids.Count() + HumanoidsBeingBuilt >= ChargingSpots) return "충전 자리가 모두 찼습니다";
             bool canMakeParts = BestTier(ModuleType.Workshop) >= WorkshopTierForParts;
-            if (RobotParts == 0 && !canMakeParts && !Testing) return "needs robot parts from a supply pod, or a better workshop";
-            if (!CanQueueBuilds) return "the workshop is not working";
+            if (RobotParts == 0 && !canMakeParts && !Testing) return "보급 포드의 로봇 부품이나 더 좋은 작업장이 필요합니다";
+            if (!CanQueueBuilds) return "작업장이 작동하지 않습니다";
             return Affords(HumanoidCost) ? null : "needs " + HumanoidCost.ToString("F0") + " materials";
         }
 

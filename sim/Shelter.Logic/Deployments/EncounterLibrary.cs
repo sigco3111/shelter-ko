@@ -25,14 +25,14 @@ namespace Shelter.Logic.Deployments
         public static Encounter DustSlope()
         {
             return new Encounter("dust_slope",
-                "A dust-choked slope drops toward the deposit. The regolith here is loose.",
+                "먼지가 막힌 비탈이 광맥을 향해 내려갑니다. 이곳 표토는 헐겁습니다.",
                 new List<EncounterChoice>
                 {
-                    new EncounterChoice("Descend directly — fast, and the footing is bad.",
+                    new EncounterChoice("곧장 내려갑니다. 빠르지만 발밑이 좋지 않습니다.",
                         oxygenCost: 18, successChance: 0.60, hoursCost: 12,
                         rewardOnSuccess: Reward(ResourceKind.Materials, 22),
                         doseOnFailure: 4, injuresOnFailure: true),
-                    new EncounterChoice("Traverse the rim. Slower, but nobody falls.",
+                    new EncounterChoice("가장자리를 돌아갑니다. 느리지만 아무도 떨어지지 않습니다.",
                         oxygenCost: 30, successChance: 0.92, hoursCost: 42,
                         rewardOnSuccess: Reward(ResourceKind.Materials, 12)),
                 });
@@ -41,17 +41,17 @@ namespace Shelter.Logic.Deployments
         public static Encounter CollapsedLander()
         {
             return new Encounter("collapsed_lander",
-                "A supply lander, decades down. The hull is intact. The tanks might not be.",
+                "수십 년 전에 내려앉은 보급 착륙선. 선체는 멀쩡합니다. 탱크는 아닐지도 모릅니다.",
                 new List<EncounterChoice>
                 {
-                    new EncounterChoice("Cut into the pressure vessel.",
+                    new EncounterChoice("압력 용기를 잘라 엽니다.",
                         oxygenCost: 22, successChance: 0.55,
                         rewardOnSuccess: Reward(ResourceKind.Materials, 34),
                         doseOnFailure: 9, injuresOnFailure: true),
-                    new EncounterChoice("Strip the external panels only.",
+                    new EncounterChoice("외부 패널만 떼어 냅니다.",
                         oxygenCost: 12, successChance: 0.90, hoursCost: 20,
                         rewardOnSuccess: Reward(ResourceKind.Materials, 11)),
-                    new EncounterChoice("Photograph it and go home.",
+                    new EncounterChoice("사진만 찍고 돌아갑니다.",
                         oxygenCost: 4, successChance: 1.0, endsDeployment: true),
                 });
         }
@@ -61,17 +61,17 @@ namespace Shelter.Logic.Deployments
             // The solar particle event: real, and the best acute threat available
             // precisely because it comes with WARNING. Preparation must matter.
             return new Encounter("spe_warning",
-                "Comms relays a flare alert. Particles arrive within the hour.",
+                "통신이 폭발 경보를 전합니다. 입자는 한 시간 안에 닥칩니다.",
                 new List<EncounterChoice>
                 {
-                    new EncounterChoice("Finish the survey. It is one more hour.",
+                    new EncounterChoice("측량을 마칩니다. 한 시간이면 됩니다.",
                         oxygenCost: 14, successChance: 0.45,
                         rewardOnSuccess: Reward(ResourceKind.Materials, 26),
                         doseOnFailure: 38),
-                    new EncounterChoice("Shelter in the rover and wait it out.",
+                    new EncounterChoice("로버에 숨어 지나가기를 기다립니다.",
                         oxygenCost: 26, successChance: 0.95, hoursCost: 40,
                         doseOnFailure: 8),
-                    new EncounterChoice("Abort and run for the colony.",
+                    new EncounterChoice("중단하고 콜로니로 달려갑니다.",
                         oxygenCost: 8, successChance: 1.0, endsDeployment: true),
                 });
         }
@@ -79,14 +79,14 @@ namespace Shelter.Logic.Deployments
         public static Encounter IceShelf()
         {
             return new Encounter("ice_shelf",
-                "Subsurface ice, shallower than the survey suggested. It is a lot of water.",
+                "지하 얼음이 조사 결과보다 얕습니다. 물이 아주 많습니다.",
                 new List<EncounterChoice>
                 {
-                    new EncounterChoice("Core deep and haul what you can carry.",
+                    new EncounterChoice("깊게 시추해 실을 수 있는 만큼 가져옵니다.",
                         oxygenCost: 24, successChance: 0.70,
                         rewardOnSuccess: Reward(ResourceKind.LifeSupport, 40),
                         doseOnFailure: 5),
-                    new EncounterChoice("Take a shallow sample and mark it for an outpost.",
+                    new EncounterChoice("얕게 시료만 채취하고 전초기지 후보로 표시합니다.",
                         oxygenCost: 10, successChance: 0.95, hoursCost: 18,
                         rewardOnSuccess: Reward(ResourceKind.LifeSupport, 14)),
                 });
@@ -99,15 +99,15 @@ namespace Shelter.Logic.Deployments
         public static Encounter Nightfall()
         {
             return new Encounter("nightfall",
-                "The sun is on the horizon and the temperature is already falling. " +
-                "It will be eighty below within the hour.",
+                "해가 지평선에 걸렸고 기온은 벌써 떨어집니다. " +
+                "한 시간 안에 영하 80도가 됩니다.",
                 new List<EncounterChoice>
                 {
-                    new EncounterChoice("Work through it. The lamps will hold.",
+                    new EncounterChoice("계속 작업합니다. 램프는 버틸 것입니다.",
                         oxygenCost: 20, successChance: 0.50, hoursCost: 30,
                         rewardOnSuccess: Reward(ResourceKind.Materials, 28),
                         doseOnFailure: 3, injuresOnFailure: true),
-                    new EncounterChoice("Button up and start back now.",
+                    new EncounterChoice("단단히 여미고 지금 돌아갑니다.",
                         oxygenCost: 8, successChance: 1.0, hoursCost: 10,
                         endsDeployment: true),
                 });
@@ -116,14 +116,14 @@ namespace Shelter.Logic.Deployments
         public static Encounter NarrowFissure()
         {
             return new Encounter("fissure",
-                "The tube narrows. Somebody would have to go through without a pack.",
+                "통로가 좁아집니다. 짐을 내려놓아야 지나갈 수 있습니다.",
                 new List<EncounterChoice>
                 {
-                    new EncounterChoice("Send the smallest crew member through.",
+                    new EncounterChoice("가장 작은 대원을 들여보냅니다.",
                         oxygenCost: 20, successChance: 0.50,
                         rewardOnSuccess: Reward(ResourceKind.Materials, 30),
                         doseOnFailure: 6, injuresOnFailure: true),
-                    new EncounterChoice("Map the entrance and withdraw.",
+                    new EncounterChoice("입구만 측량하고 물러납니다.",
                         oxygenCost: 9, successChance: 1.0,
                         rewardOnSuccess: Reward(ResourceKind.Materials, 5)),
                 });
@@ -138,18 +138,18 @@ namespace Shelter.Logic.Deployments
         public static Encounter Descent()
         {
             return new Encounter("descent",
-                "Terrain radar is returning worse numbers than the orbital survey showed. " +
-                "Boulder field across the primary landing zone.",
+                "지형 레이더 수치가 궤도 조사보다 나쁩니다. " +
+                "주 착륙 지대에 바위 지대가 깔렸습니다.",
                 new List<EncounterChoice>
                 {
-                    new EncounterChoice("Commit to the primary. The gear can take it.",
+                    new EncounterChoice("그대로 주 지점으로 갑니다. 장비라면 버팁니다.",
                         oxygenCost: 10, successChance: 0.62,
                         rewardOnSuccess: Reward(ResourceKind.Materials, 20),
                         doseOnFailure: 7, injuresOnFailure: true),
-                    new EncounterChoice("Divert to the alternate, four kilometres out.",
+                    new EncounterChoice("4킬로미터 떨어진 대체 지점으로 돌립니다.",
                         oxygenCost: 28, successChance: 0.93,
                         rewardOnSuccess: Reward(ResourceKind.Materials, 8)),
-                    new EncounterChoice("Abort. Burn back to the colony.",
+                    new EncounterChoice("중단하고 콜로니로 돌아갑니다.",
                         oxygenCost: 6, successChance: 1.0, endsDeployment: true),
                 });
         }
@@ -191,18 +191,18 @@ namespace Shelter.Logic.Deployments
             {
                 IceShelf(),
                 Scene("ice_scarp",
-                    "A scarp has slumped in the night. Clean blue ice is showing at the top of it, and the top is not steady.",
-                    Push("Climb and cut from the fresh face.", 20, .58, Water, 46, 14),
-                    Careful("Work the fallen blocks at the bottom.", 16, .90, Water, 18, 34)),
+                    "밤새 절벽이 무너져 내렸습니다. 꼭대기에 파란 얼음이 드러났는데, 그 위가 안정적이지 않습니다.",
+                    Push("올라가 새로 드러난 면을 잘라 냅니다.", 20, .58, Water, 46, 14),
+                    Careful("아래에 떨어진 덩어리들을 처리합니다.", 16, .90, Water, 18, 34)),
                 Scene("ice_brine",
-                    "The drill comes up wet. Brine, under pressure, and the bit is starting to freeze in.",
-                    Push("Keep it turning and fill every tank.", 24, .55, Water, 52, 16, 5, false),
-                    Careful("Pull the bit and bag the slush.", 12, .94, Water, 15, 22),
-                    Leave("Save the drill. Go home.")),
+                    "드릴이 젖은 채 올라옵니다. 압력이 걸린 염수이고, 비트가 얼어붙기 시작합니다.",
+                    Push("계속 돌려 탱크를 모두 채웁니다.", 24, .55, Water, 52, 16, 5, false),
+                    Careful("비트를 빼고 진흙을 담습니다.", 12, .94, Water, 15, 22),
+                    Leave("드릴을 살리고 돌아갑니다.")),
                 Scene("ice_hollow",
-                    "The rover's front wheels break through a crust. There is a hollow under you, and ice in the walls.",
-                    Push("Lower someone in on the winch.", 22, .60, Water, 44, 24),
-                    Careful("Back out slowly and sample the edge.", 14, .92, Water, 12, 28)),
+                    "로버 앞바퀴가 껍질을 뚫습니다. 발밑은 비어 있고 벽에는 얼음이 있습니다.",
+                    Push("윈치로 누군가를 내려보냅니다.", 22, .60, Water, 44, 24),
+                    Careful("천천히 빠져나와 가장자리를 채취합니다.", 14, .92, Water, 12, 28)),
             };
         }
 
@@ -212,18 +212,18 @@ namespace Shelter.Logic.Deployments
             {
                 DustSlope(),
                 Scene("ore_seam",
-                    "A dark seam runs along the cliff at head height. The rock above it is cracked right through.",
-                    Push("Undercut it. The good ore is at the back.", 20, .57, Mats, 36, 18),
-                    Careful("Break off what is already loose.", 14, .92, Mats, 14, 30)),
+                    "머리 높이로 절벽을 따라 검은 광맥이 이어집니다. 그 위 암반은 완전히 갈라져 있습니다.",
+                    Push("밑을 파 들어갑니다. 좋은 광석은 안쪽에 있습니다.", 20, .57, Mats, 36, 18),
+                    Careful("이미 떨어진 것만 챙깁니다.", 14, .92, Mats, 14, 30)),
                 Scene("ore_boulders",
-                    "A field of iron boulders, fresh from an impact. The best one is half the weight of the rover.",
-                    Push("Winch it aboard whole.", 14, .62, Mats, 30, 26, 0),
-                    Careful("Split it and carry pieces.", 28, .90, Mats, 20, 36)),
+                    "충돌 직후의 철 바위가 널려 있습니다. 제일 좋은 것은 로버 무게의 절반입니다.",
+                    Push("통째로 윈치로 끌어 올립니다.", 14, .62, Mats, 30, 26, 0),
+                    Careful("쪼개서 조각으로 나릅니다.", 28, .90, Mats, 20, 36)),
                 Scene("ore_dustbowl",
-                    "The survey stakes are in a bowl of dust as fine as flour. Nobody can see how deep it is.",
-                    Push("Rope up and wade in.", 22, .60, Mats, 32, 20),
-                    Careful("Probe the edge with poles.", 18, .93, Mats, 11, 34),
-                    Leave("Mark it and go home.")),
+                    "측량 말뚝이 밀가루처럼 고운 먼지 웅덩이에 박혀 있습니다. 깊이를 알 수 없습니다.",
+                    Push("로프를 매고 걸어 들어갑니다.", 22, .60, Mats, 32, 20),
+                    Careful("장대로 가장자리를 찔러 봅니다.", 18, .93, Mats, 11, 34),
+                    Leave("표시만 하고 돌아갑니다.")),
             };
         }
 
@@ -233,20 +233,20 @@ namespace Shelter.Logic.Deployments
             {
                 CollapsedLander(),
                 Scene("wreck_battery",
-                    "The power bay still reads live after all these years. Good cells, if nobody bridges them.",
-                    Push("Pull the whole pack while it is hot.", 16, .58, Mats, 36, 14, 0),
-                    Careful("Discharge it first, then strip it.", 18, .92, Mats, 16, 44)),
-                Scene("wreck_tanks", "Two propellant tanks lie clear of the hull. One is ticking in the sun.",
-                    Push("Tap the full one.", 18, .60, Fuel, 34, 16, 3),
-                    Careful("Drain the cold one.", 14, .93, Fuel, 13, 26)),
-                Scene("wreck_galley", "The cargo ring is crushed, but the ration lockers behind it look sealed.",
-                    Push("Cut through the ring.", 22, .60, Food, 40, 20),
-                    Careful("Reach in and take the nearest locker.", 12, .92, Food, 14, 18)),
+                    "세월이 지나도 전력부는 아직 살아 있습니다. 누가 건드리지 않았다면 좋은 전지입니다.",
+                    Push("뜨거울 때 전지 팩을 통째로 뽑습니다.", 16, .58, Mats, 36, 14, 0),
+                    Careful("먼저 방전시킨 뒤 뜯어냅니다.", 18, .92, Mats, 16, 44)),
+                Scene("wreck_tanks", "추진제 탱크 두 개가 선체 밖에 있습니다. 하나는 햇볕에 달아오르며 딱딱 소리를 냅니다.",
+                    Push("가득 찬 쪽에서 뽑아냅니다.", 18, .60, Fuel, 34, 16, 3),
+                    Careful("차가운 쪽을 비웁니다.", 14, .93, Fuel, 13, 26)),
+                Scene("wreck_galley", "화물 고리는 찌그러졌지만 뒤쪽 식량 보관함은 밀봉된 것 같습니다.",
+                    Push("고리를 잘라 지나갑니다.", 22, .60, Food, 40, 20),
+                    Careful("손을 뻗어 가까운 보관함만 가져옵니다.", 12, .92, Food, 14, 18)),
                 Scene("wreck_log",
-                    "The flight recorder is still in its cradle, under a beam that is holding up the roof.",
-                    Push("Jack the beam and take the avionics too.", 20, .55, Mats, 40, 24),
-                    Careful("Cut the recorder out from outside.", 20, .94, Mats, 12, 36),
-                    Leave("Leave it to rest.")),
+                    "비행 기록 장치는 지붕을 받치는 보 아래 제자리에 있습니다.",
+                    Push("보를 들어 올려 항전 장비까지 가져갑니다.", 20, .55, Mats, 40, 24),
+                    Careful("밖에서 기록 장치만 잘라 냅니다.", 20, .94, Mats, 12, 36),
+                    Leave("그대로 두고 갑니다.")),
             };
         }
 
@@ -255,19 +255,19 @@ namespace Shelter.Logic.Deployments
             return new[]
             {
                 Scene("pod_chute",
-                    "The parachute is still attached, and the wind keeps filling it. The pod rocks each time.",
-                    Push("Run in and cut the lines.", 10, .64, Mats, 22, 6, 0),
-                    Careful("Wait for the wind to drop.", 14, .95, Mats, 10, 46)),
-                Scene("pod_hatch", "It came down on its side with the hatch underneath.",
-                    Push("Dig under it.", 24, .62, Food, 32, 20, 0),
-                    Careful("Unbolt the far panel instead.", 20, .93, Food, 14, 34)),
+                    "낙하산이 아직 붙어 있고 바람이 계속 부풀립니다. 그때마다 포드가 흔들립니다.",
+                    Push("달려가 줄을 자릅니다.", 10, .64, Mats, 22, 6, 0),
+                    Careful("바람이 잦아들기를 기다립니다.", 14, .95, Mats, 10, 46)),
+                Scene("pod_hatch", "옆으로 넘어져 해치가 아래로 깔렸습니다.",
+                    Push("아래를 파 들어갑니다.", 24, .62, Food, 32, 20, 0),
+                    Careful("대신 반대편 패널을 풀어 냅니다.", 20, .93, Food, 14, 34)),
                 Scene("pod_scatter",
-                    "The hold split on the way down. Crates are spread for a kilometre, and the light is going to matter.",
-                    Push("Split up and grab everything.", 26, .64, Mats, 34, 24),
-                    Careful("Stay together and take the near ones.", 14, .95, Mats, 15, 24)),
-                Scene("pod_leak", "One landing tank is venting. The frost is spreading towards the cargo.",
-                    Push("Close the valve by hand and keep the fuel.", 16, .60, Fuel, 32, 10, 0),
-                    Careful("Move the cargo clear and let it vent.", 18, .95, Mats, 12, 24)),
+                    "내려오다 화물칸이 갈라졌습니다. 상자가 1킬로미터에 걸쳐 흩어져 있고, 빛이 관건입니다.",
+                    Push("흩어져 닥치는 대로 챙깁니다.", 26, .64, Mats, 34, 24),
+                    Careful("함께 다니며 가까운 것만 챙깁니다.", 14, .95, Mats, 15, 24)),
+                Scene("pod_leak", "착륙 탱크 하나가 새고 있습니다. 서리가 화물 쪽으로 번집니다.",
+                    Push("손으로 밸브를 잠그고 연료를 지킵니다.", 16, .60, Fuel, 32, 10, 0),
+                    Careful("화물을 옮기고 새게 둡니다.", 18, .95, Mats, 12, 24)),
             };
         }
 
@@ -277,16 +277,16 @@ namespace Shelter.Logic.Deployments
             {
                 NarrowFissure(),
                 Scene("cave_skylight",
-                    "The roof has fallen in further on. A shaft of sun, a long drop, and something pale at the bottom.",
-                    Push("Rappel down.", 26, .56, Water, 42, 22),
-                    Careful("Lower the camera and a scoop.", 14, .93, Water, 12, 28)),
-                Scene("cave_floor", "The floor rings hollow under their boots.",
-                    Push("Break through. There is metal in the lava below.", 20, .58, Mats, 36, 18),
-                    Careful("Keep to the walls and chip samples.", 18, .94, Mats, 14, 26)),
-                Scene("cave_dark", "Four hundred metres in, the radio goes quiet. The tube keeps going.",
-                    Push("Lay a line and carry on.", 28, .60, Mats, 38, 26, 0),
-                    Careful("Turn at the last good signal.", 12, .96, Mats, 9, 16),
-                    Leave("Nobody goes out of contact. Home.")),
+                    "앞쪽 천장이 더 무너져 있습니다. 햇빛 한 줄기, 긴 낙차, 바닥에 뭔가 희끄무레한 것.",
+                    Push("로프로 내려갑니다.", 26, .56, Water, 42, 22),
+                    Careful("카메라와 삽을 내려보냅니다.", 14, .93, Water, 12, 28)),
+                Scene("cave_floor", "발밑 바닥이 텅 빈 소리를 냅니다.",
+                    Push("뚫고 들어갑니다. 아래 용암 속에 금속이 있습니다.", 20, .58, Mats, 36, 18),
+                    Careful("벽을 따라가며 시료만 떼어 냅니다.", 18, .94, Mats, 14, 26)),
+                Scene("cave_dark", "400미터 들어가자 무전이 조용해집니다. 통로는 계속 이어집니다.",
+                    Push("선을 깔고 계속 갑니다.", 28, .60, Mats, 38, 26, 0),
+                    Careful("마지막으로 신호가 잡힌 곳에서 돌아섭니다.", 12, .96, Mats, 9, 16),
+                    Leave("교신이 끊기면 안 됩니다. 귀환.")),
             };
         }
 
@@ -295,19 +295,19 @@ namespace Shelter.Logic.Deployments
             return new[]
             {
                 Scene("ridge_scree",
-                    "The last hundred metres is loose scree at the angle where it only just stays put.",
-                    Push("Straight up with the mast on their backs.", 18, .64, Mats, 20, 12),
-                    Careful("Cut a zigzag path.", 26, .95, Mats, 8, 38)),
-                Scene("ridge_gust", "There is wind on the crest, enough to lean on. The dish wants to fly.",
-                    Push("Raise it now, before it gets worse.", 14, .62, Mats, 22, 8),
-                    Careful("Lie flat and wait for a lull.", 20, .94, Mats, 9, 40)),
-                Scene("ridge_vein", "From up here they can see a bright vein crossing the next slope down.",
-                    Push("Drop down and take some.", 22, .60, Mats, 32, 22),
-                    Careful("Photograph it for later.", 8, .98, Mats, 4, 10)),
+                    "마지막 100미터는 간신히 버티는 각도의 헐거운 자갈밭입니다.",
+                    Push("안테나를 업고 곧장 올라갑니다.", 18, .64, Mats, 20, 12),
+                    Careful("지그재그로 길을 냅니다.", 26, .95, Mats, 8, 38)),
+                Scene("ridge_gust", "능선에는 기댈 수 있을 만큼 바람이 붑니다. 안테나가 날아가려 합니다.",
+                    Push("더 나빠지기 전에 지금 세웁니다.", 14, .62, Mats, 22, 8),
+                    Careful("엎드려 바람이 잦아들기를 기다립니다.", 20, .94, Mats, 9, 40)),
+                Scene("ridge_vein", "여기서 내려다보니 다음 비탈을 가로지르는 밝은 광맥이 보입니다.",
+                    Push("내려가서 조금 캡니다.", 22, .60, Mats, 32, 22),
+                    Careful("나중을 위해 사진만 찍습니다.", 8, .98, Mats, 4, 10)),
                 Scene("ridge_probe",
-                    "An old weather probe is wedged in the rocks at the top, its panel still tilting to follow the sun.",
-                    Push("Pry it loose in one piece.", 16, .60, Mats, 28, 14, 0),
-                    Careful("Unscrew what will unscrew.", 20, .93, Mats, 13, 30)),
+                    "꼭대기 바위틈에 옛 기상 탐침이 끼어 있고, 패널이 아직 해를 따라 기웁니다.",
+                    Push("한 덩어리로 지레로 떼어 냅니다.", 16, .60, Mats, 28, 14, 0),
+                    Careful("풀리는 나사만 풉니다.", 20, .93, Mats, 13, 30)),
             };
         }
 
@@ -315,18 +315,18 @@ namespace Shelter.Logic.Deployments
         {
             return new[]
             {
-                Scene("strange_edge", "It has edges. Nothing here has edges. Dust does not settle on it.",
-                    Push("Touch it.", 14, .50, Mats, 40, 8, 26, false),
-                    Careful("Walk round it with every instrument running.", 24, .92, Mats, 12, 38),
-                    Leave("Record the position and leave.")),
+                Scene("strange_edge", "모서리가 있습니다. 이곳 어느 것에도 모서리가 없습니다. 먼지도 앉지 않습니다.",
+                    Push("만져 봅니다.", 14, .50, Mats, 40, 8, 26, false),
+                    Careful("모든 계측기를 켜고 주위를 돕니다.", 24, .92, Mats, 12, 38),
+                    Leave("위치를 기록하고 떠납니다.")),
                 Scene("strange_hum",
-                    "The suits' heaters all come on at once. Close to the surface, the ground is warm.",
-                    Push("Core the warm ground.", 22, .54, Water, 50, 18, 20, false),
-                    Careful("Set a sensor and step back.", 16, .95, Mats, 10, 22)),
+                    "슈트 히터가 한꺼번에 켜집니다. 표면 가까이라 땅이 따뜻합니다.",
+                    Push("따뜻한 땅을 시추합니다.", 22, .54, Water, 50, 18, 20, false),
+                    Careful("센서를 두고 물러납니다.", 16, .95, Mats, 10, 22)),
                 Scene("strange_track",
-                    "A straight line of shallow pits leads away from it, each exactly as far apart as the last.",
-                    Push("Follow them.", 28, .56, Mats, 44, 34, 8),
-                    Careful("Cast one and go no further.", 14, .95, Mats, 12, 24)),
+                    "얕은 구덩이가 일직선으로 이어지고, 간격이 모두 똑같습니다.",
+                    Push("따라갑니다.", 28, .56, Mats, 44, 34, 8),
+                    Careful("하나만 파 보고 더는 가지 않습니다.", 14, .95, Mats, 12, 24)),
             };
         }
 
@@ -334,10 +334,10 @@ namespace Shelter.Logic.Deployments
         public static Encounter TheSignal()
         {
             return Scene("the_signal",
-                "The carrier wave is so strong it is in their teeth. At the centre of the crater is a small mast, " +
-                "hand-made, and beside it a shelter dug into the ground. Somebody lived here.",
-                Push("Open the shelter.", 18, .70, Mats, 60, 14, 0, false),
-                Careful("Answer first, on the same frequency.", 12, .97, Mats, 25, 20));
+                "반송파가 이빨에 느껴질 만큼 강합니다. 분화구 중앙에 작은 안테나가 있고, " +
+                "손으로 만든 것이며 옆에 땅을 파 만든 은신처가 있습니다. 누군가 여기 살았습니다.",
+                Push("은신처를 엽니다.", 18, .70, Mats, 60, 14, 0, false),
+                Careful("먼저 같은 주파수로 응답합니다.", 12, .97, Mats, 25, 20));
         }
 
         /// <summary>Trouble that belongs to the journey rather than the place.</summary>
@@ -347,18 +347,18 @@ namespace Shelter.Logic.Deployments
             {
                 SolarWarning(),
                 Scene("road_front",
-                    "A wall of dust is coming over the horizon, brown at the bottom and pink at the top.",
-                    Push("Keep working until it hits.", 16, .52, Mats, 28, 16, 2),
-                    new EncounterChoice("Park nose to the wind and sit it out.", 22, .95, 44),
-                    Leave("Race it home.")),
+                    "먼지 벽이 지평선을 넘어옵니다. 아래는 갈색, 위는 분홍입니다.",
+                    Push("닥칠 때까지 계속 작업합니다.", 16, .52, Mats, 28, 16, 2),
+                    new EncounterChoice("바람을 정면으로 두고 버팁니다.", 22, .95, 44),
+                    Leave("폭풍보다 먼저 달려 돌아갑니다.")),
                 Scene("road_seal",
-                    "Somebody's suit is losing pressure. Slowly. The patch kit is rated for exactly this, once.",
-                    Push("Patch it and carry on.", 20, .66, Mats, 24, 12, 0),
-                    new EncounterChoice("Swap them into the rover and finish short-handed.", 24, .94, 34),
-                    Leave("Everyone back in. Home.")),
-                Scene("road_wheel", "A wheel motor has seized. The rover will move, but it will not like it.",
-                    Push("Strip the motor out here and save it.", 22, .60, Mats, 26, 30, 0),
-                    new EncounterChoice("Lock the wheel and drag it.", 12, .92, 36)),
+                    "누군가의 슈트가 압력을 잃고 있습니다. 천천히. 수리 키트는 딱 이 상황을 위한 한 번짜리입니다.",
+                    Push("때우고 계속 갑니다.", 20, .66, Mats, 24, 12, 0),
+                    new EncounterChoice("로버로 바꿔 태우고 인원이 모자란 채 마칩니다.", 24, .94, 34),
+                    Leave("모두 들어옵니다. 귀환.")),
+                Scene("road_wheel", "바퀴 모터가 고착됐습니다. 로버는 갈 수 있지만 좋아하지는 않을 것입니다.",
+                    Push("여기서 모터를 뜯어 챙깁니다.", 22, .60, Mats, 26, 30, 0),
+                    new EncounterChoice("바퀴를 고정하고 끌고 갑니다.", 12, .92, 36)),
             };
         }
 

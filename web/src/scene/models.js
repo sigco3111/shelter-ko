@@ -30,7 +30,7 @@ async function loadTexture(loader, uniform, file) {
 
 async function loadModel(name) {
   const response = await fetch(new URL(`models/${name}.bin`, document.baseURI));
-  if (!response.ok) throw new Error(`Could not load ${name}`);
+  if (!response.ok) throw new Error(`${name}을(를) 불러오지 못했습니다`);
   models[name] = parseModel(await response.arrayBuffer());
 }
 

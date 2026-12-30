@@ -4,10 +4,10 @@ import { changeChips, choices, each, esc, primary, tabBar, tag, when } from '../
 import { candidatesView, rivalTabsView, teamView } from './shared.js';
 
 const PARTS = [
-  ['about', 'About'],
-  ['talk', 'Talk'],
-  ['spy', 'Spy'],
-  ['attack', 'Attack'],
+  ['about', '정보'],
+  ['talk', '대화'],
+  ['spy', '첩보'],
+  ['attack', '공격'],
 ];
 
 function aboutView({ facts, advice }) {
@@ -17,8 +17,8 @@ function aboutView({ facts, advice }) {
 }
 
 function favoursView({ choices: list, owed }) {
-  const debt = `<p class="hint">You owe them ${owed > 1 ? 'two favours' : 'a favour'}. Send what they ask for, or a gift.</p>`;
-  return `<h3>Ask for a favour</h3>${choices(list)}${when(owed, debt)}`;
+  const debt = `<p class="hint">그들에게 빚이 있습니다. 요청한 것을 보내거나 선물을 주세요.</p>`;
+  return `<h3>호의 요청</h3>${choices(list)}${when(owed, debt)}`;
 }
 
 const talkView = ({ intro, choices: list, hint, favours }) =>
@@ -28,19 +28,19 @@ const talkView = ({ intro, choices: list, hint, favours }) =>
   (favours ? favoursView(favours) : '');
 
 function spyPartView({ drone, pilot, jobs, backIn, candidates, hasTreaty }) {
-  const back = when(backIn != null, ` Somebody is back in ${sols(backIn ?? 0)}.`);
+  const back = when(backIn != null, ` 누군가 ${sols(backIn ?? 0)} 뒤 돌아옵니다.`);
   const ours = jobs.length
-    ? `<h3>Send one person</h3>${choices(jobs)}`
-    : `<p class="hint">Nobody in security is free.${back}</p>`;
+    ? `<h3>한 사람 파견</h3>${choices(jobs)}`
+    : `<p class="hint">보안에 여유가 없습니다.${back}</p>`;
   return [
     drone ? choices([drone, pilot].filter(Boolean)) : '',
-    candidates ? candidatesView(candidates, 'Nobody is in security. Pick someone') : ours,
-    when(hasTreaty, '<p class="hint">If somebody is caught, they will trust you less.</p>'),
+    candidates ? candidatesView(candidates, '보안에 아무도 없습니다. 누군가 고르세요') : ours,
+    when(hasTreaty, '<p class="hint">붙잡히면 그들이 당신을 덜 신뢰합니다.</p>'),
   ].join('');
 }
 
 function attackView({ captiveName, rescue, attack, war }) {
-  const captive = when(captiveName, `<h3>They hold ${esc(captiveName)}</h3>${choices(rescue)}`);
+  const captive = when(captiveName, `<h3>${esc(captiveName)}을(를) 붙잡고 있습니다</h3>${choices(rescue)}`);
   return captive + choices([attack, ...war]);
 }
 
@@ -48,15 +48,15 @@ const PART_VIEWS = { about: aboutView, talk: talkView, spy: spyPartView, attack:
 
 function standingView({ mood, isAtWar, warning, trust, revoltLeft }) {
   return `<div class="stand"><b class="${isAtWar ? 'bad' : ''}">${mood}</b>${when(warning, `<span class="bad">${warning}</span>`)}</div>
-    <div class="trust" role="img" aria-label="Trust ${trust}" style="--f:${(trust + 100) / 200}"></div>
-    ${when(revoltLeft, `<p class="last even">Revolt in the streets. Over in ${sols(revoltLeft)}.</p>`)}`;
+    <div class="trust" role="img" aria-label="신뢰 ${trust}" style="--f:${(trust + 100) / 200}"></div>
+    ${when(revoltLeft, `<p class="last even">거리에서 반란. ${sols(revoltLeft)} 뒤 진정.</p>`)}`;
 }
 
 const answerView = ({ text, changes }) =>
   `<p class="answer" role="status"><span>${esc(text)}${changeChips(changes)}</span></p>`;
 
 const distressView = ({ solsLeft, attacker, choices: list }) =>
-  `<p class="last bad">Under attack. Help within ${sols(solsLeft)}.</p>${attackerView(attacker)}${choices(list)}`;
+  `<p class="last bad">공격받는 중. ${sols(solsLeft)} 안에 지원해야 합니다.</p>${attackerView(attacker)}${choices(list)}`;
 
 /** `answer` is what they said to the last thing you did, in the window where you did it. */
 export function rivalView(rival, answer) {
@@ -73,7 +73,7 @@ export function rivalView(rival, answer) {
   };
 }
 
-const BACK = '<button data-do="work|">Back</button>';
+const BACK = '<button data-do="work|">뒤로</button>';
 
 export const warView = ({ rivalId, rivalName, name, about, costs }) => ({
   title: '',
@@ -101,18 +101,18 @@ export function missionView(mission) {
   if (candidates)
     return {
       title: '',
-      body: top + candidatesView(candidates, 'Nobody is in security. Pick someone'),
+      body: top + candidatesView(candidates, '보안에 아무도 없습니다. 누군가 고르세요'),
       foot: `<div class="under">${BACK}</div>`,
     };
   return {
     title: '',
     body: [
       top,
-      when(!isForTeam, '<h3>Who goes?</h3>'),
+      when(!isForTeam, '<h3>누가 갈까요?</h3>'),
       teamView(people, isForTeam ? 'toggle' : 'sendOne', most),
       `<div class="chance"><b class="${odds.mood}">${odds.text}</b><p>${risk}</p></div>`,
-      when(isForTeam, '<p class="hint">Whoever you send is not here if you are attacked.</p>'),
+      when(isForTeam, '<p class="hint">보낸 사람은 공격받을 때 여기 없습니다.</p>'),
     ].join(''),
-    foot: `${primary(esc(send.label), `mission|${rivalId}|${kind}`, send.disabled)}<div class="under">${tag('Fuel', fuel, { kind: 'Fuel', label: 'fuel' })}${BACK}</div>`,
+    foot: `${primary(esc(send.label), `mission|${rivalId}|${kind}`, send.disabled)}<div class="under">${tag('Fuel', fuel, { kind: 'Fuel', label: '연료' })}${BACK}</div>`,
   };
 }

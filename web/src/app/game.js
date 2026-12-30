@@ -146,7 +146,7 @@ export class Game {
     if (this.meta) rememberHint(this.meta, ui.hint, state.sol);
     if (world.moved) {
       world.moved = false;
-      ui.say('good', 'The wall moved out to make room');
+      ui.say('good', '공간을 내려고 성벽이 밖으로 밀려났습니다');
     }
     world.map.sync(visiblePlaces(state), state.reachRadius, state.siteId);
     this.#showKnownGround();

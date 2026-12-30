@@ -27,9 +27,9 @@ namespace Shelter.Logic.Colony
             if (Weather.SolsLeftInSeason != SeasonNoticeSols) return;
             string soon = " in " + SeasonNoticeSols + " sols. ";
             if (Weather.Season == Season.Autumn)
-                report.AddNews("season", "Winter starts" + soon + "Heating takes more power, and the sun is weaker");
+                report.AddNews("season", "겨울이 시작됩니다" + soon + "난방에 전력이 더 들고 햇빛이 약해집니다");
             else if (Weather.Season == Season.Spring)
-                report.AddNews("season", "Summer starts" + soon + "It is warmer, and dust storms are likely");
+                report.AddNews("season", "여름이 시작됩니다" + soon + "따뜻해지고 모래 폭풍이 잦아집니다");
         }
 
         /// <summary>

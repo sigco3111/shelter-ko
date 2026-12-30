@@ -40,13 +40,13 @@ namespace Shelter.Logic.Map
         {
             switch (kind)
             {
-                case TerrainKind.Plain: return "Planitia";
-                case TerrainKind.Highland: return "Terra";
-                case TerrainKind.VolcanicField: return "Volcanic Province";
-                case TerrainKind.Canyon: return "Chasma";
-                case TerrainKind.CraterField: return "Impact Basin";
-                case TerrainKind.PolarMargin: return "Ice Margin";
-                default: return "Unknown";
+                case TerrainKind.Plain: return "평원";
+                case TerrainKind.Highland: return "고원";
+                case TerrainKind.VolcanicField: return "화산 지대";
+                case TerrainKind.Canyon: return "협곡";
+                case TerrainKind.CraterField: return "충돌 분지";
+                case TerrainKind.PolarMargin: return "얼음 지대";
+                default: return "미확인";
             }
         }
 
@@ -55,17 +55,17 @@ namespace Shelter.Logic.Map
             switch (kind)
             {
                 case TerrainKind.Plain:
-                    return "Low, flat, deep in dust. The thicker air here is why landers come down on it.";
+                    return "낮고 평평하며 먼지가 깊습니다. 공기가 짙어 착륙선이 이곳으로 내려옵니다.";
                 case TerrainKind.Highland:
-                    return "Ancient cratered upland. Rough going, and the rock is four billion years old.";
+                    return "고대의 크레이터 고원. 길이 험하고 암반은 40억 년 되었습니다.";
                 case TerrainKind.VolcanicField:
-                    return "Old basalt flows. Where the lava drained, it left tubes.";
+                    return "옛 현무암 용암대. 용암이 빠져나간 자리에 굴이 남았습니다.";
                 case TerrainKind.Canyon:
-                    return "Layered strata cut kilometres deep. The planet's history, exposed.";
+                    return "수 킬로미터 깊이로 잘린 지층. 행성의 역사가 드러나 있습니다.";
                 case TerrainKind.CraterField:
-                    return "Impact basins. Their floors hold ice; their central peaks hold what was buried.";
+                    return "충돌 분지. 바닥에는 얼음이, 중앙 봉우리에는 묻혀 있던 것이 있습니다.";
                 case TerrainKind.PolarMargin:
-                    return "Debris-covered glaciers. Radar says there is more ice below than above.";
+                    return "잔해에 덮인 빙하. 레이더로는 위보다 아래에 얼음이 더 많습니다.";
                 default: return "";
             }
         }

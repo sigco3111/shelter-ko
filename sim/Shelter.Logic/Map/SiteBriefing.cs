@@ -55,38 +55,38 @@ namespace Shelter.Logic.Map
         {
             List<BriefingLine> lines = new List<BriefingLine>();
 
-            lines.Add(Band("Landing safety", 1.0 - site.DescentRisk,
+            lines.Add(Band("착륙 안전성", 1.0 - site.DescentRisk,
                 0.55, 0.72, 0.85, "treacherous", "risky", "manageable", "safe"));
 
-            lines.Add(Band("Sunlight", site.SolarMultiplier,
+            lines.Add(Band("햇빛", site.SolarMultiplier,
                 0.80, 0.90, 1.05, "poor", "weak", "good", "excellent"));
 
             // Inverted: less dust is better for the player.
-            lines.Add(Band("Clean air", 2.0 - site.DustMultiplier,
+            lines.Add(Band("깨끗한 공기", 2.0 - site.DustMultiplier,
                 0.60, 0.90, 1.10, "choking", "dusty", "fair", "clear"));
 
-            lines.Add(Band("Calm skies", 2.0 - site.StormMultiplier,
-                0.45, 0.95, 1.15, "storm country", "unsettled", "steady", "calm"));
+            lines.Add(Band("잔잔한 하늘", 2.0 - site.StormMultiplier,
+                0.45, 0.95, 1.15, "폭풍의 나라", "불안정", "안정", "잔잔함"));
 
-            lines.Add(Band("Ore richness", site.YieldMultiplier,
+            lines.Add(Band("광석 풍부도", site.YieldMultiplier,
                 0.90, 1.05, 1.25, "buried", "average", "rich", "exceptional"));
 
             double water = site.TerrainWeights.ContainsKey(TerrainKind.PolarMargin)
                 ? site.TerrainWeights[TerrainKind.PolarMargin]
                   + site.TerrainWeights[TerrainKind.CraterField] * 0.5
                 : 0.0;
-            lines.Add(Band("Water nearby", water,
+            lines.Add(Band("주변 물", water,
                 0.08, 0.18, 0.30, "none", "scarce", "present", "abundant"));
 
-            lines.Add(Band("Fuel production", site.IsruEfficiency,
+            lines.Add(Band("연료 생산", site.IsruEfficiency,
                 0.75, 1.0, 1.2, "starved", "limited", "steady", "plentiful"));
 
             // Inverted: less dose is better.
-            lines.Add(Band("Radiation cover", 2.0 - site.RadiationShielding,
+            lines.Add(Band("방사선 차폐", 2.0 - site.RadiationShielding,
                 0.75, 0.95, 1.15, "exposed", "thin", "decent", "sheltered"));
 
-            lines.Add(Band("Resupply", 3 - site.SupplyDropRingBonus,
-                1.5, 2.5, 3.0, "remote", "distant", "near", "on the doorstep"));
+            lines.Add(Band("보급 거리", 3 - site.SupplyDropRingBonus,
+                1.5, 2.5, 3.0, "외딴 곳", "먼 곳", "가까운 곳", "문 앞"));
 
             return lines;
         }

@@ -48,9 +48,9 @@ namespace Shelter.Logic.Colony
 
         private string WhyNotUpgradeTo(VehicleDefinition next)
         {
-            if (next == null) return "no such vehicle";
-            if (next.Tier <= Vehicle.Tier) return "already have " + Vehicle.DisplayName;
-            if (!HasOperationalVehicleBay) return "needs an operational vehicle bay";
+            if (next == null) return "그런 차량이 없습니다";
+            if (next.Tier <= Vehicle.Tier) return "이미 " + Vehicle.DisplayName + "이(가) 있습니다";
+            if (!HasOperationalVehicleBay) return "작동하는 차량고가 필요합니다";
             if (Affords(next.UpgradeCostMaterials)) return null;
             return "needs " + next.UpgradeCostMaterials + " materials (have "
                 + Resources.AmountOf(ResourceKind.Materials).ToString("F0") + ")";
@@ -76,10 +76,10 @@ namespace Shelter.Logic.Colony
 
         private string WhyNotAssemble(VehicleDefinition next)
         {
-            if (next == null) return "there is nothing better to build";
-            if (_building.Any(p => p.Kind == ProjectKind.Vehicle)) return "already being built";
-            if (!HasOperationalVehicleBay) return "needs a working vehicle bay";
-            if (!CanQueueBuilds) return "nobody is in the workshop";
+            if (next == null) return "더 좋은 것이 없습니다";
+            if (_building.Any(p => p.Kind == ProjectKind.Vehicle)) return "이미 짓고 있습니다";
+            if (!HasOperationalVehicleBay) return "작동하는 차량고가 필요합니다";
+            if (!CanQueueBuilds) return "작업장에 사람이 없습니다";
             if (!Affords(next.UpgradeCostMaterials)) return "needs " + next.UpgradeCostMaterials + " materials";
             return null;
         }

@@ -1,7 +1,7 @@
 // Everything the screens say about the neighbours.
 
 /** How their people feel about their leaders. */
-export const TEMPERS = ['Content', 'Grumbling', 'Angry', 'Ready to rise up'];
+export const TEMPERS = ['만족', '불만', '분노', '반란 직전'];
 
 /** Work against a neighbour, by the number the rules give it. */
 export const MISSION = {
@@ -23,32 +23,32 @@ export const MISSION = {
 
 /** What there is to sign next with a neighbour, and what it is good for. */
 export const LADDER = {
-  Trade: { title: 'Sign a trade agreement', note: 'Swap supplies, and they stop robbing you' },
-  Peace: { title: 'Make peace', note: 'Nobody attacks for 60 sols' },
-  Alliance: { title: 'Form an alliance', note: 'They fight beside you' },
-  Union: { title: 'Ask them to join you', note: 'Their base, people and supplies become yours' },
+  Trade: { title: '교역 협정 체결', note: '보급품을 교환하고, 약탈을 멈춥니다' },
+  Peace: { title: '평화 맺기', note: '60솔 동안 아무도 공격하지 않습니다' },
+  Alliance: { title: '동맹 맺기', note: '당신 편에서 함께 싸웁니다' },
+  Union: { title: '합류 권하기', note: '그들의 기지와 사람, 보급품이 당신 것이 됩니다' },
 };
 
 /** What came over with a colony that lost. */
 export const ABSORBED_TEXT =
-  'Their base is yours now, with what is left of their supplies. Some of their people want to live with you.';
+  '이제 그들의 기지는 당신 것입니다. 남은 보급품도 함께. 그들 중 몇 명은 당신과 살고 싶어 합니다.';
 
 /** What comes with a colony that joined in peace. */
 export const JOINED_TEXT =
-  'Their base, their supplies and their people belong to your colony now. Four of them want to live with you.';
+  '그들의 기지와 보급품, 사람이 이제 당신 콜로니의 것입니다. 그중 네 명이 당신과 살고 싶어 합니다.';
 
 /** What a colony in trouble brings when it asks to join you. */
-export const PLEA_TEXT = 'You would get their base and four people, but they have little left in store.';
+export const PLEA_TEXT = '기지와 사람 네 명을 얻겠지만, 그들이 남긴 것이 거의 없습니다.';
 
 /** Everybody makes one offer for a colony that cannot go on. */
 export const BIDDING_TEXT =
-  'Others may bid too. You make one offer: the best one wins, and trust counts. If you lose, you get it back.';
+  '다른 이들도 입찰할 수 있습니다. 제안은 한 번뿐이고, 가장 좋은 제안이 이기며 신뢰도 반영됩니다. 지면 돌려받습니다.';
 
 /** How trade works, before and after signing. */
 export const TRADE_HINTS = {
   before:
-    'A trade agreement lets you swap supplies with them here. They also stop robbing your mines. They can still raid you until you make peace.',
-  after: 'Nothing is sent by itself. Tap a swap to make it. Their next convoy comes 6 sols later.',
+    '교역 협정을 맺으면 여기서 보급품을 교환할 수 있습니다. 광산 약탈도 멈춥니다. 평화를 맺기 전까지는 습격해 올 수 있습니다.',
+  after: '저절로 오가는 것은 없습니다. 교환을 눌러야 합니다. 그들의 다음 수송대는 6솔 뒤에 옵니다.',
 };
 
 /** Every colony there can be, for telling who a line of news is about. */
@@ -60,43 +60,43 @@ export const DECLARE_WAR = -1;
 /** What each job is called, and what it gets you. */
 export const MISSION_TEXT = {
   [MISSION.scout]: {
-    name: 'Scout them',
-    about: 'Watch from the hills. Easy, and good practice for a beginner. Each visit tells you more.',
+    name: '정찰',
+    about: '언덕에서 지켜봅니다. 쉽고, 초보자에게 좋은 연습입니다. 다녀올수록 더 많이 알게 됩니다.',
   },
   [MISSION.steal]: {
-    name: 'Steal',
-    about: 'Break into their store. Somebody well trained gets in more easily and carries more.',
+    name: '절도',
+    about: '그들의 저장고에 침입합니다. 잘 훈련된 사람일수록 쉽게 들어가고 더 많이 가져옵니다.',
   },
   [MISSION.sabotage]: {
-    name: 'Sabotage',
-    about: 'Wreck their weapons. The next raid is late, and weaker.',
+    name: '사보타주',
+    about: '무기를 망가뜨립니다. 다음 습격이 늦어지고 약해집니다.',
   },
   [MISSION.assassinate]: {
-    name: 'Assassinate',
-    about: 'Their commander dies, and it looks like an accident. They lose a soldier.',
+    name: '암살',
+    about: '그들의 지휘관이 죽고, 사고처럼 보입니다. 병사 하나를 잃습니다.',
   },
   [MISSION.rescue]: {
-    name: 'Rescue',
-    about: 'Break them out. One person can slip in, a team has better odds.',
+    name: '구출',
+    about: '빼내 옵니다. 한 사람은 몰래 들어갈 수 있고, 팀은 성공 확률이 더 높습니다.',
   },
   [MISSION.attack]: {
-    name: 'Attack',
-    about: 'Your team fights them at home. They lose two soldiers and 60 materials.',
+    name: '공격',
+    about: '당신 팀이 그들의 기지에서 싸웁니다. 병사 둘과 자재 60을 잃습니다.',
   },
   [MISSION.help]: {
-    name: 'Send help',
-    about: 'Fight beside them. They will trust you far more.',
+    name: '원군 보내기',
+    about: '그들과 함께 싸웁니다. 당신을 훨씬 더 신뢰하게 됩니다.',
   },
   [DECLARE_WAR]: {
-    name: 'Declare war',
-    about: 'They will send raiders, until one of you has had enough or you agree on terms.',
+    name: '선전포고',
+    about: '한쪽이 지치거나 조건에 합의할 때까지 약탈자를 보냅니다.',
   },
   [MISSION.revolt]: {
-    name: 'Stir up revolt',
-    about: 'Turn their people against their leaders. It takes a few visits. Then they rise up.',
+    name: '반란 선동',
+    about: '그들의 사람들을 지도자에게서 떼어 놓습니다. 몇 번 다녀와야 합니다. 그러면 봉기합니다.',
   },
   [MISSION.rob]: {
-    name: 'Rob a mine',
-    about: 'Take what is lying at one of their mines. Easier than their main store, and less in it.',
+    name: '광산 털기',
+    about: '그들의 광산 하나에 쌓인 것을 가져옵니다. 본 저장고보다 쉽지만, 양은 적습니다.',
   },
 };
