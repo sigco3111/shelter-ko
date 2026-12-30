@@ -3,7 +3,7 @@ import { blueprintKey } from './buildings.js';
 import { perSol, resource } from './colony.js';
 import { luxuriesLink } from './luxuries.js';
 import { shownAmount, sols } from './format.js';
-import { res, season } from '../ko.js';
+import { res, season as seasonName } from '../ko.js';
 
 const ABOUT = {
   Water: '매 솔 조금씩 새어 나갑니다.',
@@ -120,7 +120,7 @@ const WHAT_IT_DOES = {
 };
 
 function seasonLine({ weather: { season, seasonLeft, temp } }) {
-  return `${season(season)}, 바깥 ${temp}°C.${WHAT_IT_DOES[season]} ${sols(seasonLeft)} 뒤 ${season(NEXT_SEASON[season])}.`;
+  return `${seasonName(season)}, 바깥 ${temp}°C.${WHAT_IT_DOES[season]} ${sols(seasonLeft)} 뒤 ${seasonName(NEXT_SEASON[season])}.`;
 }
 
 export function stockScreen(state, name) {

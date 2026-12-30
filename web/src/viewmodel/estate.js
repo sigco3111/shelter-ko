@@ -7,8 +7,6 @@ import { isIdle, workersAt } from './outposts.js';
 
 export const HOME = '본 기지';
 
-const plural = (count, word) => `${word} ${count}개`;
-
 /** Whether it is a colony with buildings of its own, and not a mine or a relay. */
 const isColony = (outpost) => Boolean(outpost.buildings);
 
